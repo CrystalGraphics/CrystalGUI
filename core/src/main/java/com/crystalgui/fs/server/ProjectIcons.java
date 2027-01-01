@@ -1,11 +1,8 @@
 package com.crystalgui.fs.server;
 
 import com.crystalgraphics.media.image.codec.CgImageTypes;
-import com.crystalgraphics.media.image.codec.CgDecodeRequest;
-import com.crystalgraphics.media.image.codec.CgImageCodecs;
-import com.crystalgraphics.media.image.codec.CgImageException;
-import com.crystalgraphics.media.image.codec.CgImageInfo;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.image.ImageRules;
 import com.crystalgui.fs.provider.CgFileEntry;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.ContentHash;
@@ -25,17 +22,11 @@ import java.util.regex.Pattern;
  * IconFile light = icons.of(service, "orrery", false);   // NONE: it wears its initials
  * }</pre>
  *
- * <p>One that breaks a rule is left out, and the log says which: at most {@link #MAX_BYTES}, a picture from
- * {@link #MIN_SIDE} to {@link #MAX_SIDE} on a side, and no more than {@link #MAX_UNPACKED} with every frame unpacked.</p>
+ * <p>One that breaks {@link ImageRules#ICON} is left out, and the log says which.</p>
  */
 final class ProjectIcons {
 
     static final String FOLDER = ".crystal";
-
-    static final int MAX_BYTES = 10 << 20;
-    static final int MIN_SIDE = 16;
-    static final int MAX_SIDE = 512;
-    static final long MAX_UNPACKED = 256L << 20;
 
     private static final Pattern NAME = Pattern.compile("icon(_dark)?\\.(" + String.join("|", CgImageTypes.extensions()) + ")");
 
@@ -67,31 +58,17 @@ final class ProjectIcons {
     }
 
     private static IconFile read(WorkspaceService files, CgPath at, CgFileEntry entry) {
-        if (entry.size() > MAX_BYTES) return refuse(at, "is over " + (MAX_BYTES >> 20) + " MB");
+        // Before it is read: a file too large never is
+        String tooLarge = ImageRules.ICON.sizeRefusal(entry.size());
+        if (tooLarge != null) return refuse(at, tooLarge);
         byte[] content;
         try {
             content = files.read(WorkspaceActor.LOCAL, at).content();
         } catch (RuntimeException unreadable) {
             return refuse(at, "cannot be read: " + unreadable.getMessage());
         }
-        if (!entry.name().toLowerCase(Locale.ROOT).endsWith(".svg")) {
-            CgImageInfo picture;
-            try {
-                picture = CgImageCodecs.info(content, CgDecodeRequest.of(entry.name()));
-            } catch (CgImageException broken) {
-                return refuse(at, "is not a picture: " + broken.getMessage());
-            }
-            int least = Math.min(picture.width(), picture.height());
-            int most = Math.max(picture.width(), picture.height());
-            String size = picture.width() + "x" + picture.height();
-            if (least < MIN_SIDE) return refuse(at, "is " + size + ", under " + MIN_SIDE + " on a side");
-            if (most > MAX_SIDE) return refuse(at, "is " + size + ", over " + MAX_SIDE + " on a side");
-            long unpacked = 4L * picture.width() * picture.height() * picture.frames();
-            if (unpacked > MAX_UNPACKED) {
-                return refuse(at, "is " + picture.frames() + " frames of " + size + ", over "
-                        + (MAX_UNPACKED >> 20) + " MB unpacked");
-            }
-        }
+        String why = ImageRules.ICON.refusal(entry.name(), content);
+        if (why != null) return refuse(at, why);
         return new IconFile(entry.name(), ContentHash.of(content));
     }
 

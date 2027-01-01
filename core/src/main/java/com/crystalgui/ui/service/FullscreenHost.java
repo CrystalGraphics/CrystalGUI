@@ -3,8 +3,8 @@ package com.crystalgui.ui.service;
 import com.crystalgui.core.data.DataKey;
 
 /**
- * What can give one of its elements the whole screen, as a browser's window does for {@code requestFullscreen}: a
- * window offers itself as command data, and hides its frame and the taskbar.
+ * What stands between an element and the whole screen, such as a window with a frame and a taskbar over it: it offers
+ * itself as command data and gets them out of the way. {@link Fullscreen} asks it; a widget asks {@link Fullscreen}.
  *
  * <pre>{@code
  * FullscreenHost host = CommandContext.of(element).data().get(FullscreenHost.KEY);

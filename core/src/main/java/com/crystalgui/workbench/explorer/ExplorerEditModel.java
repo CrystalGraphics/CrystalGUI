@@ -1,5 +1,18 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.render.texture.asset.SystemIcons;
+import com.crystalgui.ui.dom.UIElement;
+import java.nio.file.Path;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.widget.display.SymbolIcon;
+import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.text.lang.SymbolInfo;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
+import com.crystalgui.ui.input.keymap.KeyStroke;
+import com.crystalgui.core.undo.UndoCommands;
+import com.crystalgui.widget.overlay.Confirmation;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.workbench.LinkedFiles;
 import com.crystalgui.ui.service.LinkedPicture;
@@ -22,7 +35,6 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.FileOperations;
 import com.crystalgui.widget.collection.tree.TreeEditModel;
-import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.workbench.WorkbenchContext;
 import com.crystalgui.workbench.WorkbenchSettings;
 
@@ -169,15 +181,20 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
                 // that fails must not keep the file they asked to delete.
                 CgReply.all(reverts).always(deleteFiles);
             };
-            InputDialog.confirm(tree, "Delete", unsavedConfirmation(paths, unsaved),
-                    "Your changes will be lost if you don't save them.", "Delete", revertThenDelete);
+            asking(paths)
+                    .detail(undoable(paths) + "\nYour unsaved changes will be lost.")
+                    .delete("Delete", revertThenDelete)
+                    .open(tree);
             return;
         }
         if (!Boolean.TRUE.equals(workbench.resolve(WorkbenchSettings.CONFIRM_DELETE))) {
             deleteFiles.run();
             return;
         }
-        InputDialog.confirm(tree, "Delete", confirmation(paths), "Delete", deleteFiles);
+        asking(paths)
+                .detail(undoable(paths))
+                .delete("Delete", deleteFiles)
+                .open(tree);
     }
 
     /** Open documents with unsaved work at or under {@code paths}. */
@@ -196,22 +213,79 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
         return unsaved;
     }
 
-    /** VS Code's wording, which names what is lost rather than only what is deleted. */
-    private String unsavedConfirmation(List<CgPath> paths, List<Document> unsaved) {
-        if (paths.size() > 1) return "You are deleting files with unsaved changes. Do you want to continue?";
-        CgPath path = paths.get(0);
-        if (!tree.isDirectory(path)) {
-            return "You are deleting '" + path.name() + "' with unsaved changes. Do you want to continue?";
+    // For one folder, what goes with it and how much: the files listed under it, which leaves out excluded folders
+    private String undoable(List<CgPath> paths) {
+        String undo = "You can undo this with " + KeyStroke.parse(UndoCommands.UNDO_CHORD) + ".";
+        if (paths.size() != 1 || !tree.isDirectory(paths.get(0))) return undo;
+        String under = paths.get(0) + "/";
+        int files = 0;
+        for (CgPath file : tree.source().knownFiles()) {
+            if (file.toString().startsWith(under)) files++;
         }
-        return "You are deleting '" + path.name() + "' with unsaved changes in " + unsaved.size()
-                + (unsaved.size() == 1 ? " file" : " files") + ". Do you want to continue?";
+        String goes = "All files and subdirectories will be deleted.\n";
+        return goes + (files == 0 ? undo : files + (files == 1 ? " file" : " files") + " \u00b7 " + undo);
+    }
+
+    // One file or folder is asked about with its picture
+    private Confirmation asking(List<CgPath> paths) {
+        Confirmation asked = new Confirmation(confirmation(paths));
+        if (paths.size() == 1) {
+            CgPath path = paths.get(0);
+            asked.icon(pictureOf(path));
+            List<String> where = foldersTo(path);
+            if (!where.isEmpty()) asked.location(middleElided(where), String.join("/", where));
+        }
+        return asked;
+    }
+
+    // Each folder from the project's top down to the one {@code path} is in; none for something at the top
+    private List<String> foldersTo(CgPath path) {
+        List<String> folders = new ArrayList<>();
+        if (path.isProjectRoot()) return folders;
+        for (CgPath at = path.parent(); !at.isProjectRoot(); at = at.parent()) folders.add(0, at.name());
+        return folders;
+    }
+
+    // Both ends of a deep path say the most: which module, and what it is in
+    private static String middleElided(List<String> folders) {
+        int size = folders.size();
+        if (size <= 4) return String.join("/", folders);
+        return folders.get(0) + "/" + folders.get(1) + "/\u2026/" + folders.get(size - 2) + "/" + folders.get(size - 1);
+    }
+
+    // A picture file on this computer is its own thumbnail; anything else wears its icon from the tree
+    private UIElement pictureOf(CgPath path) {
+        boolean directory = tree.isDirectory(path);
+        Path disk = workbench.workspace().diskPath(Resource.of(path));
+        if (!directory && disk != null && CgImageTypes.isPicture(path.name())) {
+            return new UIImage(disk.toString().replace('\\', '/'));
+        }
+        SymbolIcon icon = new SymbolIcon();
+        if (directory) {
+            // As its row in the tree: the name's folder glyph, which a module or source root's class replaces
+            FileIconTheme theme = FileIconTheme.getDefault();
+            CgUiImage folder = theme.imageFor(path.name(), true, false);
+            CgUiImage painted = folder == null ? CgUiImage.NONE : folder;
+            icon.showNothing();
+            StyleGroup.defaultPipeline(icon.getStyle().getGeneralGroup(), g -> g.overlay(painted));
+            icon.swapPrefixedClass(ProjectFileTree.FILETYPE_PREFIX, theme.classFor(path.name(), true));
+            icon.swapPrefixedClass(ProjectFileTree.NODEROLE_PREFIX, SymbolIcon.classFor(tree.source().roleOf(path)));
+        } else {
+            SymbolInfo declared = workbench.workspace().symbolOf(Resource.of(path));
+            icon.showFile(path.name(), declared, disk);
+            // The system's icons carry their own margin, so the sheet draws them larger
+            if (declared == null && SystemIcons.is(FileIconTheme.getDefault().iconFor(path.name(), () -> disk))) {
+                icon.addClass("system-icon");
+            }
+        }
+        return icon;
     }
 
     private String confirmation(List<CgPath> paths) {
         if (paths.size() > 1) return "Delete " + paths.size() + " items?";
         CgPath path = paths.get(0);
-        return tree.isDirectory(path) ? "Delete '" + path.name() + "' and everything in it?"
-                : "Delete '" + path.name() + "'?";
+        return tree.isDirectory(path) ? "Delete directory \"" + path.name() + "\"?"
+                : "Delete " + path.name() + "?";
     }
 
     @Override

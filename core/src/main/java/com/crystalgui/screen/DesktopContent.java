@@ -56,6 +56,11 @@ final class DesktopContent implements CgUiViewport.Content {
     }
 
     @Override
+    public long pictureVersion() {
+        return document.pictureVersion();
+    }
+
+    @Override
     public void paint(CgUiPaintContext ctx) {
         if (mode.coversSurface()) {
             document.paint(ctx);

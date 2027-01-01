@@ -49,9 +49,8 @@ public class ScrollCapabilityTest extends UiDocumentTestBase {
     }
 
     /**
-     * A bare element is <b>programmatic-only</b>: {@code scrollTop} works, the wheel does nothing,
-     * whatever its {@code overflow}. Wheel handling is a widget's job ({@code ScrollerView} opts in),
-     * so a stray clipped element can never silently swallow scroll input.
+     * A bare element's {@code scrollTop} works whatever its {@code overflow}. The wheel is for {@code auto} and
+     * {@code scroll} (and a {@code ScrollerView} always), so a clipped element never silently swallows it.
      *
      * <p>{@code allowsUserScrolling()} still reports CSS's own narrower rule — {@code hidden} is a
      * scroll container yet CSS Overflow 3 forbids the UA from giving it a scrolling mechanism — and
@@ -78,10 +77,10 @@ public class ScrollCapabilityTest extends UiDocumentTestBase {
         assertEquals("programmatic scrolling must still work on hidden", 60f, hidden.scrollTop(), 0.5f);
     }
 
-    /** No bare element responds to the wheel — not even {@code overflow: auto}. */
+    /** {@code overflow: hidden} is for code to scroll: the wheel passes it by. {@code WheelScrollTest} has the rest. */
     @Test
-    public void bareElementsIgnoreTheWheel() {
-        UIElement scroller = scrollingList(Overflow.AUTO);
+    public void aHiddenElementIgnoresTheWheel() {
+        UIElement scroller = scrollingList(Overflow.HIDDEN);
         UIDocument window = scroller.document();
         var c = scroller.box();
         int x = Math.round((c.x() + 10f) * 2f), y = Math.round((c.y() + 20f) * 2f);
@@ -94,7 +93,7 @@ public class ScrollCapabilityTest extends UiDocumentTestBase {
         frame();
         frame();
 
-        assertEquals("a bare element must not be wheel-scrollable", 0f, scroller.scrollTop(), 0.5f);
+        assertEquals("a hidden element must not be wheel-scrollable", 0f, scroller.scrollTop(), 0.5f);
     }
 
     @Test

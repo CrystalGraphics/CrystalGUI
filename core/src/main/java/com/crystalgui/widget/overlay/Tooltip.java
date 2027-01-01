@@ -199,6 +199,42 @@ public class Tooltip extends UIElement {
         return this;
     }
 
+    @Nullable
+    private UIElement within;
+
+    /**
+     * Keeps a tooltip that sits against an {@linkplain #setEdgeOf edge} inside {@code box} across: near either end it
+     * slides in rather than hanging out past it.
+     *
+     * <pre>{@code
+     * tooltip.setSide(AnchoredPlacement.Side.TOP).setEdgeOf(timeline).setWithin(timeline);
+     * }</pre>
+     *
+     * <p>Only above or below, and only while it is narrower than {@code box}.</p>
+     */
+    public Tooltip setWithin(@Nullable UIElement box) {
+        this.within = box;
+        return this;
+    }
+
+    @Nullable
+    private UIElement centredOn;
+
+    /**
+     * Places the tooltip by {@code group} rather than its anchor, which still shows it: for a button that is one piece of
+     * a larger control.
+     *
+     * <pre>{@code
+     * mute.tooltip().setSide(AnchoredPlacement.Side.TOP).setCentredOn(speakerAndSlider);
+     * }</pre>
+     *
+     * <p>Null puts it back by the anchor.</p>
+     */
+    public Tooltip setCentredOn(@Nullable UIElement group) {
+        this.centredOn = group;
+        return this;
+    }
+
     /** How far the pointer's own picture reaches below its tip, which {@link #setAtPointer} keeps clear of. */
     private static final float POINTER_REACH = 18f;
 
@@ -420,6 +456,25 @@ public class Tooltip extends UIElement {
         return this;
     }
 
+    /** What {@link #anchorTo} attached this to, shown or not; null where nothing did. */
+    @Nullable
+    private UIElement attachedTo;
+
+    @Nullable
+    UIElement attachedTo() {
+        return attachedTo;
+    }
+
+    /** Whether this would say something with the pointer at {@code (x, y)}. */
+    boolean saysAt(float x, float y) {
+        if (!baseText.isEmpty()) return true;
+        if (regions == null) return false;
+        for (Region region : regions) {
+            if (region.element.document() == document() && region.element.containsSurfacePoint(x, y)) return true;
+        }
+        return false;
+    }
+
     /** Set by a press on the anchor and cleared when the pointer leaves it; no tip shows in between. */
     private boolean pressedSinceEnter;
 
@@ -438,6 +493,7 @@ public class Tooltip extends UIElement {
     protected final <T extends Tooltip> T anchorTo(UIElement anchor) {
         Objects.requireNonNull(anchor, "anchor");
         Tooltip tooltip = this;
+        attachedTo = anchor;
         // NOT A CHILD OF THE ANCHOR, which is what the old engine did and what this engine cannot.
         //
         // A tooltip was an internal child of the thing it describes, so the cascade gave it colour and
@@ -853,6 +909,20 @@ public class Tooltip extends UIElement {
         takeThemeOf(anchor);
     }
 
+    /**
+     * The theme set on {@code anchor} or around it, below its document; null for none. For an overlay the
+     * document hosts, which would otherwise be in the document's theme: a tooltip, a dialog.
+     */
+    @Nullable
+    static String themeAround(UIElement anchor) {
+        UIDocument host = anchor.document();
+        String found = null;
+        for (Styleable at = anchor; at != null && at != host && found == null; at = at.inheritsFrom()) {
+            found = at.themeId();
+        }
+        return found;
+    }
+
     /** The theme taken from an anchor; empty for none. Another one here was set on the tooltip itself, and stays. */
     private String takenTheme = "";
 
@@ -864,11 +934,7 @@ public class Tooltip extends UIElement {
      */
     private void takeThemeOf(UIElement anchor) {
         if (!get(Attribute.THEME).equals(takenTheme)) return;
-        UIDocument host = anchor.document();
-        String found = null;
-        for (Styleable at = anchor; at != null && at != host && found == null; at = at.inheritsFrom()) {
-            found = at.themeId();
-        }
+        String found = themeAround(anchor);
         takenTheme = found == null ? "" : found;
         setTheme(found);
     }
@@ -982,7 +1048,7 @@ public class Tooltip extends UIElement {
         // Re-read every frame rather than latched at show time, for the same reason the placement is:
         // the pointer moves from label to icon without ever leaving the anchor, and the ticker calls
         // resolveRegion() immediately before this.
-        UIElement against = activeRegion == null ? anchor : activeRegion.placedAgainst;
+        UIElement against = activeRegion != null ? activeRegion.placedAgainst : centredOn != null ? centredOn : anchor;
         // CENTRED WHEN IT SITS BESIDE ITS ANCHOR, and left-aligned when it sits under one.
         //
         // The default hangs a popup from the anchor's leading edge, which is right for a dropdown and
@@ -1020,6 +1086,7 @@ public class Tooltip extends UIElement {
                 AnchoredPlacement.Rect rect = side.isVertical()
                         ? new AnchoredPlacement.Rect(own.x(), edge.y(), own.width(), edge.height())
                         : new AnchoredPlacement.Rect(edge.x(), own.y(), edge.width(), own.height());
+                if (side.isVertical()) rect = keptWithin(rect, document);
                 placed = AnchoredPlacement.placeInRect(this, rect, side, clear, cross);
             }
         }
@@ -1027,6 +1094,17 @@ public class Tooltip extends UIElement {
         if (placed == null) return;
         setState(ABOVE_STATE, placed.side() == AnchoredPlacement.Side.TOP);
         if (arrow != null) arrow.point(this, placed);
+    }
+
+    /** {@code anchor}, or where it has to be for a tooltip centred on it to stay inside {@link #within}. */
+    private AnchoredPlacement.Rect keptWithin(AnchoredPlacement.Rect anchor, UIDocument document) {
+        if (within == null || box() == null || document.box() == null) return anchor;
+        AnchoredPlacement.Rect bounds = AnchoredPlacement.anchorRectInRoot(within, document);
+        float width = box().width() * box().zoom() / document.box().zoom();
+        if (bounds == null || width > bounds.width()) return anchor;
+        float centred = anchor.x() + (anchor.width() - width) / 2f;
+        float left = Math.max(bounds.x(), Math.min(centred, bounds.x() + bounds.width() - width));
+        return new AnchoredPlacement.Rect(left, anchor.y(), width, anchor.height());
     }
 
     /** The wait is over: shows the tip, unless its anchor has gone or the pointer is no longer on it. */

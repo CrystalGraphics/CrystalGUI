@@ -9,7 +9,7 @@ package com.crystalgui.text.wrap;
  *
  * <h3>Why this is not optional</h3>
  * <p>The first version of soft wrap used the column computer with a viewport width divided by the advance
- * of a <b>space</b>. In a monospaced font that is exact. In the theme's font — IBM Plex Sans, which is
+ * of a <b>space</b>. In a monospaced font that is exact. In the theme's font — Roboto, which is
  * proportional — a space is far narrower than an average glyph, so the column budget came out much too
  * large and wrapped lines still ran off the right-hand edge and were clipped. It looked like wrapping was
  * broken; it was measuring that was.</p>

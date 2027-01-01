@@ -1,7 +1,8 @@
 /*
  * The fonts CrystalGUI ships, as families, so font-weight and font-style choose between their files.
  *
- *     "IBM Plex Sans"     the default, in every weight, with real italics
+ *     "Roboto"            the default, in every weight, with real italics
+ *     "Inter"             the same, for a UI that asks for it
  *     "JetBrains Mono"    code, the same way
  *     "Minecraft"         the game's own letters and its own bold
  *     "Twemoji"           colour emoji, which the default font-family falls back to
@@ -9,18 +10,33 @@
  * One file holds every weight, so its font-weight is a range. Without it, any weight past normal would be made up.
  */
 
-/* ── IBM Plex Sans ────────────────────────────────────────────────────── */
+/* ── Roboto ─────────────────────────────────────────────────────────── */
 
 @font-face {
-    font-family: "IBM Plex Sans";
-    src: url("crystalgui:ui/fonts/IBMPlexSans.ttf");
-    font-weight: 100 700;
+    font-family: "Roboto";
+    src: url("crystalgui:ui/fonts/Roboto.ttf");
+    font-weight: 100 900;
 }
 
 @font-face {
-    font-family: "IBM Plex Sans";
-    src: url("crystalgui:ui/fonts/IBMPlexSans-Italic.ttf");
-    font-weight: 100 700;
+    font-family: "Roboto";
+    src: url("crystalgui:ui/fonts/Roboto-Italic.ttf");
+    font-weight: 100 900;
+    font-style: italic;
+}
+
+/* ── Inter ─────────────────────────────────────────────────────────── */
+
+@font-face {
+    font-family: "Inter";
+    src: url("crystalgui:ui/fonts/Inter.ttf");
+    font-weight: 100 900;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("crystalgui:ui/fonts/Inter-Italic.ttf");
+    font-weight: 100 900;
     font-style: italic;
 }
 

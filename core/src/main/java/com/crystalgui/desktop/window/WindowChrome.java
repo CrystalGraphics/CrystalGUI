@@ -69,6 +69,16 @@ public interface WindowChrome {
     String ACTION_ON_STATE = "on";
 
     /**
+     * On what in a title bar names what its window holds, such as the project: where a window that is still opening
+     * borrows another window's title bar, this is left out of the picture.
+     *
+     * <pre>{@code
+     * projectButton.addClass(WindowChrome.OWN_PART_CLASS);
+     * }</pre>
+     */
+    String OWN_PART_CLASS = "window-own-part";
+
+    /**
      * The element to host in the window's caption, or {@code null} for none.
      *
      * <p>Must be a real element in this content's own tree — it is moved, so returning something built

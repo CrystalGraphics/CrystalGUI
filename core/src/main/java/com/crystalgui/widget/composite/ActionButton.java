@@ -1,5 +1,6 @@
 package com.crystalgui.widget.composite;
 
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.signal.Connection;
@@ -61,6 +62,14 @@ public class ActionButton extends Button {
 
     /** How often a command button re-asks whether its command is enabled, in seconds. */
     private static final float REFRESH_SECONDS = 0.25f;
+
+    /** How long a repeating button is held before it repeats, and then how often. */
+    private static final float REPEAT_AFTER = 0.4f, REPEAT_EVERY = 0.08f;
+
+    /** The wait for the first repeat, then the repeating, while one is held. */
+    private Connection held = Connection.DISCONNECTED;
+    /** Whether the press has repeated, so its release is not one more. */
+    private boolean repeated;
 
     private final Commands registry;
 
@@ -219,6 +228,41 @@ public class ActionButton extends Button {
         return this;
     }
 
+    /**
+     * Holding it down runs its command again and again, as holding a key does: for a step, such as a frame on.
+     *
+     * <pre>{@code
+     * ActionButton.command("picture.nextFrame").icon(ActionIcons.NEXT_FRAME).holdToRepeat();
+     * }</pre>
+     *
+     * <p>A click still runs it once, on release.</p>
+     */
+    public ActionButton holdToRepeat() {
+        onMouseDown.connect(event -> {
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            repeated = false;
+            UIDocument window = document();
+            if (window == null || !isEnabled()) return;
+            held.disconnect();
+            held = window.scheduler().after(this, REPEAT_AFTER, () -> {
+                if (!isPressed()) return;
+                held = window.scheduler().repeat(this, REPEAT_EVERY, this::again);
+                again();
+            });
+        });
+        onMouseUp.connect(event -> held.disconnect());
+        return this;
+    }
+
+    private void again() {
+        if (!isPressed()) {
+            held.disconnect();
+            return;
+        }
+        run();
+        repeated = true;
+    }
+
     /** The command this runs, or null for a menu button. */
     @Nullable
     public String commandId() {
@@ -271,6 +315,14 @@ public class ActionButton extends Button {
             built.showFor(this, this);
             return;
         }
+        if (repeated) {
+            repeated = false;
+            return;
+        }
+        run();
+    }
+
+    private void run() {
         Command command = registry.get(commandId);
         if (command != null && command.isEnabled(CommandContext.of(source()))) {
             registry.run(commandId, CommandContext.of(source()));
@@ -347,6 +399,7 @@ public class ActionButton extends Button {
     @Override
     protected void disconnected() {
         super.disconnected();
+        held.disconnect();
         MenuBuilder.discard(live);
     }
 }

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgraphics.media.CgMediaHost;
 import com.crystalgui.ui.service.TextSelection;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.ui.service.AnchoredPlacement;
@@ -24,9 +25,11 @@ import com.crystalgui.ui.box.BoxTree;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Dismiss;
 import com.crystalgui.ui.service.Focus;
+import com.crystalgui.ui.service.Fullscreen;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.service.Lifecycle;
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import com.crystalgui.core.CrystalGuiCore;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -40,6 +43,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Queue;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -120,6 +124,7 @@ public final class UIDocument extends UIElement {
     private Lifecycle lifecycle;
     @Nullable
     private Dismiss dismiss;
+    private Fullscreen fullscreen;
 
     public UIDocument() {
         super(NAME);
@@ -216,6 +221,7 @@ public final class UIDocument extends UIElement {
             owner = null;
             frameThread = null;
             released = true;
+            end();
         }
     }
 
@@ -234,6 +240,10 @@ public final class UIDocument extends UIElement {
         this.owner = owner;
         frameThread = null;
         released = false;
+        // Given back once and owned again: what it plays starts over
+        synchronized (this) {
+            media = null;
+        }
         return new Ownership(owner);
     }
 
@@ -250,6 +260,37 @@ public final class UIDocument extends UIElement {
      */
     public boolean isReleased() {
         return released;
+    }
+
+    private final List<Runnable> ends = new CopyOnWriteArrayList<>();
+
+    /**
+     * Runs {@code work} each time this document {@link #end}s: its application stopped working, or its owner gave it
+     * back. The tree is left standing, so what an element holds outside it, such as a playing player, is let go here.
+     *
+     * <pre>{@code
+     * whileConnected(() -> document().onEnd(this::silence));
+     * }</pre>
+     *
+     * <ul>
+     *   <li>It may run on another thread than the document's, which may be gone: do only thread-safe work.</li>
+     * </ul>
+     */
+    public Connection onEnd(Runnable work) {
+        ends.add(work);
+        return () -> ends.remove(work);
+    }
+
+    /** The document is not going to be used again. Any thread. */
+    public void end() {
+        media().close();
+        for (Runnable work : ends) {
+            try {
+                work.run();
+            } catch (RuntimeException failed) {
+                CrystalGuiCore.LOGGER.error("[cgui] ending a document", failed);
+            }
+        }
     }
 
     /** Whether the calling code is on this document's thread: its owner's, else the one that framed it. */
@@ -276,7 +317,10 @@ public final class UIDocument extends UIElement {
      */
     public void execute(Runnable work) {
         if (isCurrent()) {
-            work.run();
+            // Still named the running one, when another document's code asked
+            try (Running ignored = current() == this ? null : makeCurrent()) {
+                work.run();
+            }
             return;
         }
         Owner by = owner;
@@ -433,6 +477,44 @@ public final class UIDocument extends UIElement {
 
     private static final ThreadLocal<UIDocument> RUNNING = new ThreadLocal<>();
 
+    static {
+        // What is played while a document's code runs is that document's
+        CgMediaHost.resolveWith(() -> {
+            UIDocument running = RUNNING.get();
+            return running == null ? null : running.media();
+        });
+    }
+
+    private CgMediaHost media;
+    private volatile boolean activated;
+
+    /**
+     * Whether somebody has acted on this document: pressed or typed in it, or opened the application it belongs to. What
+     * may make noise unasked, as an autoplaying video, waits for it, as a browser's page does.
+     */
+    public boolean userActivated() {
+        return activated;
+    }
+
+    /** Says somebody acted on this document, for a host that opens it on their press. */
+    public void userActivate() {
+        activated = true;
+    }
+
+    /**
+     * What this document's code plays: its players and sounds, under one mute and volume, ended when it {@link #end}s.
+     * {@code CgMedia.open} and {@code CgSounds} file them here themselves while the document is {@link #current()}.
+     *
+     * <pre>{@code
+     * if (document.media().audible()) tab.mark(Speaker.SHOWN);
+     * document.media().muted(true);
+     * }</pre>
+     */
+    public synchronized CgMediaHost media() {
+        if (media == null) media = new CgMediaHost();
+        return media;
+    }
+
     /** The document whose frame, input event or task is running on this thread, or null. */
     @Nullable
     public static UIDocument current() {
@@ -487,6 +569,11 @@ public final class UIDocument extends UIElement {
     /** One focus owner, one traversal, one inertness predicate — over focus navigation scopes. */
     @Nullable
     private TextSelection selection;
+
+    @Nullable
+    TextSelection selectionIfMade() {
+        return selection;
+    }
 
     /** The text a player has selected in this document. */
     public TextSelection selection() {
@@ -760,6 +847,12 @@ public final class UIDocument extends UIElement {
         return dismiss;
     }
 
+    /** The element filling the screen. Created on first use. */
+    public Fullscreen fullscreen() {
+        if (fullscreen == null) fullscreen = new Fullscreen(this);
+        return fullscreen;
+    }
+
     /** Freeze, thaw, destroy. */
     public Lifecycle lifecycle() {
         if (lifecycle == null) lifecycle = new Lifecycle(this);
@@ -954,6 +1047,28 @@ public final class UIDocument extends UIElement {
         if (!styles.containersResized()) return;
         calculateStyle(0f);
         layout(width, height);
+    }
+
+    /**
+     * A number that holds while {@link #paint} would draw what it drew at the last call, or -1 while it has to be
+     * painted to know: something paints its own content unannounced, a view transition runs, or art follows the
+     * pointer. Call after {@link #frame}.
+     *
+     * <pre>{@code
+     * long version = document.pictureVersion();
+     * if (version < 0 || version != drawn) { record(document); drawn = version; }   // else the last picture stands
+     * }</pre>
+     *
+     * <p>What is drawn with a material, or is still loading, changes without this moving: the canvas counts both
+     * ({@code CgCanvas#liveDraws}, {@code #degradedDraws}), and whoever keeps a picture asks it too.</p>
+     */
+    public long pictureVersion() {
+        try (Running ignored = makeCurrent()) {
+            if (viewTransition != null || !scopedTransitions.isEmpty() || input().pointerArt() != null) return -1L;
+            BoxTree boxes = boxes();
+            boxes.composeIfDirty();
+            return boxes.paintsDynamically() ? -1L : boxes.pictureVersion();
+        }
     }
 
     /**

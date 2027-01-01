@@ -59,7 +59,7 @@ workbench {
     background: var(--workbench-bg);
 
     /* Its window has the same, with a light over it: desktop/editor-window.css */
-    .crystal & {
+    .crystal-editor & {
         background: none;
     }
 }
@@ -118,7 +118,7 @@ regionhost {
 /* ── In a small window, or a page zoomed in ─────────────────────────── */
 
 /* What doesn't fit gives way inside it, so the page never scrolls as a whole */
-.crystal {
+.crystal-editor {
     overflow: clip;
 }
 
@@ -187,14 +187,14 @@ workbench splitview {
 
 workbench {
     /* Not the one that looks like a link. :where() leaves the rule as easy to beat as it was */
-    button:state(labelled):where(:not(.editor-zoom-reset):not(.media-bar-speed)) {
+    button:state(labelled):where(:not(.editor-zoom-reset)) {
         padding-left: 12px;
         padding-right: 12px;
         border: var(--border-width) solid var(--button-border);
     }
 
     /* A dropdown in a form keeps its field's colour, unless the form is a toolbar */
-    button:state(labelled):where(:not(.editor-zoom-reset):not(.media-bar-speed)),
+    button:state(labelled):where(:not(.editor-zoom-reset)),
     dropdown:not(:state(config-control) dropdown),
     .config-toolbar dropdown {
         background: transparent;
@@ -220,8 +220,8 @@ workbench {
         }
 
         &:checked::part(mark) {
-            overlay: shape("checkmark");
-            color: var(--checkbox-checked-fg);
+            /* On the clear box, the tick is the fill's colour */
+            color: var(--checkbox-checked-bg);
         }
 
         &:hover::part(mark) {

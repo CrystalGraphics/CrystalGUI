@@ -11,7 +11,7 @@ import com.crystalgui.fs.CgPath;
  * <b>What the workspace holds</b> - the projects, their roots, and what is under each directory.
  *
  * <p>The listing model, separate from any view of it, so a panel is not the only way to reach it. Read
- * today by the workbench's crawl, the session's expansion restore, the settings, Go to File and the
+ * today by the workbench's source index, the session's expansion restore, the settings, Go to File and the
  * editor - five consumers outside the file tree, which is why it is a service rather than a widget's
  * field. Get one from {@code WorkbenchContext.projectListing()}.</p>
  *
@@ -77,18 +77,11 @@ public interface WorkspaceProjects {
 
     boolean isDirectory(CgPath path);
 
-    /** Every file the crawl has seen so far. */
+    /** Every file in the projects listed; the same list until {@link #indexRevision} moves. */
     List<CgPath> knownFiles();
 
-    /** Bumped whenever anything derived from a listing changes; a cheap staleness check. */
+    /** Changes when a file appears or goes, or a project's source roots do; a cheap staleness check. */
     int indexRevision();
-
-    /**
-     * Crawls a little further, within {@code budget}.
-     *
-     * @return whether there is more to do
-     */
-    boolean indexStep(int budget);
 
     /** A project's declared source roots, from the listing. */
     List<String> sourceRootsOf(String projectId);

@@ -2,7 +2,9 @@ package com.crystalgui.language.run.console;
 
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
+import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
+import java.util.function.Function;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.language.run.ScriptCommands;
 import com.crystalgui.language.run.view.RunPanel;
@@ -66,7 +68,7 @@ public final class ConsoleCommands {
      * give one setting two accelerators that can drift. Clear and Scroll to End have no accelerator in
      * either reference, and a binding nobody expects is a binding that collides with one somebody does.</p>
      */
-    public static void register(Commands registry, RunPanel panel) {
+    public static void register(Commands registry, Function<CommandContext, RunPanel> at) {
         registry.register(Command.of(CLEAR, "Clear Output")
                 .icon(ActionIcons.DELETE)
                 .menu(CONTEXT, "2_transcript", 10)
@@ -74,26 +76,38 @@ public final class ConsoleCommands {
                 .menu(ScriptCommands.TITLE_BAR, "3_output", 10)
                 // THE SAME QUESTION THE BUTTON ASKS, from the same method -- a menu row that greys on a
                 // different rule from the button beside it is two answers to one question.
-                .enabledWhen(context -> panel.hasOutput())
-                .run(panel.onClearRequested::emit));
+                .enabledWhen(context -> at.apply(context) != null && at.apply(context).hasOutput())
+                .run(context -> {
+                    RunPanel panel = at.apply(context);
+                    if (panel != null) panel.onClearRequested.emit();
+                }));
 
         registry.register(Command.of(SCROLL_TO_END, "Scroll to End")
                 .menu(CONTEXT, "1_view", 10)
-                .run(() -> panel.view().scrollToEnd()));
+                .run(context -> {
+                    RunPanel panel = at.apply(context);
+                    if (panel != null) panel.view().scrollToEnd();
+                }));
 
         registry.register(Command.of(REMOVE, "Remove")
                 .icon(ActionIcons.DELETE)
                 .menu(RAIL_CONTEXT, "2_edit", 10)
                 // GREYED FOR A LIVE SCRIPT rather than absent. @see RunPanel#canRemoveContextScript
-                .enabledWhen(context -> panel.canRemoveContextScript())
-                .run(panel::removeContextScript));
+                .enabledWhen(context -> at.apply(context) != null && at.apply(context).canRemoveContextScript())
+                .run(context -> {
+                    RunPanel panel = at.apply(context);
+                    if (panel != null) panel.removeContextScript();
+                }));
 
         registry.register(Command.of(TOGGLE_SOFT_WRAP, "Soft-Wrap")
                 .menu(CONTEXT, "1_view", 20)
                 // CHECKED IN THE MENU, which is what a toggle owes a row: the button shows its state with
                 // a lit background and a row has no equivalent unless it says so.
-                .toggledWhen(context -> panel.view().isSoftWrap())
-                .run(() -> panel.view().setSoftWrap(!panel.view().isSoftWrap())));
+                .toggledWhen(context -> at.apply(context) != null && at.apply(context).view().isSoftWrap())
+                .run(context -> {
+                    RunPanel panel = at.apply(context);
+                    if (panel != null) panel.view().setSoftWrap(!panel.view().isSoftWrap());
+                }));
     }
 
     /** Removes them all — for a host that is torn down, and for a test that must not leak them. */

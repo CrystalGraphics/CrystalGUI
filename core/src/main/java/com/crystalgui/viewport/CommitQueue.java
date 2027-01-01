@@ -72,7 +72,7 @@ final class CommitQueue {
             active = shown = fresh;
             if (fresh.frame() != null) {
                 move.test(fresh);
-                if (stage != null) presenter.present(stage, fresh.frame());
+                if (stage != null) CgUiViewport.present(presenter, stage, fresh.frame());
             }
         } else if (shown != null && shown.frame() != null) {
             // What moves is a window's node or a drag's: what the layers under it drew holds still, so not again.

@@ -109,6 +109,11 @@ public abstract class PagePreview implements DocumentEditor {
 
     public abstract void resetZoom();
 
+    /** Makes the page from the text again, for a preview whose {@link #read} would now answer otherwise. */
+    protected final void reread() {
+        stale = true;
+    }
+
     /** Puts the part of the page that a link to {@code #name} means at the top, now or once the page is made. */
     public void showSection(String name) {
         section = name;
@@ -249,6 +254,12 @@ public abstract class PagePreview implements DocumentEditor {
 
     /** The page's pictures and links, looked up beside the file and then from the project's folder. */
     private final class Project implements HtmlHost {
+
+        // Opening a file to read it should start nothing
+        @Override
+        public boolean autoplay() {
+            return false;
+        }
 
         @Override
         @Nullable

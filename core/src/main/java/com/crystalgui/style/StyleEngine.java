@@ -26,6 +26,7 @@ import java.util.Iterator;
 import com.crystalgui.style.sheet.PageDeclarations;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import java.util.Objects;
+import java.util.Optional;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.ViewportValue;
@@ -93,6 +94,7 @@ import java.util.Set;
 import java.util.Collection;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -264,7 +266,8 @@ public final class StyleEngine {
         animationEngine.keyframesChanged();
     }
 
-    private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
+    private final AnimationEngine animationEngine =
+            new AnimationEngine(this::keyframes, timeline::nanos).holdSlowStarts(timeline::followsHost);
     /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
     @Nullable
     private Styleable restyling;
@@ -330,6 +333,9 @@ public final class StyleEngine {
     private final List<Installed> sheets = new ArrayList<>();
     /** Waiting to be matched. */
     private Set<Styleable> dirtyMatch = new HashSet<>();
+    /** Scopes a sheet came to or left since the last drain, whose elements are still to be marked. */
+    private final Set<StyleScope> reachedScopes = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Set<ScopeGroup> reachedGroups = Collections.newSetFromMap(new IdentityHashMap<>());
     /** Waiting to be resolved again against the rules they already matched. */
     private Set<Styleable> dirtyResolve = new HashSet<>();
     /** Parents whose children have to be looked through, once each, when the next round starts. */
@@ -378,15 +384,14 @@ public final class StyleEngine {
         adoptIfNew();
         sheet.attach(this);
         ofThisPage(sheet);
+        Object before = declaredEverywhere();
         sheets.add(new Installed(sheet, sheet.revision(), root));
-        sheetListChanged();
+        sheetListChanged(declaredEverywhere().equals(before) ? reach(sheet, root) : null);
     }
 
     /** Removes EVERY installation of {@code sheet}, whatever it was scoped to. @see #removeStylesheet(StyleSheet, StyleScope) */
     public void removeStylesheet(StyleSheet sheet) {
-        if (sheets.removeIf(installed -> installed.sheet() == sheet)) {
-            sheetListChanged();
-        }
+        remove(installed -> installed.sheet() == sheet);
     }
 
     private int sheetsRevision;
@@ -397,15 +402,71 @@ public final class StyleEngine {
      */
     private boolean builtInStyles;
 
+    private void remove(Predicate<Installed> which) {
+        List<StyleScope> reached = new ArrayList<>();
+        int first = -1;
+        for (int i = 0; i < sheets.size() && first < 0; i++) {
+            if (which.test(sheets.get(i))) first = i;
+        }
+        if (first < 0) return;
+        // The sheets after it move down a place, so what they style is re-matched too: a slot names its sheet by place
+        for (int i = first; i < sheets.size() && reached != null; i++) {
+            List<StyleScope> each = reach(sheets.get(i).sheet(), sheets.get(i).root());
+            if (each == null) reached = null;
+            else reached.addAll(each);
+        }
+        Object before = declaredEverywhere();
+        sheets.removeIf(which);
+        sheetListChanged(declaredEverywhere().equals(before) ? reached : null);
+    }
+
+    /** The scopes {@code sheet}'s rules can change anything under, or null for the whole document. */
+    @Nullable
+    private static List<StyleScope> reach(StyleSheet sheet, @Nullable StyleScope root) {
+        boolean everywhere = root == null || sheet == ThemeSet.THEME || sheet == ThemeSet.SCHEME;
+        return everywhere ? null : List.of(root);
+    }
+
+    /** What holds for the whole document however a sheet is scoped: the layers' order and the registered properties. */
+    private Object declaredEverywhere() {
+        Map<String, PropertyRule> registered = new HashMap<>();
+        for (int i = 0; i < reachingSheets(); i++) registered.putAll(reachingSheet(i).properties());
+        return List.of(layerRanks(), registered);
+    }
+
+    /** Whether a rule scoped to one of {@code scopes} can choose {@code element}, its {@code :host} and slotted ones too. */
+    private boolean reachedBy(Styleable element) {
+        // Out through each shadow host too: ::part() reaches into the trees below its scope
+        for (Styleable from = element; from != null; from = from.shadowHost()) {
+            for (StyleScope at = from; at != null; at = at.styleScopeParent()) {
+                StyleScope own = at instanceof Styleable styleable ? styleable.ownShadow() : null;
+                if (reachedScopes.contains(at) || own != null && reachedScopes.contains(own)) return true;
+                for (ScopeGroup group : reachedGroups) {
+                    if (group.scopes(at) || own != null && group.scopes(own)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** What every change to which sheets are installed goes through. */
-    private void sheetListChanged() {
+    private void sheetListChanged(@Nullable List<StyleScope> reached) {
         sheetsRevision++;
         asked = null;
         builtInStyles = false;
         for (Installed installed : sheets) {
             if (installed.sheet() == StyleSheet.DEFAULT && installed.root() == null) builtInStyles = true;
         }
-        markAllDirty();
+        if (reached == null) {
+            markAllDirty();
+            return;
+        }
+        // Marked at the next drain, in one walk however many sheets came at once: a page adds one per player
+        for (StyleScope scope : reached) {
+            if (scope instanceof ScopeGroup group) reachedGroups.add(group);
+            else reachedScopes.add(scope);
+        }
+        animationEngine.keyframesChanged();
     }
 
     /**
@@ -427,7 +488,7 @@ public final class StyleEngine {
             found = true;
         }
         if (found) {
-            sheetListChanged();
+            sheetListChanged(null);
         }
         return found;
     }
@@ -459,9 +520,7 @@ public final class StyleEngine {
      * open.</p>
      */
     public void removeStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
-        if (sheets.removeIf(installed -> installed.sheet() == sheet && installed.root() == root)) {
-            sheetListChanged();
-        }
+        remove(installed -> installed.sheet() == sheet && installed.root() == root);
     }
 
     /**
@@ -493,6 +552,8 @@ public final class StyleEngine {
         UiTrace.blame("markAllDirty", "com.crystalgui.style");
         CgTrace.add(UiTrace.FRAME, "whole-window-invalidations", 1);
         dirtyMatch.addAll(elements.get());
+        reachedScopes.clear();
+        reachedGroups.clear();
         // Re-matching says nothing of an element whose own values stay: edited frames reach it from here
         animationEngine.keyframesChanged();
     }
@@ -898,7 +959,7 @@ public final class StyleEngine {
         boolean playerMoved = top.theme() != player;
         if (playerMoved) top = StyleEnvironment.of(player);
         // `prefers-color-scheme` may have another answer, which the sheets' rules were chosen by
-        if (playerMoved && reaskMedia()) {
+        if (playerMoved && !reaskMedia().isEmpty()) {
             treeChanged = true;
             markAllDirty();
         }
@@ -1001,7 +1062,8 @@ public final class StyleEngine {
      * than acted on here because only the window knows that re-cascading means re-laying-out too.</p>
      */
     public boolean hasPendingMatches() {
-        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty() || !siblingChanges.isEmpty() || !upFrom.isEmpty();
+        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty() || !siblingChanges.isEmpty() || !upFrom.isEmpty()
+                || !reachedScopes.isEmpty() || !reachedGroups.isEmpty();
     }
 
     /** Exactly what the last {@link #resetRematchCountForTesting} onwards re-matched. Tests only. */
@@ -1054,8 +1116,18 @@ public final class StyleEngine {
 
     private boolean draining;
 
+    private void markReached() {
+        if (reachedScopes.isEmpty() && reachedGroups.isEmpty()) return;
+        for (Styleable element : elements.get()) {
+            if (reachedBy(element)) dirtyMatch.add(element);
+        }
+        reachedScopes.clear();
+        reachedGroups.clear();
+    }
+
     private void drainDirtyMatch() {
         if (!hasPendingMatches()) return;
+        markReached();
         draining = true;
         try {
             drain();
@@ -2785,11 +2857,33 @@ public final class StyleEngine {
         if (width == viewportWidth && height == viewportHeight) return;
         viewportWidth = width;
         viewportHeight = height;
-        if (reaskMedia()) {
-            treeChanged = true;
-            markAllDirty();
-        } else {
-            remeasure();
+        Set<String> moved = reaskMedia();
+        if (!moved.isEmpty()) markUnder(moved);
+        remeasure();
+    }
+
+    /**
+     * Marks what the rules under {@code conditions} could choose, as an answer to one changes. Not the whole window: a
+     * resize across a breakpoint is a frame of a drag, and matching everything again was that frame's hitch.
+     */
+    private void markUnder(Set<String> conditions) {
+        Map<StyleSheet, Optional<Predicate<Styleable>>> reached = new IdentityHashMap<>();
+        boolean themed = anyThemeHasRules();
+        treeChanged = true;
+        for (Styleable element : elements.get()) {
+            ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
+            for (Installed entry : sheets) {
+                StyleSheet sheet = entry.sheet();
+                if (sheet == ThemeSet.THEME) sheet = theme.rules();
+                else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
+                if (sheet == null) continue;
+                Predicate<Styleable> under = reached.computeIfAbsent(sheet,
+                        each -> Optional.ofNullable(each.underMedia(conditions))).orElse(null);
+                if (under != null && under.test(element)) {
+                    markDirty(element);
+                    break;
+                }
+            }
         }
     }
 
@@ -2808,13 +2902,13 @@ public final class StyleEngine {
         for (Styleable element : measured) markUnresolved(element);
     }
 
-    /** Answers every {@code @media} condition asked so far again; whether one changed. */
-    private boolean reaskMedia() {
-        boolean moved = false;
+    /** Answers every {@code @media} condition asked so far again; those whose answer changed. */
+    private Set<String> reaskMedia() {
+        Set<String> moved = new HashSet<>();
         MediaQuery.Screen screen = screen();
         for (Map.Entry<String, Boolean> each : media.entrySet()) {
             boolean now = MediaQuery.holds(each.getKey(), screen);
-            moved |= now != each.getValue();
+            if (now != each.getValue()) moved.add(each.getKey());
             each.setValue(now);
         }
         return moved;

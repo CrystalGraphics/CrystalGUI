@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.dock;
 
+import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
@@ -315,8 +316,14 @@ public final class WorkbenchOpener {
     private Runnable landing(Resource resource, EditorOpenOptions options) {
         TextPoint at = options.point();
         String member = options.memberName();
-        if (at == null && member == null && !options.takesFocus()) return options.callback();
+        boolean chosen = options.isChosenByUser();
+        if (at == null && member == null && !options.takesFocus() && !chosen) return options.callback();
         return () -> {
+            if (chosen) {
+                EditorService.Tab tab = workbench.editors.tabFor(EditorInput.of(resource));
+                DocumentEditor editor = tab == null ? null : tab.editor();
+                if (editor != null) editor.chosen();
+            }
             TextEditor opened = workbench.editorFor(resource);
             if (opened != null) {
                 if (at != null) land(resource, opened, at);

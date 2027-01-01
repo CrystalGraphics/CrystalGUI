@@ -10,6 +10,7 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.desktop.DesktopKinds;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
@@ -115,6 +116,27 @@ public class Launcher extends Popover {
     private LauncherTile current;
     /** How many applications ran when last looked, to tell one starting from the list merely changing. */
     private int running;
+
+    /** How far above Start it opens: the sheet's {@code --launcher-offset}. */
+    @Override
+    public float getOffset() {
+        String offset = variable("--launcher-offset");
+        return offset == null ? super.getOffset() : Float.parseFloat(offset.replace("px", "").trim());
+    }
+
+    /**
+     * The desktop's work area, so the taskbar paints over it and it slides out from behind the bar. A full-screen
+     * window covers that area, so over one it opens in the top layer.
+     */
+    @Override
+    @Nullable
+    protected UIElement host() {
+        UIDocument document = document();
+        for (UIElement each : document.promotedNodes()) {
+            if (each instanceof WindowFrame window && window.isFullscreen()) return null;
+        }
+        return document.workArea();
+    }
 
     public Launcher() {
         super(NAME);

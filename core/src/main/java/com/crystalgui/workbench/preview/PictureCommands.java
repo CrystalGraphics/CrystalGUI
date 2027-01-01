@@ -43,6 +43,7 @@ public final class PictureCommands {
     public static final String PREVIOUS_FRAME = "picture.previousFrame";
     public static final String NEXT_FRAME = "picture.nextFrame";
     public static final String LOOP = "picture.loop";
+    public static final String SETTINGS = "picture.settings";
     static final MenuId SPEED_MENU = MenuId.of("workbench/picture/speed");
     private static final double[] SPEEDS = {0.2, 0.5, 1.0, 2.0};
     public static final String COPY_SIZE = "picture.copySize";
@@ -103,6 +104,9 @@ public final class PictureCommands {
         registry.register(on(LOOP, "Loop", canvas -> canvas.image().loop(!canvas.image().loops()))
                 .icon(ActionIcons.LOOP).enabledWhen(when(PictureCommands::moves))
                 .toggledWhen(when(canvas -> moves(canvas) && canvas.image().loops())));
+        registry.register(on(SETTINGS, "Player Settings", canvas -> {
+            if (canvas.settings != null) canvas.settings.run();
+        }).icon(ActionIcons.SETTINGS).enabledWhen(when(PictureCommands::moves)));
         for (int i = 0; i < SPEEDS.length; i++) {
             double each = SPEEDS[i];
             registry.register(on("picture.speed." + each, MediaBar.speedName(each), canvas -> canvas.image().playback().speed(each))
@@ -149,13 +153,6 @@ public final class PictureCommands {
     /** {@code 64 × 48}, as a person reads it. */
     static String sizeOf(PictureCanvas canvas) {
         return Math.round(canvas.pictureWidth()) + " × " + Math.round(canvas.pictureHeight());
-    }
-
-    /** {@code notches} of the wheel on from {@code speed}: a tenth each, over the tenths. */
-    static double speedStep(double speed, float notches) {
-        double tenths = speed * 10.0;
-        double next = notches > 0f ? Math.floor(tenths + 1e-6) + 1 : Math.ceil(tenths - 1e-6) - 1;
-        return Math.max(1.0, Math.min(40.0, next)) / 10.0;
     }
 
     static boolean moves(PictureCanvas canvas) {

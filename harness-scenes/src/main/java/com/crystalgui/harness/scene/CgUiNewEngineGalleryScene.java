@@ -472,7 +472,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
     private UIElement inputDialogs() {
         UIElement controls = row();
         Button ask = new Button("ask for a name");
-        ask.attachListener(() -> InputDialog.ask(ask, "New file", "name", "untitled.txt", name -> { }));
+        ask.attachListener(() -> InputDialog.ask(ask, "New file", "name", "untitled.txt", "Create", name -> { }));
         controls.append(ask);
         Button confirm = new Button("confirm a deletion");
         confirm.attachListener(() -> InputDialog.confirm(

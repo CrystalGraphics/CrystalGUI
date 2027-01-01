@@ -1,5 +1,6 @@
 package com.crystalgui.widget.display;
 
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.texture.asset.FileIconTheme;
@@ -14,6 +15,8 @@ import com.crystalgui.ui.dom.UIElement;
 
 import javax.annotation.Nullable;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Collections;
 import java.util.Locale;
 import java.nio.file.Path;
@@ -172,6 +175,9 @@ public class SymbolIcon extends UIElement {
     public static final String RUNNING_MARK_PART = "running-mark";
     /** Set while it shows a picture that is no kind's, such as a file type's. */
     public static final String PICTURE_STATE = "picture";
+
+    /** A picture file showing itself. */
+    public static final String THUMBNAIL_STATE = "thumbnail";
     /** Set while it shows that dot. */
     public static final String RUNNING_STATE = "running";
 
@@ -309,14 +315,17 @@ public class SymbolIcon extends UIElement {
         return showFile(fileName, declared, null);
     }
 
-    /** {@link #showFile} for a file on this computer at {@code here}, so a program shows its own icon. */
+    /**
+     * {@link #showFile} for a file on this computer at {@code here}, so a program shows its own icon and a picture
+     * shows itself, {@code :state(thumbnail)}.
+     */
     public SymbolIcon showFile(String fileName, @Nullable SymbolInfo declared, @Nullable Path here) {
         FileIconTheme theme = FileIconTheme.getDefault();
         String type = null;
         if (declared != null && declared.kind() != null) {
             show(declared.kind(), declared.modifiers());
         } else {
-            showPicture(CgUiImage.findIcon(theme.iconFor(fileName, () -> here)));
+            showPicture(thumbnailOr(CgUiImage.findIcon(theme.iconFor(fileName, () -> here)), fileName, here));
             type = theme.classFor(fileName, false);
         }
         if (fileType != null) removeClass(fileType);
@@ -325,10 +334,23 @@ public class SymbolIcon extends UIElement {
         return this;
     }
 
+    // A picture on this computer is its own icon
+    @Nullable
+    private static CgUiImage thumbnailOr(@Nullable CgUiImage icon, String fileName, @Nullable Path here) {
+        if (here == null || !CgImageTypes.isPicture(fileName)) return icon;
+        try {
+            return CgUiImage.thumbnail(here.toString().replace('\\', '/'), Files.getLastModifiedTime(here).toMillis(),
+                    icon == null ? CgUiImage.NONE : icon);
+        } catch (IOException gone) {
+            return icon;
+        }
+    }
+
     private void picture(CgUiImage now) {
-        if (now == picture) return;
+        if (now.equals(picture)) return;
         picture = now;
         setState(PICTURE_STATE, now != CgUiImage.NONE);
+        setState(THUMBNAIL_STATE, now instanceof CgUiImage.Thumbnail);
         // DEFAULT, so a theme's rule for the type's class wins
         StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.background(now));
     }

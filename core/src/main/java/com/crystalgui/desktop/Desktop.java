@@ -60,6 +60,7 @@ import java.util.LinkedHashMap;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -89,6 +90,9 @@ public class Desktop extends UIElement implements DataProvider {
     public static final String WINDOW_LAYER_CLASS = "desktop-windows";
 
     private final WindowLayer windows = new WindowLayer();
+    private static final String PREVIEW_STAGE_CLASS = "desktop-preview-stage";
+    /** Over the work area and as big as it, so a window on it keeps the size it had. */
+    private final UIElement previewStage = new UIElement();
 
     /** @see #overlayLayer() */
     private final UIElement overlayLayer = new UIElement();
@@ -166,6 +170,10 @@ public class Desktop extends UIElement implements DataProvider {
         // THE TOASTS ARE THE SHELL'S: one place above every window, whichever application said it (Windows'
         // notification centre). An application's own list is a view of the same service.
         overlayLayer.append(new NotificationBalloons());
+        previewStage.addClass(PREVIEW_STAGE_CLASS);
+        previewStage.setInert(true);
+        previewStage.set(Attribute.HIT_TRANSPARENT, true);
+        overlayLayer.append(previewStage);
         // STATIC ROUTES ONLY: the service outlives a desktop's screen, so nothing it holds may name the desktop.
         NotificationService.install(runtime.notifications(), Desktop::notificationsOfRunningDocument,
                 Desktop::focusedApplicationOfRunningDocument);
@@ -545,6 +553,11 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     /** Puts a hidden window back on the layer. Driven by {@link WindowFrame#show}, which owns the state. */
+    /** Holds a minimised window whose picture is wanted. @see WindowFrame#wantPicture */
+    public void stage(WindowFrame frame) {
+        if (frame.parent() == null) previewStage.append(frame);
+    }
+
     public void reattach(WindowFrame frame) {
         if (frame.parent() == null) windows.append(frame);
         windowManager.raise(frame);
@@ -793,6 +806,14 @@ public class Desktop extends UIElement implements DataProvider {
      * one was last, else where any of the kind's was.
      */
     public WindowFrame openLoadingWindow(ApplicationKind kind, String key) {
+        return openLoadingWindow(kind, key, null);
+    }
+
+    /**
+     * As {@link #openLoadingWindow(ApplicationKind, String)}, with what names the window to come: put in another
+     * window's title bar where that named its own, while this one borrows it.
+     */
+    public WindowFrame openLoadingWindow(ApplicationKind kind, String key, @Nullable UIElement name) {
         WindowFrame open = loading.get(kind.id());
         if (open != null && open.state() != WindowState.DESTROYED && !open.isClosing()) return open;
         WindowFrame frame = new WindowFrame(kind.displayName());
@@ -802,7 +823,20 @@ public class Desktop extends UIElement implements DataProvider {
         frame.setApplication(kind).markApplicationMain();
         frame.setTheme(kind.theme());
         frame.content().setState(LOADING_STATE, true);
-        frame.content().append(new LoadingView(kind).look(looks.of(kind.id(), themeOver(kind))).onCancel(frame::requestClose));
+        // Only an application's first window, before any has closed, opens on a plain face
+        WindowFrame shown = shownWindowOf(kind);
+        ClientPortal page = shown == null ? null : portalOf(shown);
+        LastLook look = page != null ? LastLook.live(page::picture) : looks.of(kind.id(), themeOver(kind));
+        frame.content().append(new LoadingView(kind).look(look).onCancel(frame::requestClose));
+        // Its own title bar first, which names it right; else another window's of the same application
+        LastLook.Caption caption = looks.caption(key, themeOver(kind));
+        if (caption == null && shown != null) caption = liveCaption(shown, name);
+        if (caption == null) caption = looks.lastCaption(kind.id(), themeOver(kind), name);
+        if (caption != null) {
+            frame.setTitleShown(caption.titleShown());
+            frame.setState(WindowFrame.ADOPTED_STATE, true);
+            frame.adoptChrome(caption);
+        }
         SessionRecord.Placement remembered = pendingPlacements.get(key);
         // The kind's own before any other of its windows': what one saved before it had a key of its own
         if (remembered == null) remembered = pendingPlacements.get(kind.id());
@@ -857,7 +891,60 @@ public class Desktop extends UIElement implements DataProvider {
     public void keepLook(CgUiPaintContext ctx, WindowFrame frame, Surface picture, float width, float height) {
         ApplicationKind kind = frame.application();
         String theme = frame.themeId() != null ? frame.themeId() : themeNow();
-        if (kind != null) looks.take(ctx, kind.id(), theme, picture, width, height);
+        if (kind == null) return;
+        looks.take(ctx, kind.id(), theme, picture, width, height);
+        looks.takeCaption(ctx, kind.id(), frame.key() != null ? frame.key() : kind.id(), theme, frame.record().titleShown(),
+                captionPart(frame.adoptedChrome()), captionPart(frame.adoptedActions()));
+    }
+
+    /** The window of {@code kind} last used that has a picture to show, or null. */
+    @Nullable
+    private WindowFrame shownWindowOf(ApplicationKind kind) {
+        String theme = themeOver(kind);
+        for (WindowFrame frame : windowManager.registry().mruOrder()) {
+            if (frame.application() != kind || !frame.isApplicationMain() || frame.isClosing()) continue;
+            if (!Objects.equals(frame.themeId() != null ? frame.themeId() : themeNow(), theme)) continue;
+            ClientPortal page = portalOf(frame);
+            if (page != null && page.picture() != null && page.picture().hasPicture()) return frame;
+        }
+        return null;
+    }
+
+    /** The portal {@code frame} shows its page through, or null: a loading window has none. */
+    @Nullable
+    private static ClientPortal portalOf(WindowFrame frame) {
+        for (UIElement each : frame.content().children()) {
+            if (each instanceof ClientPortal portal) return portal;
+        }
+        return null;
+    }
+
+    /** The title bar {@code frame}'s application has now, as pictures of it, or null. */
+    @Nullable
+    private static LastLook.Caption liveCaption(WindowFrame frame, @Nullable UIElement name) {
+        UIElement chrome = liveCaptionPart(frame.adoptedChrome(), name);
+        UIElement actions = liveCaptionPart(frame.adoptedActions(), null);
+        return chrome == null && actions == null ? null
+                : new LastLook.Caption(chrome, actions, frame.record().titleShown());
+    }
+
+    @Nullable
+    private static UIElement liveCaptionPart(@Nullable UIElement adopted, @Nullable UIElement name) {
+        if (!(adopted instanceof ClientPortal portal)) return null;
+        Box box = portal.box();
+        if (box == null) return null;
+        float width = box.width(), height = box.height();
+        LastLook.Span own = portal.ownPart();
+        return own == null ? LastLook.liveCaption(portal::picture, width, height)
+                : LastLook.around(() -> LastLook.liveCaption(portal::picture, width, height), width, height, own, name);
+    }
+
+    /** The picture of what an application put in its title bar, or null. */
+    @Nullable
+    private static LastLook.Part captionPart(@Nullable UIElement adopted) {
+        if (!(adopted instanceof ClientPortal portal) || portal.picture() == null) return null;
+        Box box = portal.box();
+        return box == null ? null : new LastLook.Part(portal.picture(), box.width(), box.height(), portal.ownPart());
     }
 
     /** The theme {@code kind} opens in: its own, else the desktop's. */

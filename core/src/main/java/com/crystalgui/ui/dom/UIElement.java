@@ -67,6 +67,10 @@ import com.crystalgui.ui.event.UIEvent;
 import com.crystalgui.ui.event.FocusEvent;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.service.Input;
+import com.crystalgui.ui.input.keymap.KeyStroke;
+import com.crystalgui.style.property.visual.OverscrollBehavior;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.input.KeyClaim;
 
@@ -1129,7 +1133,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public void highlightStylesChanged() {
         // ::selection is drawn by the text below, not by the element the rule matched
         UIDocument document = document();
-        if (document != null) document.selection().coloursChanged();
+        // Only one already made has anything drawn; making one here would wire it from whatever thread is styling
+        if (document != null && document.selectionIfMade() != null) document.selectionIfMade().coloursChanged();
     }
 
     @Override
@@ -2172,6 +2177,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public void pressBlocked(UIElement modal) {
     }
 
+    /**
+     * A press outside this modal was swallowed: what says so to the user, such as a dialog's pulse and sound. Called
+     * on the modal, whatever scope it blocks. Nothing by default.
+     */
+    public void refusedPress() {
+    }
+
     /** Whether {@code content-visibility} gives what is inside no boxes now. */
     private boolean skipsContents;
     /** Whether it is {@code auto}, whose skipped contents are not styled either, and whether a style pass passed any by. */
@@ -3061,6 +3073,81 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         ScrollState state = scrollState();
         state.scroll(state.aimLeft() + left, state.aimTop() + top, true);
     }
+
+    /**
+     * The wheel's default on this element: scrolls it where its {@code overflow} is {@code auto} or {@code scroll},
+     * and takes the event when it moved, so what is outside does not also move. {@code Input} calls it after the
+     * element's own listeners; one that calls {@code preventDefault} stops it. Shift scrolls sideways, as does a plain
+     * wheel where that is the only way; with Ctrl or Super the wheel is left to the keymap.
+     */
+    public final void wheelScroll(MouseEvent.Scroll event) {
+        Box shown = box();
+        if (shown == null || !isEnabled()) return;
+        int held = Input.modifiersNow();
+        if (KeyStroke.hasMod(held) || CgModifiers.hasCtrl(held) || CgModifiers.hasSuper(held)) return;
+        boolean down = takesWheel(false) && shown.maxScrollTop() > 0f;
+        float across = takesWheel(true) ? shown.maxScrollLeft() - shown.minScrollLeft() : 0f;
+        boolean horizontal = CgModifiers.hasShift(held) || !down && across > 0f;
+        if (!(horizontal ? across > 0f : down)) return;
+
+        // One gesture belongs to one view: a view further out holding it lets this one pass it on; this one holding
+        // it keeps it even at the end. @see Input#wheelLatch
+        UIDocument window = document();
+        UIElement latched = window == null ? null : window.input().wheelLatch();
+        if (latched != null && latched != this && isComposedAncestor(latched)) return;
+
+        float view = horizontal ? shown.clientWidth() : shown.clientHeight();
+        float delta = event.getScroll() * Math.min(wheelStep(), Math.max(1f, view * WHEEL_MOST_OF_VIEW));
+        float before = aim(horizontal);
+        if (horizontal) scrollBy(delta, 0f);
+        else scrollBy(0f, delta);
+        boolean moved = aim(horizontal) != before;
+
+        // Claimed when it moved, when the gesture is already ours, or when overscroll is contained here; otherwise it
+        // chains outwards, as browsers do between gestures
+        OverscrollBehavior overscroll = getStyle().computed().get(horizontal
+                ? StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X : StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y);
+        if (moved || latched == this || overscroll != null && overscroll != OverscrollBehavior.AUTO) {
+            if (window != null && (moved || latched == this)) window.input().latchWheel(this);
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }
+
+    /** Whether the wheel may scroll this axis. A scroll view takes it however its overflow is set. */
+    protected boolean takesWheel(boolean horizontal) {
+        return computedStyle().get(horizontal ? StylePropertyRegistry.OVERFLOW_X : StylePropertyRegistry.OVERFLOW_Y)
+                .allowsUserScrolling();
+    }
+
+    /**
+     * How far one wheel notch scrolls, in pixels: Chrome's 100. A view with lines of its own answers three of those.
+     *
+     * <pre>{@code
+     * @Override protected float wheelStep() {
+     *     return 3 * lineHeight();
+     * }
+     * }</pre>
+     */
+    protected float wheelStep() {
+        return 100f;
+    }
+
+    private boolean isComposedAncestor(UIElement candidate) {
+        for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
+            if (at == candidate) return true;
+        }
+        return false;
+    }
+
+    /* Where this axis is heading */
+    private float aim(boolean horizontal) {
+        if (horizontal) return scrolled() ? scrollState.aimLeft() : scrollLeft();
+        return scrolled() ? scrollState.aimTop() : scrollTop();
+    }
+
+    /** How far a notch goes at most, as a share of the view, so what was at its edge stays in sight: Chromium's. */
+    private static final float WHEEL_MOST_OF_VIEW = 0.875f;
 
     /** What this node's scrolling remembers between frames, made on first use. */
     public final ScrollState scrollState() {

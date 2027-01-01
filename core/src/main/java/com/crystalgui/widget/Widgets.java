@@ -68,6 +68,7 @@ import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.link.UILinkCard;
 import com.crystalgui.widget.media.UIAudio;
 import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.control.TextField;
@@ -235,6 +236,10 @@ public final class Widgets implements NodeKinds {
         UIElementRegistry.register(UIVideo.NAME, UIVideo::new, UIVideo.CONTRACT,
                 KindInfo.named("Video").inCategory(DISPLAY)
                         .synonyms("film", "movie", "player").describedAs("Plays a film."));
+        UIElementRegistry.register(UILinkCard.NAME, UILinkCard::new, UILinkCard.CONTRACT,
+                KindInfo.named("Link Card").inCategory(DISPLAY)
+                        .synonyms("embed", "youtube", "preview", "url")
+                        .describedAs("A web page as a card, which opens it in the browser."));
         UIElementRegistry.register(SymbolIcon.NAME, SymbolIcon::new, NodeContract.INERT,
                 KindInfo.named("Symbol Icon").glyph(GlyphRole.TEXT).inCategory(DISPLAY)
                         .synonyms("icon", "image", "glyph").describedAs("A small icon drawn in the text color.")

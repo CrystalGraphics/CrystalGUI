@@ -7,6 +7,7 @@ import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.platform.CgFileIcons;
 import com.crystalgraphics.platform.rhi.format.CgFormat;
 import com.crystalgraphics.svg.SvgPicture;
+import com.crystalgraphics.util.io.CgTextureIO;
 
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.JobScheduler;
@@ -50,8 +51,10 @@ public final class SystemIcons {
     private static final String FILE_PREFIX = "system:file/";
     private static final Pattern EXTENSION = Pattern.compile("[a-z0-9_+\\-]{1,32}");
 
-    /** The sizes systems keep; asking between them gets a scaled one. */
-    private static final int[] SIZES = {16, 32, 48, 256};
+    /** The sizes asked for above {@link #EXACT_UP_TO}. */
+    private static final int[] SIZES = {128, 256};
+    /** Up to here a picture is made at the very pixels it covers; drawing scales a larger one. */
+    private static final int EXACT_UP_TO = 64;
 
     /** What a name looks like at one size. */
     public static final class Look {
@@ -65,6 +68,20 @@ public final class SystemIcons {
         public final SvgPicture svg;
         public final boolean loading;
 
+        /** This picture shown for a size still on its way: see {@link #standIn}. */
+        @Nullable
+        private Look standIn;
+
+        // Marked loading, or what draws it keeps the drawing and never takes the sharp one
+        private Look standIn() {
+            if (standIn == null) standIn = new Look(texture, svg, true);
+            return standIn;
+        }
+
+        /** The texture's pixels, to make a smaller one from. */
+        @Nullable
+        private byte[] rgba;
+
         private Look(@Nullable CgTexture2D texture, @Nullable SvgPicture svg, boolean loading) {
             this.texture = texture;
             this.svg = svg;
@@ -76,6 +93,8 @@ public final class SystemIcons {
     private static final Map<String, Integer> FILE_TOKENS = new HashMap<>();
 
     private static final Map<String, Look> LOOKS = new ConcurrentHashMap<>();
+    /** A name's last picture, shown while another size of it is loading, and said to be loading still. */
+    private static final Map<String, Look> LAST = new ConcurrentHashMap<>();
     /** Equal pictures share one texture: most types a computer doesn't know look alike. */
     private static final Map<ByteBuffer, Look> PICTURES = new HashMap<>();
     /** The system's page for a type it knows nothing of, by size. Ours reads better, so it counts as none. */
@@ -110,13 +129,33 @@ public final class SystemIcons {
 
     /** The picture to draw for {@code name} across {@code pixels} device pixels. */
     public static Look look(String name, int pixels) {
-        int size = SIZES[SIZES.length - 1];
-        for (int each : SIZES) {
-            if (pixels <= each) {
-                size = each;
-                break;
-            }
+        Look kept = kept(name, pixels);
+        if (kept.loading) {
+            Look last = LAST.get(name);
+            return last == null ? kept : last.standIn();
         }
+        if (kept.texture == null) return kept;
+        LAST.put(name, kept);
+        if (pixels > EXACT_UP_TO || pixels >= kept.texture.getWidth()) return kept;
+        // Shrunk here by area: sampling a larger picture while drawing skips pixels and breaks thin lines
+        Look small = LOOKS.computeIfAbsent(pixels + "px|" + name, key -> shrunk(kept, pixels));
+        LAST.put(name, small);
+        return small;
+    }
+
+    private static Look shrunk(Look from, int pixels) {
+        int width = from.texture.getWidth(), height = from.texture.getHeight();
+        ByteBuffer in = ByteBuffer.allocateDirect(from.rgba.length);
+        in.put(from.rgba).flip();
+        int tall = Math.max(1, Math.round((float) height * pixels / width));
+        byte[] out = new byte[pixels * tall * 4];
+        CgTextureIO.resize(in, width, height, ByteBuffer.wrap(out), pixels, tall, false);
+        return upload(new CgFileIcons.Picture(pixels, tall, out));
+    }
+
+    /** The system's own picture for {@code pixels}: that size where it has one, else what it answers instead. */
+    private static Look kept(String name, int pixels) {
+        int size = pixels <= EXACT_UP_TO ? pixels : pixels <= SIZES[0] ? SIZES[0] : SIZES[1];
         String key = size + "|" + name;
         Look known = LOOKS.get(key);
         if (known != null) return known;
@@ -179,7 +218,9 @@ public final class SystemIcons {
             ByteBuffer data = ByteBuffer.allocateDirect(picture.rgba.length);
             data.put(picture.rgba).flip();
             texture.write(0, 0, 0, picture.width, picture.height, CgFormat.RGBA8_UNORM, data);
-            return new Look(texture, null, false);
+            Look look = new Look(texture, null, false);
+            look.rgba = picture.rgba;
+            return look;
         });
     }
 }

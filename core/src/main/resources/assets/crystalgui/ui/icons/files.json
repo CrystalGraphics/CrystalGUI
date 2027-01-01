@@ -34,8 +34,8 @@
     "c, h, cpp, hpp, cs": "crystalgui:files/c",
     "mf": "crystalgui:files/manifest",
     
-    "glsl, vert, frag, vsh, fsh, shader": "crystalgui:files/shader",
-    "shadergraph": "crystalgui:files/shadergraph",
+    "glsl, vert, frag, vsh, fsh": "crystalgui:files/shader",
+    "shader, shadergraph": "crystalgui:files/shadergraph",
     "cgui": "crystalgui:files/cgui"
   },
 

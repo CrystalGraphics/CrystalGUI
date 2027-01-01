@@ -1,0 +1,299 @@
+/* A question before an action: a card with no title bar, over the page.
+ *
+ *   dialog.confirmation
+ *     .confirmation-icon         beside the title, a file's icon or picture, in a .confirmation-subject
+ *     .confirmation-title        what is asked, unless a header stands there
+ *     .confirmation-location     where it is, on one line
+ *     .confirmation-detail       what the answer costs
+ *     .confirmation-message      the question in full, under a header
+ *     textfield                  a line to type
+ *     (content of a caller's own, on a dialog with a class of its own)
+ *     .confirmation-actions      checkbox ("Don't ask again", :state(has-option) on the dialog), .confirmation-cancel,
+ *                                then the answers: button, button:state(primary), button.confirmation-delete
+ *   .confirmation-subject        a header: the thing asked about, its picture and .confirmation-subject-words
+ *     .confirmation-subject-name, .confirmation-subject-where
+ *
+ * A theme sets --confirmation-*.
+ */
+
+dialog.confirmation {
+    width: 440px;
+    max-width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--radius-card);
+    /* A menu's surface */
+    background: var(--confirmation-bg);
+    backdrop-filter: var(--confirmation-glass);
+    --dialog-rest-shadow: var(--confirmation-shadow);
+    /* The pulse draws over this outline, so it keeps its width */
+    outline-color: var(--confirmation-border);
+    /* On the very edge: further in, the dark card shows outside it */
+    outline-offset: -1px;
+
+    > .dialog-title-bar {
+        display: none;
+    }
+
+    > .dialog-content {
+        gap: 8px;
+        padding: 20px 20px 16px;
+        outline: none;
+    }
+
+    /* Room for the choice on the answers' row */
+    &:state(has-option) {
+        width: 560px;
+    }
+
+    checkbox {
+        /* A theme's box is the card's own colour */
+        --checkbox-mark-bg: var(--confirmation-button-hover-bg);
+        --checkbox-mark-hover-bg: var(--confirmation-check-hover-bg);
+    }
+
+    /* The choice beside the answers */
+    .confirmation-actions > checkbox {
+        transition: color var(--motion-fade-fast);
+        gap: 8px;
+        /* Its box lines up with what is above it, and it pushes the buttons to the far side */
+        padding: 2px 2px 2px 0;
+        margin-right: auto;
+        align-self: center;
+        color: var(--confirmation-detail-fg);
+        font-size: var(--font-size-caption);
+
+        /* One line beside the buttons */
+        &::part(label) {
+            white-space: nowrap;
+        }
+
+        &::part(mark) {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:hover,
+        &:checked {
+            color: var(--confirmation-fg);
+        }
+    }
+}
+
+/* Roomier than a toolbar's, in the buttons' size of type */
+dialog.confirmation textfield {
+    width: 100%;
+    height: 36px;
+    margin-top: 4px;
+    padding: 0 12px;
+    font-size: var(--font-size-small);
+    /* The variable, so an invalid or disabled field keeps its own fill */
+    --field-bg: var(--confirmation-field-bg);
+    --field-fg: var(--confirmation-field-fg);
+    --field-focus-border: var(--confirmation-field-focus-border);
+    --field-focus-width: var(--confirmation-field-focus-width);
+    backdrop-filter: var(--confirmation-field-glass);
+}
+
+/* The colour as given: a field's own hint is half its colour */
+dialog.confirmation textfield::placeholder {
+    color: var(--confirmation-field-placeholder);
+}
+
+/* A question's words can be copied */
+.confirmation-title,
+.confirmation-location,
+.confirmation-detail,
+.confirmation-message {
+    user-select: text;
+}
+
+.confirmation-title {
+    width: 100%;
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    /* A file's name can be one long word */
+    overflow-wrap: anywhere;
+    text-wrap-style: balance;
+    line-clamp: 2;
+}
+
+.confirmation-location {
+    width: 100%;
+    /* A group of its own, or it reads as the detail's first line */
+    margin: 4px 0;
+    color: var(--confirmation-location-fg);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.confirmation-detail {
+    width: 100%;
+    /* A detail may be several lines */
+    white-space: pre-line;
+    /* Not `text-wrap`, which would undo the line above */
+    text-wrap-style: balance;
+    color: var(--confirmation-detail-fg);
+    font-size: var(--font-size-caption);
+}
+
+.confirmation-message {
+    width: 100%;
+    font-size: var(--font-size-small);
+    text-wrap-style: balance;
+}
+
+/* A file's icon on a tile the size of a project's, or the picture itself filling it */
+.confirmation-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-control);
+    background: var(--confirmation-button-bg);
+    overflow: hidden;
+}
+
+dialog.confirmation .confirmation-icon > image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* A project's tile, as large as a file's */
+dialog.confirmation .confirmation-subject .project-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.confirmation-subject {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.confirmation-subject-words {
+    width: 0;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.confirmation-subject-name {
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.confirmation-subject-where {
+    color: var(--confirmation-detail-fg);
+    font-size: var(--font-size-caption);
+    /* Whole, over as many lines as it takes: cut off, it loses the folder's own name */
+    overflow-wrap: anywhere;
+}
+
+/* The ring takes the colour of the answer it is on */
+dialog.confirmation {
+    --dialog-ring-color: var(--confirmation-focus-ring);
+
+    &:has(button:state(primary):focus-visible) {
+        --dialog-ring-color: var(--accent);
+    }
+
+    &:has(button.confirmation-delete:focus-visible) {
+        --dialog-ring-color: var(--error);
+    }
+}
+
+/* The can grows a little under the keyboard */
+.confirmation-actions > button.confirmation-delete::part(pre-icon) {
+    transition: scale var(--motion-glide);
+}
+
+.confirmation-actions > button.confirmation-delete:focus-visible::part(pre-icon) {
+    scale: 1.2;
+}
+
+.confirmation-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+
+    > button {
+        padding: 6px 16px;
+        gap: 6px;
+        /* Outlined: a grey fill on glass reads as disabled */
+        border: var(--border-width) solid var(--confirmation-button-border);
+        background: transparent;
+        font-size: var(--font-size-small);
+        transition: background-color var(--motion-glide), border-color var(--motion-glide);
+
+        &:hover {
+            border-color: var(--confirmation-button-hover-border);
+            background: var(--confirmation-button-bg);
+        }
+    }
+
+    /* A light ring clear of the button: the theme's blue one fights a filled button */
+    > button:focus-visible {
+        outline: var(--border-width) solid var(--confirmation-focus-ring);
+        outline-offset: 2px;
+    }
+
+    > button.confirmation-cancel {
+        border-color: transparent;
+        background: transparent;
+        color: var(--confirmation-detail-fg);
+
+        &:hover {
+            background: var(--confirmation-button-bg);
+            color: var(--confirmation-fg);
+        }
+    }
+
+    > button:state(primary),
+    > button.confirmation-delete {
+        /* The same height as an outlined one */
+        border-color: transparent;
+        color: var(--fg-on-accent);
+        font-weight: 600;
+    }
+
+    > button:state(primary) {
+        background: var(--accent);
+
+        &:hover {
+            background: var(--accent-hover);
+        }
+    }
+
+    > button:disabled {
+        opacity: 0.4;
+    }
+
+    > button.confirmation-delete {
+        background: var(--confirmation-delete-bg);
+
+        &:hover {
+            background: var(--confirmation-delete-hover-bg);
+        }
+
+        &::part(pre-icon) {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            overlay: icon("crystalgui:actions/delete");
+            overlay-size: contain;
+        }
+    }
+}

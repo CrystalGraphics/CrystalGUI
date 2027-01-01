@@ -384,10 +384,10 @@ c.setGroup(group);                      // normal usage — not group.register(c
 Checkbox current = group.getCurrent();
 ```
 
-`CheckboxGroup` is a plain object, not a node. `allowEmpty(false)` gives radio semantics. The mark is drawn by CSS
-(`checkbox:checked::part(mark)`).
+`CheckboxGroup` is a plain object, not a node. `allowEmpty(false)` gives radio semantics. The box is `::part(mark)` and the tick
+`::part(tick)`, an `svg` path the sheet draws in and out by its stroke.
 
-- Tag `checkbox` · part `mark` · pseudo `:checked :hover :active :focus :focus-visible :disabled`
+- Tag `checkbox` · parts `mark`, `tick`, `label` · pseudo `:checked :hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (Checkbox page)
 
 ## 3. `Switch`
@@ -629,6 +629,9 @@ one it would take is over it. For anything else, `DragEvent.Over` accepts with `
 
 ```java
 TransferProvider.of(TransferFiles.class, "Attach files", files -> attach(files.files())).on(chat);   // paste and drop
+TransferProvider.of(TransferFiles.class, "Add pictures", files -> add(files.files()))
+        .only(files -> allPictures(files.files()))                  // other drops go to what is around it
+        .on(gallery);
 
 field.events.getGroup(DragEvent.Drop.class).connect(event -> {
     if (event.isDefaultPrevented()) return;                        // something inside took it
@@ -700,7 +703,7 @@ A page that fills what it is put in: a well to drop or paste a picture into, the
 zoom, with a preview of the result over a corner.
 
 ```java
-ImagePicker picker = new ImagePicker(ImageRules.ICON);             // 10 MB, 16 to 512 pixels a side
+ImagePicker picker = new ImagePicker(ImageRules.ICON);             // 10 MB, 16 to 1024 pixels a side
 picker.onPicked.connect(picked -> save("icon." + picked.extension(), picked.bytes()));
 picker.onCancelled.connect(this::closePage);
 page.append(picker);
@@ -732,22 +735,103 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
   to `src` instead, it streams.
 - A sheet tells them by `:state(playing)`, `:state(paused)` and `:state(muted)`, and a video by `:state(fullscreen)`.
 - A video is drawn by `object-fit` and `object-position`, `contain` unless a sheet says otherwise.
-- A player opens when the element is first shown and is given back when it leaves the tree. Out of sight it pauses.
+- `autoplay` with sound waits until somebody has pressed or typed in the document (`UIDocument.userActivated`; an application opened by its user has been). Muted autoplay does not.
+- A tab or task bar entry that plays wears a speaker, pressed to mute (`UIMedia.audibleIn`/`hush`, `WindowFrame.sound`). The system's media keys reach the last heard player even in a window that is not framed (`UIMedia.answerSystemControls`).
+- A player opens when the element is first shown and is given back when it leaves the tree. Out of sight (a background tab, a hidden window) what can be heard plays on, and what is muted or silent pauses until seen. Paused 15 s, it gives its decoders back and keeps its place. A dock tab that is heard keeps its own `DockPane` (`UIMedia.audibleIn`).
 - The volume and mute somebody last chose are every player's, and are kept for next time.
+- `writeViewState`/`readViewState` keep one file's place, speed, loop, subtitles (added files included) and audio
+  track. Set the source first; it comes back paused. A film or sound open in the editor uses them.
+- The keyboard's play key and the system's media card (Windows) act on the player last started with sound, through
+  `CgMediaControls`; a `silenced` backdrop never takes them.
 - `clip.poster(address)` is shown until it first plays; `silenced(true)` starts with no sound until somebody unmutes;
   `take.waveform(false)` leaves only the bar.
 - In a page or in Markdown, `<video>` and `<audio>` are these (`src` or `<source>`, `poster`, `controls`, `loop`,
   `muted`, `autoplay`). The tag is the box a page's CSS sizes; its sheets don't reach the controls.
-- Subtitles are the file's own and those added (`<track>` in a page, `default` showing it). The bar's CC menu
-  chooses them, and the audio track where a file has several. Captions draw over the film, above the bar.
+- Subtitles are the file's own and those added (`<track>` in a page, `default` showing it). The bar's CC
+  button turns them on and off (not on a narrow player), and the gear chooses which. Captions draw over the film, above the bar, and so
+  do an ASS track's bottom lines while the bar is up (signs a script places stay where they are).
+- A subtitle file (ASS, SSA, SubRip, WebVTT) dropped on a video is added and shown, as is one picked with *Add
+  Subtitles…*; in Java, `video.addSubtitles(List.of(path))`.
+- **A file or stream with several audio tracks** has *Audio Track* behind the gear and in the right-click menu; a
+  stream's starts on its default, or the original where none is marked. With subtitles, the bar has a CC button.
+- **Many captions from a site** go in with `video.addTrack(() -> download(address), "en", "English")`: listed at once,
+  read only when shown.
+- **A stream offered in several qualities** (HLS) has *Quality* behind the gear and in the right-click menu: each
+  height, the tallest first, and Auto, which follows the connection. Choosing one fetches again from where it is.
+- The speaker shows the volume in thirds: no wave, one, two; a cross for muted or zero.
 - Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, C for subtitles, Home; on a video, `,`
   and `.` for one frame, F and Esc for full screen. A click on the picture plays or pauses, a double click fills the screen.
-- Full screen takes the window with it (`ui.service.FullscreenHost`): its title bar and the taskbar go, and come back.
+- Full screen takes the window with it: its title bar and the taskbar go, and come back.
+- **Any widget fills the screen the same way**, never by promoting itself or asking the host's window:
+
+  ```java
+  document.fullscreen().request(chart);   // chart:state(fullscreen) styles it
+  document.fullscreen().exit(chart);      // Escape, and removing the chart, do this too
+  ```
 - Over the timeline a video shows the picture at that time. Copy Frame puts the frame on the clipboard; Save Frame
   writes it as a PNG into the Pictures folder.
 - Pieces and states for a sheet are in `ui/styles/widgets/media.css`; the bar is `media-bar.css`, shared with the
   animated picture's player.
 - **A code editor's hover plays one too**: resting on `"intro.mp4"` or `"click.wav"` shows a small player (`PictureHover`). A film plays muted and over; a project file over 32 MB has no card.
+
+## 6f. `UILinkCard` — a web page as a card (`widget.link`)
+
+```java
+page.append(new UILinkCard("https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
+new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:textures/gui/banner.png");
+```
+
+- Reads the page's Open Graph tags and the oEmbed it advertises (`LinkPreview`), once the card is on screen. What
+  `title`, `author` and `thumbnail` say wins over the page.
+- **What a link last showed is remembered** (memory, and `crystalgui/cache/linkcards`), so a card shows it at once
+  and then asks the page again. Not for a server's links.
+- A page that marks itself `twitter:card: summary` gets a small picture in the corner (`:state(compact)`), and any
+  page but a video shows its description.
+- **An X post** (`x.com`, `twitter.com`) is read from `api.fxtwitter.com`, a third-party service, as X gives a plain
+  request nothing. That service is told each post a card shows. A tall picture keeps its shape (`:state(tall)`).
+- The title, the picture and the button on it open the link in the player's browser (`WebLink`): `http` and `https` only.
+- **A link to a picture file** (`.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.svg`) shows it whole, and an animated one plays
+  (`:state(image)`).
+- **Video controls in a page or a card are sized by the video**: 28px buttons on a small one, up to the player's 40px.
+- **A link to a picture or video file has no card round it** (`:state(bare)`): the media alone, in its own shape, up to
+  360px high. A title or author, or a file that fails, keeps the card.
+- **A video plays in the card** where the link gives its file: a link to an `.mp4`, `.webm` or `.m3u8`, a page naming one
+  in `og:video`, `twitter:player:stream` or JSON-LD, or an X post (about 720p; a GIF loops silently). `play()` starts it.
+  One with no picture is shown by a frame of it (`CgVideoStills`), and gets its player at the press. Never in a server's UI.
+- **A YouTube video plays in the card where the player has [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed**
+  (`CgYouTube`): as the card comes on screen it is looked up and its start loaded behind the thumbnail
+  (`:state(ready)`, at most three at once), so play starts it at once. Pressed sooner, it shows `:state(loading)`.
+  It streams every quality up to 1080p, or one 360p file should that fail, with YouTube's dubbed audio and its
+  captions (the uploader's and the automatic ones; not machine translations). `-Dcrystalgui.linkcard.prepare=false`
+  waits for the press. Without yt-dlp the card says how to install it (`notice`). Nothing is shipped
+  or downloaded by CrystalGUI, and never in a server's UI.
+- **No site's web player is embedded** (Twitch, Vimeo): it needs a browser engine, so its button opens the browser.
+- **In a server's UI** the link and a named thumbnail go through the server (`CgWebRoute`). A picture only the linked
+  page names is refused by the route, so such a card needs a `thumbnail`.
+- **While a page is read** the card holds the places its picture and icon will take (`:state(reading)`). A YouTube
+  video's picture comes from its address and its title from oEmbed, so its page is not read.
+- Parts: `backdrop`, `glow`, `provider`, `icon`, `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`, `player`, `notice`, `notice-text`,
+  `copy`, `browse`. States: `pictured`, `loading`,
+  `video`, `compact`, `tall`, `reading`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
+
+**In an HTML or Markdown view** the same card comes three ways:
+
+```html
+<linkcard href="https://example.com/raid" title="Raid notes" thumbnail="raid.png"></linkcard>
+<iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ"></iframe>     <!-- a pasted embed: the video's own page -->
+```
+
+```markdown
+https://www.youtube.com/watch?v=aqz-KE-bpKQ
+```
+
+- A bare address on a line of its own gets a card under it. `<https://…>` and `[words](https://…)` don't.
+  `MarkdownView.linkCards(false)` turns it off, and so does `editor.previewLinkCards` for the workbench's
+  preview. Each card loads from its site.
+- A `<video>` that is not autoplaying shows a round play button over its middle. The workbench's previews ignore
+  `autoplay` (`HtmlHost.autoplay()`).
+- Every address a page's card loads is asked of `HtmlHost.picture` first, so a host that refuses the web gets an
+  empty card.
 
 ## 7. `Scroller` and `ScrollerView`
 
@@ -898,6 +982,10 @@ Tooltip tip = Tooltip.attach(anchor, "explain this");   // shown on hover, hidde
 tip.detach();                                            // remove it again
 ```
 
+**A cut-off text needs no tooltip of its own.** A `UIText` cut short by `text-overflow` or `line-clamp` is shown whole
+while the pointer rests on it (`OverflowTips`), unless a tooltip on it or around it has something to say. Browsers
+don't do this; desktop toolkits do. `tooltip.overflow-tip` sets its delay.
+
 - **A static factory on the widget**, not `UINode.setTooltip`: the core node names no widget, and one call creates the
   tooltip and its listeners together.
 - **It is promoted to the top layer** while shown, so no ancestor's clip cuts it (`UIDocument.promote`). It stays a
@@ -936,6 +1024,8 @@ panel.getContent().append(...);
   a `backdrop` scrim behind it, and closes on Escape through a cancelable `onCancel`. Nesting unwinds in order.
 - **Escape does nothing on a modeless dialog**, as in browsers; its close button is the affordance. A live drag takes
   Escape first.
+- **A click a modal refuses** pulses it and plays `--dialog-blocked-sound`: `system-alert` (the default), `none`, or a
+  sound of yours in quotes.
 - **Focus**: the first focusable descendant, else the dialog, on show; restored on `close()`. Clicking the title bar
   focuses the dialog.
 - **Moving** drags the title bar and writes `left`/`top` at **`INLINE`** origin, as `resize` writes size, so an author's
@@ -949,6 +1039,26 @@ panel.getContent().append(...);
 - Tag `dialog` · parts `title-bar`, `content`, `close`, `label`, and `backdrop` when modal · Scenes: `cgui-gallery`
   (Dialog page, modal page)
 - Combines with `resize` (§12).
+
+### `Confirmation` — a question before an action (`widget.overlay`)
+
+A `Dialog` with no title bar, classed `confirmation`: a title or a header of your own, a line of what it costs, an
+optional checkbox, then Cancel and the answers. `.icon(element)` puts a picture of what is asked about beside the
+title, and `.location(shown, whole)` says where it is, on one line under it. It drags from anywhere but its controls.
+
+```java
+new Confirmation("Delete 'a.java'?")
+        .detail("You can undo this with Ctrl+Z.")
+        .delete("Delete", this::deleteFile)        // red, with the delete icon; .primary(...) for the accent
+        .open(row);
+```
+
+For content of your own, `.body(element)` puts it above the answers and `.styled(class)` lets a sheet size the card.
+`.modeless()` leaves the page behind usable, and `.primaryButton()` is the answer to disable until it can be given.
+Merge and Paste Attributes are built this way.
+
+Styled by `widgets/confirmation.css`; a theme sets `--confirmation-*`. `InputDialog`'s questions and prompts are these
+cards too.
 
 ## 11b. `Popover`, `Menu`, `MenuItem`, `Dropdown`
 

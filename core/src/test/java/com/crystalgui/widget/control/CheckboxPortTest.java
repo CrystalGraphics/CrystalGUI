@@ -2,15 +2,14 @@ package com.crystalgui.widget.control;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import com.crystalgraphics.platform.input.CgMouseCodes;
-import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Attribute;
@@ -64,21 +63,16 @@ public class CheckboxPortTest extends UiDocumentTestBase {
         Checkbox c = checkbox("Wrap lines");
         frame();
 
-        UIElement mark = composed(c).stream()
-                                    .filter(n -> "mark".equals(n.get(Attribute.PART))).findFirst().orElseThrow();
-
-        // The OVERLAY, not the background: `checkbox:checked ::part(mark)` sets `overlay:
-        // shape("checkmark")` and the unchecked rule sets none. And `background` is a DIFFERENT PROPERTY
-        // from `background-color` -- the sheet writes the former, so reading the latter here found
-        // the same value in both states and failed against a cascade that was working.
-        assertSame("nothing draws a mark while it is unchecked", CgUiImage.NONE,
-                mark.computedStyle().get(StylePropertyRegistry.OVERLAY));
+        UIElement tick = composed(c).stream()
+                                    .filter(n -> Checkbox.TICK_PART.equals(n.get(Attribute.PART))).findFirst().orElseThrow();
+        Object hidden = tick.computedStyle().get(SvgProperties.STROKE_DASHOFFSET);
 
         c.setChecked(true);
         frame();
+        frame(1f); // past the transition
 
-        assertNotSame("the :checked rule reached the mark through ::part(mark)", CgUiImage.NONE,
-                mark.computedStyle().get(StylePropertyRegistry.OVERLAY));
+        assertNotEquals("the :checked rule reached the tick through ::part(tick)", hidden,
+                (Object) tick.computedStyle().get(SvgProperties.STROKE_DASHOFFSET));
     }
 
     /** Only the left button toggles — see {@code ButtonPortTest} for what the missing check cost. */

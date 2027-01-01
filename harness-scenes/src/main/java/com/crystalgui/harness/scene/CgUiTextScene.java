@@ -25,7 +25,7 @@ import com.crystalgui.style.StyleEngine;
  *       {@code measureFunc()} → Taffy intrinsic sizing works with zero explicit width/height).</li>
  *   <li>Wrapped multi-line text in a fixed-width box (proves {@code maxWidth} correctly reaches
  *       {@code CgShapedParagraph.layout} through both the measure pass and the paint pass).</li>
- *   <li>A {@code font-family} fallback case — Latin, Japanese, Korean and Arabic under IBMPlexSans:
+ *   <li>A {@code font-family} fallback case — Latin, Japanese, Korean and Arabic under Roboto:
  *       everything it cannot draw comes from the installed fonts through {@code CgSystemFonts}.</li>
  *   <li>A live {@code bind(UIText.TEXT, ...)} case — press SPACE to cycle the bound {@code Property<String>}
  *       through several strings of different lengths, visually confirming re-measure/re-wrap
@@ -75,7 +75,7 @@ public class CgUiTextScene extends UiDocumentScene {
                 width: 140px;
             }
             .fallback-text {
-                font-family: "IBM Plex Sans";
+                font-family: "Roboto";
                 font-size: 14;
             }
             """;
@@ -132,7 +132,7 @@ public class CgUiTextScene extends UiDocumentScene {
         wrapCard.append(wrapText);
         root.append(wrapCard);
 
-        // Case 3: font-family fallback — Latin from IBMPlexSans; Japanese, Korean and Arabic, which it
+        // Case 3: font-family fallback — Latin from Roboto; Japanese, Korean and Arabic, which it
         // does not cover, from the installed fonts.
         UIElement fallbackCard = new UIElement();
         fallbackCard.addClass("card");

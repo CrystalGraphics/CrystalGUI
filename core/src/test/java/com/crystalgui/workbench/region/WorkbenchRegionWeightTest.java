@@ -81,6 +81,23 @@ public class WorkbenchRegionWeightTest extends UiDocumentTestBase {
         assertEquals("the sidebar's 20% of a 1000px axis", 200f, sidebarWidth(), 0.5f);
     }
 
+    /** Taken out and put back, the editor would restart and restyle everything in it. */
+    @Test
+    public void openingAndClosingARegionNeverTakesTheEditorOutOfTheDocument() {
+        UIElement editor = new UIElement();
+        WorkbenchRegions own = new WorkbenchRegions(editor);
+        int[] connects = {0};
+        editor.onConnected(() -> connects[0]++);
+        document.append(own.root());
+        for (DockRegion region : new DockRegion[] {DockRegion.SIDEBAR, DockRegion.PANEL, DockRegion.AUXILIARY}) {
+            own.host(region).show(RegionSide.PRIMARY, "a", new UIElement());
+            own.sync();
+            own.host(region).clear();
+            own.sync();
+        }
+        assertEquals(1, connects[0]);
+    }
+
     /** The reported bug: the right-hand rail moving the left-hand one. */
     @Test
     public void openingTheAuxiliaryBarLeavesTheSidebarWhereItWas() {

@@ -104,6 +104,22 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void anItemOfAVerticalLineStandsWhereItIsSeen() {
+        document.styles().addStylesheet(StyleSheet.parse(".v { display: block; writing-mode: vertical-rl; height: 200px; "
+                + "width: 60px; padding: 0 8px; } .v text { display: inline; font-size: 20px; } "
+                + ".v .day { text-combine-upright: all; }"));
+        UIElement vertical = element(document, "v");
+        UIText before = new UIText("ab"), day = new UIText("12");
+        day.addClass("day");
+        vertical.append(before);
+        vertical.append(day);
+        document.update(800f, 600f);
+        Box box = day.box();
+        assertEquals("against the right, where vertical-rl starts", 60f - 8f, box.x() + box.width(), 0.5f);
+        assertTrue("below what is before it, at " + box.y(), box.y() >= 15f);
+    }
+
+    @Test
     public void theWholeDocumentCanBeVertical() {
         document.styles().addStylesheet(StyleSheet.parse(":root { writing-mode: vertical-rl; } "
                 + ".page { display: block; width: 100px; } .line { display: block; block-size: 20px; }"));

@@ -1,4 +1,5 @@
-/* Prompts: small popovers that ask for one answer, such as a file's new name.
+/* Prompts: small popovers that ask where a card can't, such as a new file's name and kind. A single line is
+   asked on a confirmation instead (widgets/confirmation.css).
  *
  *   popover.prompt-popover         :state(placing) until it has a place to open at
  *     .prompt-caption
@@ -8,10 +9,11 @@
  *     .new-file-name               the kind's icon and a textfield
  *     .new-file-divider
  *     .new-file-kinds
+ *       .new-file-selection        behind the chosen row, slides between rows
  *       .new-file-kind             :state(selected)
  *         .new-file-kind-label
  *
- * A theme sets --prompt-*.
+ * A theme sets --prompt-*; the surface is the confirmation's.
  */
 
 /* It has no size until it's laid out, so it would jump on its first frame */
@@ -27,8 +29,13 @@ dialog:state(placing) {
     flex-direction: column;
     gap: 12px;
     padding: 20px;
-    outline: var(--border-width) solid var(--prompt-border);
-    background: var(--prompt-bg);
+    /* The confirmation's card */
+    border-radius: var(--radius-card);
+    outline: var(--border-width) solid var(--confirmation-border);
+    outline-offset: -1px;
+    background: var(--confirmation-bg);
+    backdrop-filter: var(--confirmation-glass);
+    box-shadow: var(--confirmation-shadow);
 
     textfield {
         width: 100%;
@@ -58,13 +65,16 @@ dialog:state(placing) {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 12px 0 8px;
+    padding: 16px 0 8px;
 
+    /* As a confirmation's title, over what the rows start under */
     .prompt-caption {
         box-sizing: border-box;
-        padding-bottom: 8px;
-        font-size: var(--font-size-small);
-        font-weight: bold;
+        align-items: flex-start;
+        padding: 0 16px 10px;
+        font-size: var(--font-size-label);
+        font-weight: 600;
+        text-align: left;
     }
 
     symbolicon {
@@ -105,24 +115,37 @@ dialog:state(placing) {
 .new-file-kinds {
     width: 100%;
     --list-row-height: 32px;
-    /* Six rows */
-    height: calc(6 * var(--list-row-height));
+    /* A row a kind, six at most. Java counts them */
+    --new-file-rows: 6;
+    height: calc(min(var(--new-file-rows), 6) * var(--list-row-height));
     box-sizing: border-box;
     padding: 0 8px;
 }
 
 .new-file-kind {
     box-sizing: border-box;
+    border-radius: var(--menu-radius);
     display: flex;
     flex-direction: row;
     align-items: center;
     padding-left: 8px;
     padding-right: 8px;
     overflow: hidden;
+}
 
-    &:state(selected) {
-        background: var(--list-selected-bg);
-    }
+/* One highlight for the list, so it can travel: a row's own background would jump */
+.new-file-selection {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--list-row-height);
+    /* The list says which row. Java writes it */
+    --new-file-at: 0;
+    transform: translateY(calc(var(--new-file-at) * var(--list-row-height)));
+    border-radius: var(--menu-radius);
+    background: var(--list-selected-bg);
+    transition: transform var(--motion-glide);
 }
 
 .new-file-kind-label {
@@ -131,7 +154,6 @@ dialog:state(placing) {
 }
 
 /* A question's words can be copied */
-.prompt-caption,
-.prompt-detail {
+.prompt-caption {
     user-select: text;
 }

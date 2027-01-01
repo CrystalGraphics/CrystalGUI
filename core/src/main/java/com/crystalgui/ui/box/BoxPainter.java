@@ -108,6 +108,11 @@ public final class BoxPainter {
 
     private static final int WHITE = 0xFFFFFFFF;
 
+    private static final CgVar.Bool KEEP_FILTERED = CgVar.bool("crystalgui.paint.keepFiltered", true, CgVar.DEV,
+            "A filtered element that did not change shows its kept picture. Off: it is filtered every frame.");
+    /* A picture is 8 bytes a pixel: past this it is filtered each frame rather than held */
+    private static final int MOST_KEPT_PIXELS = 1 << 22, MOST_KEPT_SIDE = 4096;
+
     private static final CgVar.Bool CULL = CgVar.bool("crystalgui.paint.cull", true, CgVar.DEV,
             "Skips a subtree whose ink lies wholly outside the clip (Blink's cull rect). Off: everything paints.");
     /** Read once: a moved box's node is recorded with it, and a frame half with nodes would place it twice. */
@@ -409,9 +414,13 @@ public final class BoxPainter {
         }
     }
 
-    /** Whether nothing of {@code box} can show: never one whose picture is shown elsewhere, wherever it is here. */
+    /**
+     * Whether nothing of {@code box} can show: never one whose picture is shown elsewhere, wherever it is here, nor one
+     * the compositor is moving.
+     */
     private boolean outOfView(Box box, CgUiPaintContext ctx, Matrix4f base) {
-        if (!CULL.get() || box.node() instanceof Surface.Owner owner && owner.shownAsPicture()) return false;
+        if (!CULL.get() || box.animatesOnCompositor()
+                || box.node() instanceof Surface.Owner owner && owner.shownAsPicture()) return false;
         inkThrough(box, base);
         return ctx.canvas().outsideClip(ink[0], ink[1], ink[2], ink[3]);
     }
@@ -423,6 +432,13 @@ public final class BoxPainter {
         // of a long page is out of view and its style need not be read
         if (projecting == 0 && outOfView(box, ctx, base)) {
             CgTrace.add(UiTrace.FRAME, "culled", 1);
+            return;
+        }
+        // ONLY ITS PICTURE: a minimised window a preview shows, drawn as at rest whatever its last animation left
+        if (box.node() instanceof Surface.Owner pictured && pictured.pictureOnly()) {
+            Matrix4f own = new Matrix4f(base);
+            if (box.isTransformed()) own.mul(box.restToWorld()).mul(new Matrix4f(box.localToWorld()).invert());
+            paintSurface(box, ctx, own, null, null, asContext, 1f, false);
             return;
         }
         float opacity = box.opacity();
@@ -482,6 +498,8 @@ public final class BoxPainter {
                     node = canvas.movable(1f, 0f, 0f, 1f, x, y);
                     box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, null);
                 }
+                // Recorded whole: its animation moves it on screen with nothing drawn again
+                if (box.animatesOnCompositor()) canvas.uncull();
                 // GLASS IN IT: drawn into the frame as any box, where its backdrop is the frame behind it -- a surface
                 // holds only the box. Unless its picture is all that is shown of it
                 Surface.Owner owner = box.node() instanceof Surface.Owner o ? o : null;
@@ -636,6 +654,7 @@ public final class BoxPainter {
     }
 
     private final Matrix4f surfaceScratch = new Matrix4f();
+    private final Vector2f shiftScratch = new Vector2f();
 
     /**
      * {@link #paintBox} once it is known to paint, in the node it draws in. {@code surface}: drawn into its own
@@ -652,6 +671,11 @@ public final class BoxPainter {
         ctx.paintingElement(node);
         if (box.isTransformed()) transforms++;
         canvas.pixelSnap(onWholePixels(box));
+        // Its glyphs, and its children's, snap where it rests and travel from there
+        if (node.document().styles().animations().sliding(node)) {
+            Vector2f moved = box.movedByTransform(shiftScratch);
+            canvas.glyphShift(base.m00() * moved.x + base.m10() * moved.y, base.m01() * moved.x + base.m11() * moved.y);
+        }
         try {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());
@@ -722,6 +746,8 @@ public final class BoxPainter {
             // ITS OWN GLASS IS UNDER ITS FILTER, and its opacity fades both: Blink's Filter node is a child of the
             // Effect node that holds the other two.
             boolean glass = filtered && backdrop(node, style) != CgBackdropFilter.NONE;
+            if (filtered && !glass && !blended && keptFiltered(box, style, filter, ctx, base, radii, shaped, square,
+                    asContext, group ? opacity : 1f)) return;
             if (!group) {
                 paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
                 return;
@@ -731,6 +757,7 @@ public final class BoxPainter {
             // Drawn at once where nothing comes between the filter and the opacity: the layer adds the filter's reach
             float x0 = glass ? box.inkX0 : box.sourceX0, y0 = glass ? box.inkY0 : box.sourceY0;
             float x1 = glass ? box.inkX1 : box.sourceX1, y1 = glass ? box.inkY1 : box.sourceY1;
+            long unfinished = canvas.degradedDraws(), live = canvas.liveDraws();
             try (CgCanvasLayer layer = projecting > 0 ? canvas.layer() : canvas.layer(x0, y0, x1 - x0, y1 - y0)) {
                 if (!fades) layer.opacity(opacity);
                 // Added with its coverage, as the web's plus-lighter composites an element
@@ -743,12 +770,56 @@ public final class BoxPainter {
                     paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
                 }
             }
+            if (filtered && box.replay != null) {
+                box.replay.filterDrawn(canvas.degradedDraws() == unfinished && canvas.liveDraws() == live);
+            }
             box.noteFadedNode(fade, ctx.frameId());
         } finally {
             if (box.isTransformed()) transforms--;
             ctx.paintingElement(outer);
             canvas.restore();
         }
+    }
+
+    /**
+     * The box through its filter as a picture kept from frame to frame, so a blur that comes out as it did is drawn
+     * again for the price of one quad, as Chromium keeps a filtered render surface. Answers false where it painted
+     * nothing: the box changed since last frame, or its picture cannot be kept, and it is drawn as ever. What
+     * {@link #inkThrough} last answered is its ink.
+     */
+    private boolean keptFiltered(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
+                                 Radii radii, boolean shaped, boolean square, boolean asContext, float opacity) {
+        if (!KEEP_FILTERED.get() || projecting > 0 || !box.retainable() || box.fadesOnCompositor()
+                || box.animatesOnCompositor() || clippedToText(box) != null) {
+            return false;
+        }
+        float x0 = (float) Math.floor(ink[0] + REGION_SLACK), y0 = (float) Math.floor(ink[1] + REGION_SLACK);
+        float w = (float) Math.ceil(ink[2] - REGION_SLACK) - x0, h = (float) Math.ceil(ink[3] - REGION_SLACK) - y0;
+        if (!(w > 0f && h > 0f) || w * h > MOST_KEPT_PIXELS || w > MOST_KEPT_SIDE || h > MOST_KEPT_SIDE) return false;
+        if (box.replay == null) box.replay = new BoxReplay();
+        BoxReplay.Picture kept = box.replay.picture();
+        Matrix4f m = poseScratch.set(base).mul(box.localToWorld());
+        // Where the box sits within its picture's pixels, and not where the picture is: a whole-pixel scroll holds it
+        if (!kept.holds(style, box.innerRevision(), ctx.replayEpoch(), box.tree().stackingEpoch(), w, h, m.m00(),
+                m.m01(), m.m10(), m.m11(), m.m30() - x0, m.m31() - y0)) {
+            return false;
+        }
+        CgCanvas canvas = ctx.canvas();
+        canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+        CgKeptLayer.Walk outer = walking;
+        // Placed in no surface of its own: a blur spreads, so the whole picture is drawn or none of it
+        walking = null;
+        try (CgKeptLayer.Walk walk = canvas.kept(kept.layer, x0, y0, w, h, kept.revision)) {
+            walk.opacity(opacity);
+            CgTrace.add(UiTrace.FRAME, walk.draws() ? "filters-painted" : "filters-kept", 1);
+            if (walk.draws()) {
+                paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, false);
+            }
+        } finally {
+            walking = outer;
+            canvas.restore();
+        }
+        return true;
     }
 
     /**
@@ -993,12 +1064,17 @@ public final class BoxPainter {
                                Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
         CgCanvas canvas = ctx.canvas();
         pose(canvas, base);
+        long unfinished = canvas.degradedDraws(), live = canvas.liveDraws();
         // In a projected plane the source bounds, which are the world's, would cut the picture off
         try (CgCanvasLayer layer = projecting > 0 ? canvas.layer() : canvas.layer(box.sourceX0, box.sourceY0,
                 box.sourceX1 - box.sourceX0, box.sourceY1 - box.sourceY0)) {
             pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
             layer.filter(filter);
             paintContents(box, style, ctx, base, radii, shaped, square, asContext, glass);
+        }
+        // After the layer closed, which is where a material filter runs. What its picture may be kept from
+        if (box.replay != null) {
+            box.replay.filterDrawn(canvas.degradedDraws() == unfinished && canvas.liveDraws() == live);
         }
     }
 
@@ -2768,27 +2844,38 @@ public final class BoxPainter {
         float bottom = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height) + band;
         float left = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width) + band;
         float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width) + band;
-        // AROUND WHAT SHOWS while a clip-path cuts the box, its corners the clip's: the rim follows the reveal.
+        // AROUND WHAT SHOWS while a clip-path cuts the box, its corners the clip's: the rim follows the reveal. A clip
+        // reaching past the box (room for a shadow) cuts nothing there, and the rim stays on the box.
         float x = 0f, y = 0f;
-        Radii ring;
+        // RESOLVED AGAIN rather than carried from paintBox: the children painted in between share the one scratch.
+        Radii ring = radiiOf(style, width, height);
         if (clipRect(box, style, outlineClip)) {
-            x = outlineClip[0];
-            y = outlineClip[1];
-            width = Math.max(0f, outlineClip[2]);
-            height = Math.max(0f, outlineClip[3]);
-            ring = radii;
-            ring.rxTL = outlineClip[4];
-            ring.ryTL = outlineClip[5];
-            ring.rxTR = outlineClip[6];
-            ring.ryTR = outlineClip[7];
-            ring.rxBR = outlineClip[8];
-            ring.ryBR = outlineClip[9];
-            ring.rxBL = outlineClip[10];
-            ring.ryBL = outlineClip[11];
-            ring.shapeTL = ring.shapeTR = ring.shapeBR = ring.shapeBL = CornerShape.ROUND;
-        } else {
-            // RESOLVED AGAIN rather than carried from paintBox: the children painted in between share the one scratch.
-            ring = radiiOf(style, width, height);
+            float l = outlineClip[0], t = outlineClip[1], r = l + outlineClip[2], b = t + outlineClip[3];
+            boolean cutLeft = l >= 0f, cutTop = t >= 0f, cutRight = r <= width, cutBottom = b <= height;
+            x = Math.max(0f, l);
+            y = Math.max(0f, t);
+            width = Math.max(0f, Math.min(width, r) - x);
+            height = Math.max(0f, Math.min(height, b) - y);
+            if (cutTop || cutLeft) {
+                ring.rxTL = outlineClip[4];
+                ring.ryTL = outlineClip[5];
+                ring.shapeTL = CornerShape.ROUND;
+            }
+            if (cutTop || cutRight) {
+                ring.rxTR = outlineClip[6];
+                ring.ryTR = outlineClip[7];
+                ring.shapeTR = CornerShape.ROUND;
+            }
+            if (cutBottom || cutRight) {
+                ring.rxBR = outlineClip[8];
+                ring.ryBR = outlineClip[9];
+                ring.shapeBR = CornerShape.ROUND;
+            }
+            if (cutBottom || cutLeft) {
+                ring.rxBL = outlineClip[10];
+                ring.ryBL = outlineClip[11];
+                ring.shapeBL = CornerShape.ROUND;
+            }
         }
         outlineArea[0] = x - left;
         outlineArea[1] = y - top;

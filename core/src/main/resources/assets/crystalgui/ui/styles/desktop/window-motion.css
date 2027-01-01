@@ -1,7 +1,8 @@
 /* How windows move: opening, closing, minimising, restoring and changing size.
  *
  * WindowAnimator plays each as a state, and a change of size is a view transition on .desktop-windows, where only that
- * window is a picture. There is no transition on window: a second one would fight these.
+ * window is a picture. A window's transitions are
+ * --window-transition, in taskbar-previews.css: one of a transform there would fight these.
  *
  * A theme sets --window-open-motion, --window-close-motion, --window-minimise-motion, --window-restore-motion and
  * --window-maximise-time and -easing.

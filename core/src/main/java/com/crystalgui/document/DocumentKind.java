@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -63,6 +64,7 @@ public final class DocumentKind {
     private boolean isFallback;
     private boolean singleView;
     private boolean frozen;
+    private Predicate<Resource> fromDisk = resource -> false;
     private List<String> revealsToolWindows = List.of();
 
     private DocumentKind(String id, String displayName) {
@@ -173,6 +175,25 @@ public final class DocumentKind {
     public DocumentKind model(Function<byte[], DocumentModel> factory) {
         Objects.requireNonNull(factory, "factory");
         return model((resource, bytes) -> factory.apply(bytes));
+    }
+
+    /**
+     * Which of these files the editor reads from disk itself. One on this computer then opens with a
+     * {@link FileDocumentModel} and is never read into memory.
+     *
+     * <pre>{@code
+     * kind.fromDisk(resource -> resource.name().endsWith(".mp4"));
+     * }</pre>
+     */
+    public DocumentKind fromDisk(Predicate<Resource> rule) {
+        checkOpen();
+        this.fromDisk = Objects.requireNonNull(rule, "rule");
+        return this;
+    }
+
+    /** @see #fromDisk(Predicate) */
+    public boolean readsFromDisk(Resource resource) {
+        return fromDisk.test(resource);
     }
 
     /**

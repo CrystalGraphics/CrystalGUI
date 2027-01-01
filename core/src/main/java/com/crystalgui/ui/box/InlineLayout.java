@@ -12,6 +12,7 @@ import com.crystalgui.style.property.visual.text.TextBoxEdge;
 import com.crystalgui.style.property.visual.text.TextBoxTrim;
 import javax.annotation.Nullable;
 import com.crystalgraphics.api.text.CgLineShape;
+import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgraphics.api.text.CgWordBreak;
@@ -576,7 +577,9 @@ final class InlineLayout {
                 float step = 64f;
                 float whole = (float) Math.ceil(flowed.width() * zoom * step) / step;
                 if (!flowed.floats().isEmpty()) run.placed = placed(run, flowed);
-                float inked = !Float.isNaN(width) && width > 1f ? Math.min(whole, width) : whole;
+                // A line that cannot wrap overflows the room it is given, unless its block clips or cuts it
+                boolean overflows = !run.wraps && !run.cuts && !run.container.clips();
+                float inked = !overflows && !Float.isNaN(width) && width > 1f ? Math.min(whole, width) : whole;
                 return new FloatSize(inked, flowed.height() * zoom);
             }
 
@@ -1393,6 +1396,15 @@ final class InlineLayout {
         // and its words are shifted in the paragraph's spans
         x += relative(box, container, true);
         y += relative(box, container, false);
+        // Lines are laid horizontal and their words turned as drawn; an item draws itself, so it is put where it is seen
+        if (container.writing != null && box.host() == container && box.isAtomicInLine()) {
+            float along = x, across = y, long_ = width, thick = height;
+            x = container.writing == WritingMode.VERTICAL_RL || container.writing == WritingMode.SIDEWAYS_RL
+                    ? container.width - across - thick : across;
+            y = container.writing == WritingMode.SIDEWAYS_LR ? container.height - along - long_ : along;
+            width = thick;
+            height = long_;
+        }
         if (x != box.x|| y != box.y || width != box.width || height != box.height
                 || !Arrays.equals(fragments, box.fragments)) {
             box.x = x;

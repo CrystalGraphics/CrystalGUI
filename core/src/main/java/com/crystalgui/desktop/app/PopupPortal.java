@@ -208,19 +208,10 @@ final class PopupPortal extends UIElement {
         slotsFor(layer.rectangles());
         panesFor(layer.glass());
         // The application draws its picture after it says it changed, and this one's drawing is kept: looked at again
-        if (!paintedIs(layer.picture())) picture.repaint();
+        if (shown.changed(layer.picture())) picture.repaint();
     }
 
-    /** What the last paint drew of the popups: their picture, null for none, and where its corner and edges were. */
-    @Nullable
-    private Surface painted;
-    private float paintedLeft, paintedTop, paintedWidth, paintedHeight;
-
-    private boolean paintedIs(@Nullable Surface now) {
-        if (now != painted || now == null) return now == painted;
-        return now.pictureLeft() == paintedLeft && now.pictureTop() == paintedTop
-                && now.pictureDeviceWidth() == paintedWidth && now.pictureDeviceHeight() == paintedHeight;
-    }
+    private final Surface.Watch shown = new Surface.Watch();
 
     /**
      * Tells the application how far its popups may go: the work area its window is in, or the whole shell where there is
@@ -277,15 +268,16 @@ final class PopupPortal extends UIElement {
 
     /** What the application drew, between the glass and what takes the pointer. */
     private final class Picture extends UIElement {
+        /** Repainted when the popups' picture changes, so the desktop keeps what is around it. */
+        @Override
+        public boolean paintsDynamically() {
+            return false;
+        }
+
         @Override
         public void paintContent(CgUiPaintContext ctx, Box box) {
             Surface drawn = PopupPortal.this.width > 0f ? layer.picture() : null;
-            painted = drawn;
             if (drawn == null) return;
-            paintedLeft = drawn.pictureLeft();
-            paintedTop = drawn.pictureTop();
-            paintedWidth = drawn.pictureDeviceWidth();
-            paintedHeight = drawn.pictureDeviceHeight();
             // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
             float s = units * appDocument.scale();   // the shell's scale
             drawn.drawPicture(ctx, drawn.pictureLeft() / s - originX, drawn.pictureTop() / s - originY,

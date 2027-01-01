@@ -2,6 +2,11 @@ package com.crystalgui.workbench;
 
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
+import com.crystalgui.workbench.preview.FilePreviews;
+import com.crystalgui.workbench.preview.FilePreview;
+import com.crystalgui.document.DocumentKind;
+import com.crystalgui.core.dispose.Disposable;
+import com.crystalgui.core.async.Owner;
 import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.text.lang.CompletionItem;
 import com.crystalgui.text.lang.CompletionList;
@@ -290,6 +295,31 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertSame(null, document.querySelector(".picture-card"));
     }
 
+    /** What starts a film: its tab is told only when the file was picked in the tree. */
+    @Test
+    public void aTabIsToldOnlyWhenTheUserPickedItsFile() throws InterruptedException {
+        int[] chosen = {0};
+        Disposable preview = FilePreviews.process().contribute(Owner.PROCESS, FilePreview.of("test:chosen", "Chosen")
+                .files(DocumentKind.FilePatterns.extension("txt")).streams().view(opened -> new DocumentEditor() {
+                    private final UIElement view = new UIElement();
+
+                    @Override public UIElement view() { return view; }
+
+                    @Override public void chosen() { chosen[0]++; }
+                }));
+        try {
+            workbench.open(Resource.of(PLAIN));
+            until(() -> workbench.editors().tabFor(EditorInput.of(Resource.of(PLAIN))) != null);
+            frames(3);
+            assertEquals("a restore or a jump says nothing", 0, chosen[0]);
+            workbench.open(Resource.of(PLAIN), EditorOpenOptions.DEFAULT.chosenByUser());
+            frames(3);
+            assertEquals("its tab was already open", 1, chosen[0]);
+        } finally {
+            preview.dispose();
+        }
+    }
+
     /** Ten frames of 100 ms. */
     private static byte[] film() {
         CgWebpMux mux = new CgWebpMux(8, 8);
@@ -337,8 +367,11 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
         Commands.process().run("picture.speed.0.5", on);
         assertEquals(0.5, canvas.image().playback().speed(), 0.0);
-        frames(1);
-        assertEquals("0.5×", ((ActionButton) preview.view().querySelector(".media-bar-speed")).getText());
+        Commands.process().run(PictureCommands.SETTINGS, on);
+        frames(10);
+        assertEquals("0.5×", valueOf("media-settings-speed-row"));
+        Commands.process().run(PictureCommands.SETTINGS, on);
+        frames(20);
         boolean looped = canvas.image().loops();
         Commands.process().run(PictureCommands.LOOP, on);
         assertEquals(!looped, canvas.image().loops());
@@ -350,6 +383,11 @@ public class FilePreviewTest extends UiDocumentTestBase {
         frame.setText("7");
         frame.onSubmit.emit("7");
         assertEquals(600, canvas.image().playback().positionMs());
+    }
+
+    /** What a row of the open settings says at its end. */
+    private String valueOf(String row) {
+        return ((UIText) document.querySelector("." + row + " > .media-settings-value")).getText();
     }
 
     /** The triangle's two halves become the two bars, and not all at once. */
@@ -384,37 +422,16 @@ public class FilePreviewTest extends UiDocumentTestBase {
         until(() -> image.timeline() != null);
         frames(3);
         UIElement play = (UIElement) preview.view().querySelector(".media-bar-play");
-        clickOn((UIElement) preview.view().querySelector(".media-bar-speed"));
-        frames(3);
-        for (UIElement each : document.querySelectorAll("menuitem")) {
-            if (((MenuItem) each).getText().startsWith("0.5")) {
-                clickOn(each);
-                break;
-            }
-        }
+        UIElement gear = (UIElement) preview.view().querySelector(".media-bar-settings");
+        boolean looped = image.loops();
+        clickOn(gear);
         frames(20);
-        assertEquals(0.5, image.playback().speed(), 0.0);
+        clickOn((UIElement) document.querySelector(".media-settings-loop"));
+        frames(3);
+        assertEquals("the gear's panel changes the picture", !looped, image.loops());
+        clickOn(gear);
+        frames(20);
         assertSame(preview.canvas(), document.focus().focused());
-        UIElement speed = (UIElement) preview.view().querySelector(".media-bar-speed");
-        UIElement track = (UIElement) preview.view().querySelector(".media-bar-track");
-        float width = track.box().width();
-        for (double each : new double[] {0.2, 1.0, 1.1, 4.0}) {
-            image.playback().speed(each);
-            frames(2);
-            assertEquals("the timeline stays as it is at " + each, width, track.box().width(), 0.01f);
-            UIText label = (UIText) speed.shadowRoot().querySelector("[part=label]");
-            assertTrue("and the speed fits", label.box().width() <= speed.box().width());
-        }
-        image.playback().speed(0.5);
-        int[] over = centreOf(speed);
-        wheel(over[0], over[1], 1f);
-        frames(1);
-        assertEquals("a notch of the wheel is a tenth", 0.6, image.playback().speed(), 0.0);
-        for (int i = 0; i < 8; i++) {
-            wheel(over[0], over[1], -1f);
-            frames(1);
-        }
-        assertEquals("and never stops it", 0.1, image.playback().speed(), 0.0);
 
         clickOn(play);
         assertTrue("a press on its mark", image.playback().paused());
@@ -560,7 +577,9 @@ public class FilePreviewTest extends UiDocumentTestBase {
         release(at.x(), at.y());
         frames(2);
         assertEquals(400, image.playback().positionMs());
-        assertEquals("the handle is on that frame's mark", centreOf(mark)[0], centreOf(thumb)[0], 1f);
+        // Under the pointer the handle is scaled: its centre is its own middle, mapped out
+        float handle = thumb.box().localToWorld().transformPosition(new Vector3f(thumb.box().width() / 2f, 0f, 0f)).x();
+        assertEquals("the handle is on that frame's mark", centreOf(mark)[0], handle, 1f);
         move(2f, 2f);
         frames(2);
         assertFalse(peek.hasState("shown"));

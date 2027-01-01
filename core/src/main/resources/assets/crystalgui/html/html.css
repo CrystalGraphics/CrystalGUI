@@ -336,3 +336,10 @@ br[clear="right" i] { clear: right; }
 br:is([clear="all" i], [clear="both" i]) { clear: both; }
 
 [hidden]:not([hidden="until-found" i]) { display: none; }
+
+/* A web page as a card (HtmlLinkCard): as tall as what it shows, whatever size an embed was written for, as wide as its line */
+linkcard { display: block; margin: 8px 0; }
+iframe.-html-link-card { display: block; width: auto !important; height: auto !important; margin: 8px 0; border: none; }
+
+/* Its play button sits over its middle (HtmlMedia) */
+video { position: relative; }

@@ -86,6 +86,20 @@ public class Tab extends Button {
     /** The close button. {@code tab::part(close)} in a sheet. */
     public static final String CLOSE_PART = "close";
 
+    /** The speaker. {@code tab::part(sound)} in a sheet, with {@code tab:state(muted)} for its other face. */
+    public static final String SOUND_PART = "sound";
+    private static final String MUTED_STATE = "muted";
+
+    /** What a tab says of what it is playing. */
+    public enum Sound { NONE, PLAYING, MUTED }
+
+    private Sound sound = Sound.NONE;
+    @Nullable
+    private Button speaker;
+
+    /** The speaker was pressed: a request, as {@link #onCloseRequested} is. */
+    public final Signal.Action onSoundPressed = new Signal.Action();
+
     private final UIElement pane;
     private boolean selected = false;
 
@@ -205,6 +219,36 @@ public class Tab extends Button {
         close = button;
         shadow().append(button);
         return this;
+    }
+
+    /**
+     * Shows a speaker before the close button while something in the tab plays, struck through while muted, as a
+     * browser's tab does. Pressing it raises {@link #onSoundPressed} and selects nothing.
+     *
+     * <pre>{@code
+     * tab.setSound(muted ? Tab.Sound.MUTED : Tab.Sound.PLAYING);
+     * tab.onSoundPressed.connect(() -> mute(!muted));
+     * }</pre>
+     */
+    public Tab setSound(Sound to) {
+        if (to == sound) return this;
+        sound = to;
+        if (to == Sound.NONE) {
+            shadow().remove(speaker);
+            speaker = null;
+        } else if (speaker == null) {
+            Button button = new Button("");
+            button.set(Attribute.PART, SOUND_PART);
+            button.attachListener(onSoundPressed::emit);
+            speaker = button;
+            shadow().insertAt(close == null ? shadow().children().size() : shadow().children().indexOf(close), button);
+        }
+        setState(MUTED_STATE, to == Sound.MUTED);
+        return this;
+    }
+
+    public Sound getSound() {
+        return sound;
     }
 
     /** @see #setClosable */

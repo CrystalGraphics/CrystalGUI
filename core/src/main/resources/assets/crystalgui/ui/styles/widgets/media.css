@@ -7,10 +7,14 @@
  *       .media-seeker            a slider over it: the playhead
  *     .media-error
  *     .media-bar
- *   video                        those, and :state(fullscreen)
+ *   video                        those, and :state(fullscreen), :state(drop-target), :state(loading)
  *   htmlframe                    :state(fullscreen)
  *     .media-screen              where the film is drawn
  *     .media-captions            subtitles; .media-cue each, :state(placed) where the file says where
+ *     .media-notice              :state(shown) while it says what CC did; .media-notice-line each
+ *     .media-bezel               the play or pause mark flashed over the middle, with its -icon
+ *     .media-loading             a turning mark in the middle, while there is no picture yet
+ *     .media-stats               Stats for Nerds, :state(shown); -row of a -name and its value, then -close
  *     .media-error
  *     .media-bar                 over the film
  *       .media-bar-buffered      how much of the file has come
@@ -45,14 +49,17 @@ audio {
 
     > .media-bar {
         position: relative;
-        left: 0;
-        right: 0;
-        bottom: 0;
         width: 100%;
         max-width: 720px;
         flex-shrink: 0;
-
         /* There is nothing behind it to clear */
+        padding-top: 0;
+        background: transparent;
+
+        .media-bar-menu-anchor {
+            top: -8px;
+        }
+
         &:state(resting) {
             opacity: 1;
         }
@@ -83,6 +90,11 @@ video {
         position: absolute;
         /* The UI's face, not the page's */
         font-family: var(--font-ui);
+        /* What a cue's own classes override */
+        --cue-scale: 1;
+        --cue-edge: #222222;
+        --cue-bg: transparent;
+        --cue-em: 1;
         inset: 0;
         box-sizing: border-box;
         display: flex;
@@ -91,7 +103,9 @@ video {
         align-items: center;
         row-gap: 2px;
         /* Above the bar while it is up */
-        padding: 0 16px 76px;
+        padding: 0 16px 92px;
+        /* Slides with the bar, as YouTube's captions do */
+        transition: padding-bottom var(--motion-move);
 
         > .media-cue {
             max-width: 100%;
@@ -105,6 +119,231 @@ video {
             &:state(placed) {
                 position: absolute;
             }
+        }
+
+        /* Runs in one line box; font-size does not inherit by itself */
+        > .media-cue-styled {
+            display: block;
+            font-weight: normal;
+
+            > text {
+                display: inline;
+                font-family: inherit;
+                font-size: inherit;
+                font-weight: inherit;
+                white-space: pre-line;
+            }
+
+            > .media-ruby {
+                display: ruby;
+                font-size: inherit;
+
+                > text {
+                    font-family: inherit;
+                    font-size: inherit;
+                    font-weight: inherit;
+                    /* A reading sits on this box: a Japanese face's own line height would hold it off the word */
+                    line-height: 1.15;
+                }
+
+                > .media-rt {
+                    display: ruby-text;
+                    font-size: 0.5em;
+                    --cue-em: 2;
+                    line-height: 1;
+                }
+            }
+        }
+
+        > .media-cue-nobg {
+            background: none;
+        }
+
+        /* YouTube's own face, then the nearest installed; an author picks another from its fixed set */
+        > .media-cue-yt {
+            padding: 0 0.25em;
+            font-family: Roboto, Arial, sans-serif;
+            font-size: max(12px, calc(2.6cqi * var(--cue-scale, 1)));
+        }
+
+        /* YouTube boxes each word with a reading alone, so a reading never hangs over the text beside it */
+        > .media-cue-yt > .media-ruby {
+            ruby-overhang: none;
+        }
+
+        /* YouTube's list has no kana: a browser falls back to this for Japanese */
+        > .media-cue-yt:where(:lang(ja)) {
+            font-family: Roboto, Arial, "Noto Sans JP", sans-serif;
+        }
+
+        .media-cue-font-1 {
+            font-family: "Courier New", monospace;
+        }
+
+        .media-cue-font-2 {
+            font-family: "Times New Roman", serif;
+        }
+
+        .media-cue-font-3 {
+            font-family: "Lucida Console", monospace;
+        }
+
+        .media-cue-font-4 {
+            font-family: Roboto, Arial, sans-serif;
+        }
+
+        .media-cue-font-5 {
+            font-family: "Comic Sans MS", cursive;
+        }
+
+        .media-cue-font-6 {
+            font-family: "Monotype Corsiva", cursive;
+        }
+
+        .media-cue-font-7 {
+            font-variant: small-caps;
+        }
+
+        /* YouTube's own shadows, read off its player and put in em: a line is drawn once per effect, the glow's on
+           top, so each has a slot and any mix adds up */
+        > .media-cue-yt,
+        .media-run {
+            text-shadow: var(--cue-glow, 0 0 transparent), var(--cue-hard, 0 0 transparent),
+                    var(--cue-soft, 0 0 transparent);
+        }
+
+        /* A reading takes the shadow of the word it is on, not one its own size: redeclared on it, scaled back up */
+        .media-cue-edge-glow,
+        .media-cue-edge-glow .media-rt {
+            --cue-glow: 0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222);
+        }
+
+        .media-cue-edge-shadow,
+        .media-cue-edge-shadow .media-rt {
+            --cue-hard: calc(0.03125em * var(--cue-em, 1)) calc(0.03125em * var(--cue-em, 1)) 0 var(--cue-edge, #222222), calc(0.05em * var(--cue-em, 1)) calc(0.05em * var(--cue-em, 1)) 0 var(--cue-edge, #222222);
+        }
+
+        .media-cue-edge-bevel,
+        .media-cue-edge-bevel .media-rt {
+            --cue-hard: calc(-0.03125em * var(--cue-em, 1)) calc(-0.03125em * var(--cue-em, 1)) 0 black, calc(0.03125em * var(--cue-em, 1)) calc(0.03125em * var(--cue-em, 1)) 0 white;
+        }
+
+        .media-cue-edge-soft,
+        .media-cue-edge-soft .media-rt {
+            --cue-soft: calc(0.0625em * var(--cue-em, 1)) calc(0.0625em * var(--cue-em, 1)) calc(0.09375em * var(--cue-em, 1)) var(--cue-edge, #222222), calc(0.0625em * var(--cue-em, 1)) calc(0.0625em * var(--cue-em, 1)) calc(0.125em * var(--cue-em, 1)) var(--cue-edge, #222222), calc(0.0625em * var(--cue-em, 1)) calc(0.0625em * var(--cue-em, 1)) calc(0.15625em * var(--cue-em, 1)) var(--cue-edge, #222222);
+        }
+
+        .media-run.media-cue-sized {
+            font-size: calc(1em * var(--cue-scale, 1));
+        }
+
+        .media-run.media-cue-boxed {
+            background-color: var(--cue-bg, transparent);
+        }
+
+        .media-run.media-cue-hidden,
+        .media-ruby > .media-run.media-cue-hidden {
+            visibility: hidden;
+        }
+
+        .media-run.media-cue-sup {
+            vertical-align: super;
+            font-size: 0.7em;
+        }
+
+        .media-run.media-cue-sub {
+            vertical-align: sub;
+            font-size: 0.7em;
+        }
+
+        .media-run.media-cue-upright {
+            text-combine-upright: all;
+        }
+
+        .media-ruby.media-ruby-under {
+            ruby-position: under;
+        }
+
+        /* A line put somewhere is as its author broke it: only those stacked at the bottom wrap */
+        > .media-cue-styled:state(placed) {
+            /* Not wrapped by what is left of the picture to its right: it is moved onto its anchor after */
+            max-width: none;
+            white-space: pre;
+
+            > text,
+            > .media-ruby > text {
+                white-space: pre;
+            }
+        }
+
+        > .media-cue-justify-start {
+            text-align: left;
+        }
+
+        > .media-cue-justify-end {
+            text-align: right;
+        }
+
+        > .media-cue-rtl {
+            direction: rtl;
+        }
+
+        > .media-cue-vertical-rl {
+            writing-mode: vertical-rl;
+        }
+
+        > .media-cue-vertical-lr {
+            writing-mode: vertical-lr;
+        }
+
+        > .media-cue-sideways-rl {
+            writing-mode: sideways-rl;
+        }
+
+        > .media-cue-sideways-lr {
+            writing-mode: sideways-lr;
+        }
+
+        /* The box's middle or bottom at its line, and its middle or right edge at its position */
+        > .media-cue-line-center {
+            transform: translate(0, -50%);
+        }
+
+        > .media-cue-line-end {
+            transform: translate(0, -100%);
+        }
+
+        > .media-cue-at-center {
+            transform: translate(-50%, 0);
+        }
+
+        > .media-cue-at-right,
+        > .media-cue-at-end {
+            transform: translate(-100%, 0);
+        }
+
+        > .media-cue-line-center.media-cue-at-center {
+            transform: translate(-50%, -50%);
+        }
+
+        > .media-cue-line-center.media-cue-at-end {
+            transform: translate(-100%, -50%);
+        }
+
+        > .media-cue-line-end.media-cue-at-center {
+            transform: translate(-50%, -100%);
+        }
+
+        > .media-cue-line-end.media-cue-at-end {
+            transform: translate(-100%, -100%);
+        }
+
+        > .media-cue-line-center.media-cue-at-start {
+            transform: translate(0, -50%);
         }
     }
 
@@ -129,8 +368,13 @@ video {
         margin: 0;
     }
 
-    /* The pointer goes with the bar */
-    &:state(fullscreen):has(> .media-bar:state(resting)) > .media-screen {
+    /* A subtitle file is being dragged over it */
+    &:state(drop-target) {
+        outline: var(--border-width) solid var(--accent);
+    }
+
+    /* The pointer goes with the bar, over the film */
+    &:has(> .media-bar:state(resting)) > .media-screen {
         cursor: none;
     }
 }
@@ -150,13 +394,191 @@ audio.html-player {
     padding: 0;
 }
 
+/* A card's poster is its own picture, cut as the card cuts it: YouTube's small one has black bars baked in */
+video.link-card-video > .media-poster {
+    object-fit: cover;
+}
+
+/* Built by the press that starts it, so its controls have nothing to fade in from: an animation gives them that */
+video.html-player > .media-bar,
+video.link-card-video > .media-bar {
+    animation: media-controls-in var(--motion-fade) backwards;
+}
+
+@keyframes media-controls-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* An embedded film's corners are a card's; full screen's are the window's */
+video.html-player {
+    border-radius: var(--radius-panel);
+
+    &:state(fullscreen) {
+        border-radius: 0;
+    }
+}
+
+/* An embedded film's controls are sized by its shorter side, from 28px up to the player's own 40px */
+video.html-player:not(:state(fullscreen)),
+video.link-card-video:not(:state(fullscreen)) {
+    container-type: size;
+
+    .media-bar {
+        padding: clamp(12px, 4.2cqmin, 24px) 12px clamp(4px, 1.4cqmin, 8px);
+    }
+
+    .media-bar button:state(action) {
+        padding: 4px;
+    }
+}
+
+/* Its bar is shorter, so captions are lifted less: to just above the progress bar */
+video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+    padding-bottom: 72px;
+}
+
+/* In steps rather than by cqmin, which a variable cannot carry to the sheet check */
+@container (max-width: 560px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 34px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 3px;
+    }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 64px;
+    }
+}
+
+@container (max-height: 560px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 34px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 3px;
+    }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 64px;
+    }
+}
+
+@container (max-width: 440px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 28px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 2px;
+    }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 56px;
+    }
+}
+
+@container (max-height: 440px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 28px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 2px;
+    }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 56px;
+    }
+}
+
+/* One row on a narrow video, such as an upright one: the far end keeps settings and full screen alone */
+@container (max-width: 320px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        column-gap: 4px;
+        padding-inline: 6px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-ends > button.media-bar-captions,
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-ends > button.media-bar-captions {
+        display: none;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-ends > button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-ends > button:state(action) {
+        width: var(--media-control);
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-time,
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-time {
+        padding-inline: 4px;
+    }
+}
+
+@container (max-width: 220px) {
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-time,
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-time {
+        display: none;
+    }
+}
+
+/* The play button's mark is drawn at one size, so it shrinks in a step */
+@container (max-height: 480px) {
+    video.html-player:not(:state(fullscreen)) .media-bar-mark,
+    video.link-card-video:not(:state(fullscreen)) .media-bar-mark {
+        scale: 1.05;
+    }
+}
+
 /* The bar is the whole player there, as a browser's is */
 audio.html-player {
     background: transparent;
 
     /* Glass over a page's white would hide its own icons */
+    /* One line, as tall as the tag a page gives it */
     > .media-bar {
+        flex-wrap: nowrap;
+        padding: 4px 8px;
+        border-radius: var(--radius-pill);
         background: var(--surface-editor);
+
+        > .media-bar-track {
+            order: 0;
+            width: 0;
+            flex-grow: 1;
+        }
+
+        > .media-bar-buttons > button.media-bar-play {
+            width: 40px;
+            height: 40px;
+        }
+
+        > .media-bar-space,
+        > .media-bar-buttons > button:not(.media-bar-play) {
+            display: none;
+        }
     }
 }
 
@@ -207,10 +629,18 @@ audio.html-player {
     position: absolute;
     z-index: -1;
     left: 6px;
-    top: 12px;
+    top: 10px;
     height: 4px;
     border-radius: var(--radius-pill);
     background: rgb(from var(--fg) r g b / 30%);
+    transition: top var(--motion-move-fast), height var(--motion-move-fast);
+
+    /* As thick as the line it's on */
+    .media-bar-track:hover > &,
+    .media-bar-track:active > & {
+        top: 9px;
+        height: 6px;
+    }
 }
 
 .media-bar-sound {
@@ -218,15 +648,36 @@ audio.html-player {
     display: flex;
     flex-direction: row;
     align-items: center;
-    column-gap: 4px;
     min-width: 0;
     min-height: 0;
     flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    transition: background var(--motion-fade-fast);
+
+    &:hover,
+    &:has(> .media-bar-volume:active) {
+        background: rgb(from var(--fg) r g b / 14%);
+
+        > .media-bar-volume {
+            width: 72px;
+            /* Never into the speaker: at no volume the handle is at this edge */
+            margin: 0 7px 0 0;
+            padding: 0 8px;
+            opacity: 1;
+        }
+    }
 }
 
+/* The timeline's look, in white, though it doesn't thicken. Folded away until the speaker is pointed at */
 .media-bar-volume {
-    width: 64px;
-    height: 24px;
+    width: 0;
+    height: 28px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: width var(--motion-move), margin var(--motion-move), padding var(--motion-move), opacity var(--motion-fade-fast);
 
     &::part(fill),
     &::part(spacer) {
@@ -234,7 +685,7 @@ audio.html-player {
     }
 
     &::part(fill) {
-        background: var(--fg);
+        background: var(--media-controls-fg);
     }
 
     &::part(spacer) {
@@ -242,17 +693,57 @@ audio.html-player {
     }
 
     &::part(thumb) {
-        width: 10px;
-        height: 10px;
-        margin: 0 -5px;
+        width: 12px;
+        height: 12px;
+        /* The padding while it's out is half the handle and room for it to grow: the slider clips */
+        margin: 0 -6px;
         border: none;
-        background: var(--fg);
+        background: var(--media-controls-fg);
+        transition: scale var(--motion-move-fast);
+    }
+
+    &:hover::part(thumb),
+    &:active::part(thumb) {
+        scale: 1.15;
     }
 }
 
-@container (max-width: 480px) {
-    .media-bar-volume {
-        display: none;
+/* Too narrow for the slider beside the buttons, as a tall film in a card is: it stands up over the speaker */
+@container (max-width: 260px) {
+    .media-bar .media-bar-sound {
+        position: relative;
+        /* Its slider stands over the timeline, whose handle is at 1 */
+        z-index: 2;
+    }
+
+    /* Turned on its middle, so the placing is of the slider lying down: 80px long, above the speaker's pill */
+    .media-bar .media-bar-sound > .media-bar-volume {
+        /* Read by the bar, which puts the speaker's tooltip away: this is where it would be */
+        --volume-upright: 1;
+        position: absolute;
+        left: calc(var(--media-control, 40px) / 2 - 44px);
+        top: calc(-44px - var(--media-control, 40px) / 2 + 4px);
+        width: 80px;
+        height: calc(var(--media-control, 40px) - 8px);
+        margin: 0;
+        padding: 0 10px;
+        border-radius: var(--radius-pill);
+        background: var(--media-pill, rgb(from var(--surface-panel) r g b / 60%));
+        backdrop-filter: blur(8px) saturate(1.5);
+        rotate: -90deg;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--motion-fade-fast);
+    }
+
+    /* The row's own widths for a pointed-at slider are said again, to be outranked */
+    .media-bar .media-bar-sound:hover > .media-bar-volume,
+    .media-bar .media-bar-sound:has(> .media-bar-volume:active) > .media-bar-volume {
+        width: 80px;
+        margin: 0;
+        padding: 0 10px;
+        opacity: 1;
+        pointer-events: auto;
     }
 }
 
@@ -263,4 +754,244 @@ htmlframe:state(fullscreen) {
     top: 0;
     width: 100%;
     height: 100%;
+}
+
+/* What turning subtitles on or off says, in the film's top corner */
+video > .media-notice {
+    position: absolute;
+    left: 6%;
+    top: 8%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-family: var(--font-ui);
+    opacity: 0;
+    transition: opacity var(--motion-fade);
+
+    &:state(shown) {
+        opacity: 1;
+    }
+
+    > .media-notice-line {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        column-gap: 8px;
+        padding: 4px 12px;
+        background: var(--media-caption-bg);
+        color: var(--media-caption-fg);
+    }
+
+    text {
+        font-size: 22px;
+        white-space: nowrap;
+    }
+
+    .media-notice-cog {
+        width: 20px;
+        height: 20px;
+        overlay: icon("crystalgui:actions/settings");
+        overlay-size: contain;
+    }
+}
+
+video:state(fullscreen) > .media-notice {
+    text {
+        font-size: 36px;
+    }
+
+    .media-notice-cog {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+/* Stats for nerds, over the film's top corner */
+video > .media-stats {
+    position: absolute;
+    /* Read and copied from: a selection begun in it stays in it */
+    user-select: contain;
+    left: 8px;
+    top: 8px;
+    max-width: calc(100% - 16px);
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    row-gap: 2px;
+    padding: 8px 30px 8px 10px;
+    border-radius: var(--radius-control);
+    background: var(--media-caption-bg);
+    font-family: var(--font-ui);
+    opacity: 0;
+    transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
+
+    &:state(shown) {
+        display: flex;
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
+    }
+
+    > .media-stats-row {
+        display: flex;
+        flex-direction: row;
+        column-gap: 8px;
+        min-width: 0;
+    }
+
+    text {
+        user-select: text;
+        cursor: text;
+        color: var(--media-caption-fg);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        /* A long value wraps beside its name */
+        min-width: 0;
+        flex-shrink: 1;
+    }
+
+    .media-stats-name {
+        width: 100px;
+        flex-shrink: 0;
+        text-align: right;
+        white-space: nowrap;
+        font-weight: bold;
+    }
+
+    > .media-stats-close {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 20px;
+        height: 20px;
+        /* A button is 28px tall unless told otherwise */
+        min-height: 0;
+        padding: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--media-caption-fg);
+        overlay: icon("crystalgui:actions/close");
+        overlay-size: 12px 12px;
+
+        &:hover {
+            background: rgb(from var(--media-caption-fg) r g b / 20%);
+        }
+    }
+}
+
+/* A narrow card: smaller, and closer together */
+@container (max-width: 320px) {
+    video > .media-stats {
+        padding: 6px 22px 6px 6px;
+
+        > .media-stats-row {
+            column-gap: 5px;
+        }
+
+        text {
+            font-size: 9px;
+        }
+
+        .media-stats-name {
+            width: 80px;
+        }
+    }
+}
+
+/* Playing or pausing flashes its mark: grows as it fades in, holds, shrinks as it goes. YouTube's timing and size:
+ * 78px of an 832px player, and no bigger on a larger one */
+video > .media-bezel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    > .media-bezel-circle {
+        width: 9.4%;
+        /* Still seen on a card */
+        min-width: 44px;
+        /* YouTube's 78px as a browser at 110% shows it */
+        max-width: 86px;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 60%);
+        backdrop-filter: blur(16px);
+        animation: media-bezel var(--motion-flash) both;
+
+        > .media-bezel-icon {
+            width: 69%;
+            aspect-ratio: 1;
+            color: white;
+        }
+    }
+}
+
+/* Only a slow load shows it: most are over before it has faded in */
+video > .media-loading {
+    --media-loading-spin: 0.9s;
+    --media-loading-wait: 0.25s;
+
+    position: absolute;
+    left: calc(50% - 20px);
+    top: calc(50% - 20px);
+    width: 40px;
+    height: 40px;
+    display: none;
+    overlay: icon("crystalgui:actions/refresh");
+    color: white;
+}
+
+video:state(loading) > .media-loading {
+    display: flex;
+    animation: media-loading-in var(--motion-fade) var(--media-loading-wait) both,
+        media-loading-turn var(--media-loading-spin) linear infinite;
+}
+
+@keyframes media-loading-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes media-loading-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes media-bezel {
+    0% {
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    25% {
+        opacity: 1;
+        transform: scale(1.33);
+    }
+
+    75% {
+        opacity: 1;
+        transform: scale(1.33);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
 }

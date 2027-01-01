@@ -83,7 +83,7 @@ public class StyleGovernanceTest {
      */
     private static final Set<String> SET_BY_JAVA = Set.of(
             "--window-minimise-x", "--window-minimise-y", "--window-minimise-sx", "--window-minimise-sy",
-            "--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps",
+            "--taskbar-rise-index",
             "--loading-progress");
 
     private static boolean isFallbackOnly(String token) {
@@ -405,9 +405,10 @@ public class StyleGovernanceTest {
     private static final Set<String> OWN_TIMES = Set.of(
             "view-transition-group",                                    // the page's to set, as on the web
             "window:state(restoring)",                                  // its fade lands before the window does
-            "taskbar:state(entering)", "taskbar:state(entering) .taskbar-highlight", "taskbar:state(entering) :state(rising)",
-            "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .taskbar-highlight",
-            "taskbar:state(leaving-screen) :state(rising)",
+            "taskbar:state(auto-hide)", "taskbar:state(tucked)",         // springs, which no role can say
+            "taskbar", "taskbar:state(leaving-screen)",
+            ":is(taskbar:state(entering), taskbar:state(revealing)) .taskbar-highlight",
+            ":is(taskbar:state(entering), taskbar:state(revealing)) :state(rising)",
             ".taskbar-entry:state(attention)",
             ".last-look", ".loading-face", ".loading-cover > .loading-face", ".loading-icon",   // after its window; a loop
             "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close
@@ -843,9 +844,11 @@ public class StyleGovernanceTest {
 
     // ── helpers ─────────────────────────────────────────────────────────────────────────────────
 
+    private static final Set<String> GENERIC_FAMILIES = Set.of("serif", "sans-serif", "monospace", "cursive", "fantasy");
+
     /**
-     * <b>Every {@code font-family} entry in a shipped sheet must actually load</b>: a family a shipped sheet declares
-     * with {@code @font-face}, every one of whose files loads, or {@code monospace}.
+     * <b>Every shipped {@code font-family} stack must end in a generic name or begin with a family that loads</b>: one a shipped sheet declares
+     * with {@code @font-face}, every one of whose files loads, or {@code monospace} or {@code inherit}.
      *
      * <p>A stack where nothing loads makes {@code FontFamilyCache.build} throw the first time a widget with that rule
      * is measured, so the sheet parses, every test passes, and the application dies the first time somebody opens
@@ -861,11 +864,16 @@ public class StyleGovernanceTest {
             String css = fontFace.matcher(stripComments(load(STYLES + sheet))).replaceAll("");
             Matcher declarations = declaration.matcher(css);
             while (declarations.find()) {
-                for (String entry : declarations.group(1).split(",")) {
+                String[] stack = declarations.group(1).split(",");
+                // A stack ending in a generic name draws whatever is installed before it
+                if (GENERIC_FAMILIES.contains(stack[stack.length - 1].trim())) continue;
+                for (String entry : stack) {
                     String name = entry.trim().replaceAll("^[\"']|[\"']$", "").trim();
                     if (name.isEmpty() || name.startsWith("var(")) continue;
-                    if (name.equals("monospace") || declaredAndLoads(name)) continue;
+                    if (name.equals("monospace") || name.equals("inherit") || declaredAndLoads(name)) break;
+                    // The rest of a stack that begins with a shipped family is fallbacks, installed or not
                     broken.add(sheet + ": " + name);
+                    break;
                 }
             }
         }

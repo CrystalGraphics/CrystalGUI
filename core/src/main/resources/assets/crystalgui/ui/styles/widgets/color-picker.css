@@ -25,7 +25,6 @@ dialog.color-picker-dialog {
     border-radius: var(--launcher-radius);
     background: transparent;
     backdrop-filter: var(--color-picker-glass) fallback(var(--launcher-bg));
-    box-shadow: var(--launcher-shadow);
     color: var(--launcher-fg);
 
     .dialog-title-bar {
@@ -194,7 +193,7 @@ colorselector {
             height: 24px;
             border-radius: 6px;
             background: var(--color-picker-mode-on);
-            transition: transform var(--motion-move-fast);
+            transition: transform var(--motion-glide);
         }
 
         &:has(> button:nth-of-type(2):state(chosen)) > .color-mode-mark {
@@ -225,7 +224,7 @@ colorselector {
             color: var(--color-picker-channel-fg);
             font-size: var(--font-size-caption);
             cursor: pointer;
-            transition: color var(--motion-fade), transform var(--motion-fade-fast);
+            transition: color var(--motion-glide), transform var(--motion-fade-fast);
 
             &:hover {
                 color: var(--launcher-fg);

@@ -2,6 +2,7 @@ package com.crystalgui.fs.client;
 
 import java.util.function.Function;
 import com.crystalgraphics.media.image.codec.CgImageTypes;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import com.crystalgui.fs.project.ProjectInfo;
 import java.util.concurrent.ConcurrentHashMap;
@@ -240,7 +241,13 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         CgPath path = resource.asPath();
         if (path == null) return null;
         Path folder = service.folderOf(path.project());
-        return folder == null ? null : folder.resolve(path.path());
+        if (folder == null) return null;
+        try {
+            return folder.resolve(path.path());
+        } catch (InvalidPathException unnameable) {
+            // A name this machine can't hold is not on it: the tree's row for a file still being named
+            return null;
+        }
     }
 
     /** Every registered provider, for a caller that must subscribe to all of them. */
@@ -367,6 +374,9 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
     }
 
     private final Map<String, Project> handles = new ConcurrentHashMap<>();
+    // Shared by every editor: an address is megabytes, and the painter compares it on each paint, at once for one string
+    /** A project icon's {@code data:} address, by its content hash. */
+    private static final Map<String, String> iconAddresses = new ConcurrentHashMap<>();
 
     @Override
     public Project project(String id) {
@@ -389,7 +399,7 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
     }
 
     /**
-     * A project's own icon as a {@code data:} address marked as the server's, fetched once for its hash.
+     * A project's own icon as a {@code data:} address marked as the server's, fetched and built once for its hash.
      *
      * <pre>{@code
      * workspace.iconAddress("orrery", project.icon()).then(address -> picture.src().set(address));
@@ -397,22 +407,29 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
      */
     public CgReply<String> iconAddress(String project, FsMessages.IconFile icon) {
         CgPendingReply<String> address = new CgPendingReply<>(null);
+        String built = iconAddresses.get(icon.hash());
+        if (built != null) {
+            address.resolve(built);
+            return address;
+        }
         byte[] held = service.cache().get(icon.hash());
         if (held != null) {
-            address.resolve(dataAddress(icon.name(), held));
+            address.resolve(dataAddress(icon.hash(), icon.name(), held));
             return address;
         }
         files.readWhole(Resource.of(CgPath.of(project, ".crystal/" + icon.name())))
                 .then(content -> {
                     service.cache().put(content.etag(), content.bytes());
-                    address.resolve(dataAddress(icon.name(), content.bytes()));
+                    address.resolve(dataAddress(content.etag(), icon.name(), content.bytes()));
                 })
                 .onError(address::fail);
         return address;
     }
 
-    private static String dataAddress(String name, byte[] content) {
-        return CgWeb.ofServer("data:" + CgImageTypes.mimeType(name) + ";base64," + Base64.getEncoder().encodeToString(content));
+    // Kept: an icon may be megabytes, and every menu that shows one asks
+    private String dataAddress(String hash, String name, byte[] content) {
+        return iconAddresses.computeIfAbsent(hash, ignored -> CgWeb.ofServer(
+                "data:" + CgImageTypes.mimeType(name) + ";base64," + Base64.getEncoder().encodeToString(content)));
     }
 
     /** Every project this actor may see, as the server describes them. */

@@ -19,6 +19,10 @@
   "inputs": "5e7704f225ce540a",
   "file": "e26d60a5397ddac0"
  },
+ "actions-captions": {
+  "inputs": "a5d1ae921ad93600",
+  "file": "8658b1fc5c487317"
+ },
  "actions-center": {
   "inputs": "f5a41a54c84ffcf0",
   "file": "f606e673e95c1924"
@@ -111,6 +115,10 @@
   "inputs": "3ba55ad044fb3927",
   "file": "b646a7cdfb07a90f"
  },
+ "actions-info": {
+  "inputs": "42d99199e1d4b24e",
+  "file": "01e0ee605f92a7b6"
+ },
  "actions-link": {
   "inputs": "5cf6710a6942d695",
   "file": "104860ced0af7267"
@@ -141,7 +149,7 @@
  },
  "actions-muted": {
   "inputs": "371a570023d26fc4",
-  "file": "c9afe31ab1882fd2"
+  "file": "f2203665a74d3ff4"
  },
  "actions-next-frame": {
   "inputs": "e0c060fe9e80b16d",
@@ -251,9 +259,29 @@
   "inputs": "0f5b3a93bfeee20c",
   "file": "a0b0e7d0a46aedb1"
  },
+ "actions-skip-back": {
+  "inputs": "cfa8637bc9147ca7",
+  "file": "85ee7c99cb5d6618"
+ },
+ "actions-skip-back-10": {
+  "inputs": "22206a22aeda546a",
+  "file": "6ad39b4569a43fd7"
+ },
+ "actions-skip-forward": {
+  "inputs": "d75120f190535ff8",
+  "file": "1585ac2b570b64b3"
+ },
+ "actions-skip-forward-10": {
+  "inputs": "04415f4b45fb4d51",
+  "file": "80a92bfe7616b6aa"
+ },
  "actions-soft-wrap": {
   "inputs": "56a0df1012ddf431",
   "file": "886cee47c91eebb0"
+ },
+ "actions-speed": {
+  "inputs": "dcd77795ab209c3d",
+  "file": "a52d14a0d572213c"
  },
  "actions-stop": {
   "inputs": "19238e30c801a483",
@@ -301,7 +329,15 @@
  },
  "actions-volume": {
   "inputs": "9ed60a00b1cfbf7a",
-  "file": "9f83b9bdc5b98366"
+  "file": "12acf7359fd25c9a"
+ },
+ "actions-volume-low": {
+  "inputs": "ff59c32a6e622d7e",
+  "file": "32896ef473361e33"
+ },
+ "actions-volume-medium": {
+  "inputs": "3184f05400f8fd8f",
+  "file": "144c4c530e8c7a07"
  },
  "actions-zoom-in": {
   "inputs": "3ba68705d376cf4a",

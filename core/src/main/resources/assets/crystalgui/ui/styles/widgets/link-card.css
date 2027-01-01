@@ -1,0 +1,300 @@
+/*
+ * A link to a web page, shown as a card (UILinkCard).
+ *
+ *   linkcard                 :state(pictured), :state(video), :state(compact) for a small picture,
+ *                            :state(tall) for a tall one, :state(image) for a picture file,
+ *                            :state(bare) where a file is shown alone, and the site's name: :state(site-youtube)
+ *     ::part(site)
+ *     ::part(author)
+ *     ::part(title)          a button
+ *       ::part(title-text)
+ *     ::part(description)
+ *     ::part(thumbnail)
+ *       ::part(picture)
+ *       ::part(play)         a button over the picture
+ *       ::part(player)       the video, in the picture's place once started
+ *     ::part(notice)         why a video did not start here
+ *       ::part(notice-text)
+ *       ::part(copy)         a button: the command that installs what is missing
+ *       ::part(browse)       a button
+ *                            :state(loading) while a pressed video is looked up
+ *   .link-card-video         that video, inside the player
+ *
+ * A theme sets the --link-card-* variables.
+ */
+
+linkcard {
+    /* A video's width over its height, until Java says its own */
+    --video-ratio: 1.7778;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 8px;
+    width: 100%;
+    max-width: 432px;
+    box-sizing: border-box;
+    padding: 12px 16px 16px;
+    border: 1px solid rgb(from var(--fg) r g b / 14%);
+    border-radius: var(--radius-panel);
+    background: var(--link-card-bg);
+    box-shadow: var(--link-card-shadow);
+    /* So the backdrop fills the card, under its words and over its own colour */
+    position: relative;
+    isolation: isolate;
+
+    /* Lit by its picture: the same one, far out of focus, clipped to the card */
+    &::part(backdrop) {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        border-radius: inherit;
+    }
+
+    &::part(glow) {
+        position: absolute;
+        /* Past the edges, so the blur has something to draw from at them */
+        left: -60px;
+        top: -60px;
+        width: calc(100% + 120px);
+        height: calc(100% + 120px);
+        object-fit: cover;
+        filter: var(--link-card-glow);
+    }
+
+    &::part(provider) {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        column-gap: 6px;
+    }
+
+    /* The site's own, as a browser's tab shows it */
+    &::part(icon) {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+        border-radius: 3px;
+    }
+
+    &::part(site) {
+        color: var(--fg-secondary);
+        font-size: var(--font-size-caption);
+    }
+
+    &::part(author) {
+        color: var(--fg);
+        font-size: var(--font-size-small);
+        font-weight: bold;
+    }
+
+    &::part(title) {
+        justify-content: flex-start;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+    }
+
+    &::part(title-text) {
+        overflow: visible;
+        white-space: normal;
+        color: var(--link-card-title);
+        font-size: var(--font-size-label);
+        font-weight: bold;
+    }
+
+    &::part(title):hover {
+        background: transparent;
+        text-decoration: underline;
+    }
+
+    &::part(description) {
+        white-space: normal;
+        color: var(--fg);
+        font-size: var(--font-size-small);
+    }
+
+    &::part(thumbnail) {
+        position: relative;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    &::part(picture) {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: var(--radius-panel);
+        cursor: pointer;
+    }
+
+    &::part(play) {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 56px;
+        height: 56px;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-pill);
+        background: var(--link-card-play-bg);
+        color: var(--fg-on-accent);
+        overlay: icon("crystalgui:actions/link");
+        overlay-size: 24px;
+        cursor: pointer;
+        transition: background-color var(--motion-fade-fast);
+    }
+
+    &::part(play):hover {
+        background: var(--link-card-play-hover);
+    }
+
+    &::part(player) {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+
+    /* Where the picture will be, while the page is read */
+    &:state(reading)::part(picture) {
+        background: rgb(from var(--fg) r g b / 10%);
+        animation: link-card-waiting var(--link-card-spin) ease-in-out infinite alternate;
+    }
+
+    &:state(video)::part(play) {
+        overlay: icon("crystalgui:actions/play");
+    }
+
+    &:state(loading)::part(play) {
+        overlay: icon("crystalgui:actions/refresh");
+        animation: link-card-looking var(--link-card-spin) linear infinite;
+    }
+
+    &::part(notice) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    &::part(notice-text) {
+        width: 100%;
+        white-space: normal;
+        color: var(--fg-secondary);
+        font-size: var(--font-size-small);
+    }
+
+    &:state(tall)::part(thumbnail) {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    &:state(tall)::part(picture),
+    &:state(tall)::part(player) {
+        aspect-ratio: 9 / 16;
+    }
+
+    /* The linked picture itself: whole, at its own size up to the card's */
+    &:state(image)::part(picture) {
+        width: auto;
+        max-width: 100%;
+        max-height: 360px;
+        aspect-ratio: auto;
+        object-fit: contain;
+    }
+
+    &:state(image)::part(play) {
+        display: none;
+    }
+
+    /* A file alone: no card round it */
+    &:state(bare) {
+        row-gap: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    &:state(bare)::part(thumbnail) {
+        margin-top: 0;
+    }
+
+    /* As narrow as the video, so that the play button is over its middle */
+    &:state(bare):state(video)::part(thumbnail) {
+        max-width: calc(360px * var(--video-ratio));
+    }
+
+    /* The video's own shape, which Java gives once it is known, and no taller than a picture */
+    &:state(bare):state(video)::part(picture),
+    &:state(bare)::part(player) {
+        aspect-ratio: var(--video-ratio);
+        max-width: calc(360px * var(--video-ratio));
+    }
+
+    /* The picture in the corner, with the words kept clear of it */
+    &:state(compact) {
+        position: relative;
+        min-height: 108px;
+        padding-right: 112px;
+    }
+
+    &:state(compact)::part(thumbnail) {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        width: 80px;
+        margin-top: 0;
+    }
+
+    &:state(compact)::part(picture) {
+        aspect-ratio: 1;
+    }
+
+    &:state(compact)::part(play) {
+        display: none;
+    }
+}
+
+/* The round button turns with its icon, which shows no difference */
+@keyframes link-card-waiting {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+}
+
+@keyframes link-card-looking {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.link-card-video {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-panel);
+
+    &:state(fullscreen) {
+        border-radius: 0;
+    }
+
+    /* One row of controls, as narrow as a tall video leaves them. Full screen has the player's own */
+    &:not(:state(fullscreen)) {
+        /* A card's video is smaller than a player, and so is the frame under the pointer */
+        .media-bar-frame {
+            width: min(160px, calc(160px * var(--frame-ratio)));
+        }
+
+        .media-bar {
+            column-gap: 4px;
+        }
+
+        /* The settings panel stands over a small video: its long lists are shorter here */
+        .media-settings-list {
+            max-height: 140px;
+        }
+    }
+}

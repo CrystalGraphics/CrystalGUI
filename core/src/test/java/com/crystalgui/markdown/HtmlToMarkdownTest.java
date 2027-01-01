@@ -31,6 +31,12 @@ public class HtmlToMarkdownTest {
     }
 
     @Test
+    public void aCopiedAddressStaysBare() {
+        converts("https://youtu.be/a_b?t=1", "<a href='https://youtu.be/a_b?t=1' title='https://youtu.be/a_b?t=1'>https://youtu.be/a_b?t=1</a>");
+        converts("see https://x.org/a now", "<p>see <a href='https://x.org/a'>https://x.org/a</a> now</p>");
+    }
+
+    @Test
     public void spreadsheetCellsBecomeATable() {
         converts("| Item | Count |\n| --- | ---: |\n| Bone | 3 |\n| A\\|B |  |",
                 "<html><head><style>td{}</style></head><body><table>\n<col width=64>\n<tr><td>Item</td><td align=right>Count</td></tr>"

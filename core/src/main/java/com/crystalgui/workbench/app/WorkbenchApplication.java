@@ -16,6 +16,7 @@ import java.util.Locale;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.media.CgMedia;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.command.Commands;
@@ -247,6 +248,7 @@ public class WorkbenchApplication extends UIElement
                     + " with a project's root");
         }
         this.workbench = new Workbench(workspace.project(project), builder.extensions);
+        CgMedia.warm(); // so a project's first video does not wait for the decoders
         // BOTH CHANNELS INTO ONE LINE. A notification is an event and wins the line when it arrives; the
         // ambient text is what is left showing between them.
         lifetime.add(context.notifications().onDidChange.subscribe(event -> {
@@ -792,6 +794,12 @@ public class WorkbenchApplication extends UIElement
      * desktop down destroys every window and one of them is this one.</p>
      */
     @Override
+    public void dismissed() {
+        // Closed while other windows stay, it isn't opened again; the last one is what comes back
+        if (recent != null && anotherEditorRuns()) recent.closed(workbench.project().id());
+    }
+
+    @Override
     public void dispose() {
         if (disposed) return;
         disposed = true;
@@ -799,13 +807,7 @@ public class WorkbenchApplication extends UIElement
         // (disconnected): a second write now would measure nothing
         AppWindow main = DesktopApplicationHost.mainOf(this);
         if (main != null && main.state() != WindowState.DESTROYED) saveState();
-        if (recent != null) {
-            recent.reopening(workbench.resolve(WorkbenchSettings.REOPEN_PROJECTS));
-            // Closed by the user while other windows stay, it isn't opened again; the last one, or quitting, keeps it
-            if (main != null && main.state() == WindowState.DESTROYED && anotherEditorRuns()) {
-                recent.closed(workbench.project().id());
-            }
-        }
+        if (recent != null) recent.reopening(workbench.resolve(WorkbenchSettings.REOPEN_PROJECTS));
         lifetime.disconnectAll();
         // Forgetting destroys the main window, which detaches this element and fires `disconnected` -- so the state
         // above is written BEFORE it, deliberately: by then there is no document left to measure.

@@ -6,7 +6,6 @@ import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
 import com.crystalgui.core.command.MenuId;
-import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.Settings;
 import com.crystalgui.core.settings.SettingsLayer;
@@ -25,6 +24,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -81,18 +81,22 @@ public final class RunMenu {
     private RunMenu() {
     }
 
-    /**
-     * @param runnable whether a file is a script this workbench may run
-     * @param rerun runs one script again, opening it first if it has been closed
-     * @return withdraws all of it
-     */
-    static Disposable register(Commands registry, WorkbenchContext workbench, ScriptRuntimes runtimes, RunSessions sessions,
-                               Predicate<CgPath> runnable, Consumer<Resource> rerun) {
+    /** What one workbench's run rows act on. */
+    record Here(WorkbenchContext workbench, ScriptRuntimes runtimes, RunSessions sessions, Predicate<CgPath> runnable,
+                Consumer<Resource> rerun) {
+    }
+
+    /** Declares the rows once, each invocation asking {@code at} for its workbench's own; null dims them there. */
+    static void register(Commands registry, Function<CommandContext, Here> at) {
         SettingsRegistry.get().register(RERUN_ON_SAVE);
-        Predicate<CommandContext> onScript = context -> scriptOf(context, runnable) != null;
+        Function<CommandContext, Resource> scriptHere = context -> {
+            Here found = at.apply(context);
+            return found == null ? null : scriptOf(context, found.runnable());
+        };
+        Predicate<CommandContext> onScript = context -> scriptHere.apply(context) != null;
         Predicate<CommandContext> onRunning = context -> {
-            Resource script = scriptOf(context, runnable);
-            return script != null && sessions.isActive(script);
+            Resource script = scriptHere.apply(context);
+            return script != null && at.apply(context).sessions().isActive(script);
         };
 
         registry.register(Command.of(RUN_FILE, "Run File in Editor")
@@ -101,44 +105,50 @@ public final class RunMenu {
                 .whenToggled(ActionIcons.RERUN, "Rerun File in Editor")
                 .binding("Mod+Shift+F10")
                 .menu(MenuId.EDITOR_CONTEXT.at("5_run", 10).shownWhen(onScript).titled(context ->
-                        ScriptCommands.named(onRunning.test(context) ? "Rerun" : "Run", scriptOf(context, runnable))))
+                        ScriptCommands.named(onRunning.test(context) ? "Rerun" : "Run", scriptHere.apply(context))))
                 .enabledWhen(onScript)
                 .run(context -> {
-                    Resource script = scriptOf(context, runnable);
-                    if (script != null) rerun.accept(script);
+                    Resource script = scriptHere.apply(context);
+                    if (script != null) at.apply(context).rerun().accept(script);
                 }));
 
         registry.register(Command.of(STOP_FILE, "Stop File in Editor")
                 .icon(ActionIcons.STOP, ScriptCommands.STOP_CLASS)
                 .menu(MenuId.EDITOR_CONTEXT.at("5_run", 20).shownWhen(onRunning)
-                        .titled(context -> ScriptCommands.named("Stop", scriptOf(context, runnable))))
+                        .titled(context -> ScriptCommands.named("Stop", scriptHere.apply(context))))
                 .enabledWhen(onRunning)
                 .run(context -> {
-                    Resource script = scriptOf(context, runnable);
-                    if (script != null) runtimes.stop(script);
+                    Resource script = scriptHere.apply(context);
+                    if (script != null) at.apply(context).runtimes().stop(script);
                 }));
 
         registry.register(Command.of(RERUN, "Rerun")
-                .labelFrom(context -> ScriptCommands.named("Rerun", last(sessions)))
+                .labelFrom(context -> ScriptCommands.named("Rerun", last(at.apply(context))))
                 .icon(ActionIcons.RERUN, RERUN_CLASS)
                 .menu(MenuId.MAIN_RUN, "1_run", 20)
-                .enabledWhen(context -> !sessions.isEmpty())
+                .enabledWhen(context -> at.apply(context) != null && !at.apply(context).sessions().isEmpty())
                 .run(context -> {
-                    Resource script = last(sessions);
-                    if (script != null) rerun.accept(script);
+                    Resource script = last(at.apply(context));
+                    if (script != null) at.apply(context).rerun().accept(script);
                 }));
 
         registry.register(Command.of(STOP_ALL, "Stop All")
                 .menu(MenuId.MAIN_RUN, "2_stop", 20)
-                .enabledWhen(context -> runtimes.isAnyRunning())
-                .run(runtimes::stopAll));
+                .enabledWhen(context -> at.apply(context) != null && at.apply(context).runtimes().isAnyRunning())
+                .run(context -> {
+                    Here here = at.apply(context);
+                    if (here != null) here.runtimes().stopAll();
+                }));
 
         registry.register(Command.of(RERUN_ON_SAVE_ID, "Rerun on Save")
                 .menu(MenuId.MAIN_RUN, "3_save", 10)
                 .menu(ScriptCommands.TITLE_BAR, "1_save", 10)
                 .menu(MORE.at("2_save", 10).shownWhen(onScript))
-                .toggledWhen(context -> workbench.resolve(RERUN_ON_SAVE))
+                .toggledWhen(context -> at.apply(context) != null && at.apply(context).workbench().resolve(RERUN_ON_SAVE))
                 .run(context -> {
+                    Here here = at.apply(context);
+                    if (here == null) return;
+                    WorkbenchContext workbench = here.workbench();
                     Settings settings = context.data().get(UiDataKeys.SETTINGS_HOST);
                     if (settings == null) settings = workbench.settings();
                     settings.set(SettingsLayer.USER, RERUN_ON_SAVE, !workbench.resolve(RERUN_ON_SAVE));
@@ -149,13 +159,15 @@ public final class RunMenu {
                 .menu(MenuId.MAIN_RUN, "4_output", 10)
                 .menu(ScriptCommands.TITLE_BAR, "2_show", 20)
                 .menu(MORE.at("3_output", 10).shownWhen(onScript))
-                .run(context -> workbench.showPanel(RunPanels.RUN_TYPE)));
+                .run(context -> {
+                    Here here = at.apply(context);
+                    if (here != null) here.workbench().showPanel(RunPanels.RUN_TYPE);
+                }));
 
-        Disposable recent = registry.contributeMenu(MenuId.MAIN_RUN_RECENT, (menu, context) -> recent(sessions, rerun));
-        return () -> {
-            recent.dispose();
-            for (String id : new String[] {RUN_FILE, STOP_FILE, RERUN, STOP_ALL, RERUN_ON_SAVE_ID, SHOW_PANEL}) registry.unregister(id);
-        };
+        registry.contributeMenu(MenuId.MAIN_RUN_RECENT, (menu, context) -> {
+            Here found = at.apply(context);
+            return found == null ? List.of() : recent(found.sessions(), found.rerun());
+        });
     }
 
     /** The script in the editor a command is about, or null when it isn't one that can run here. */
@@ -166,8 +178,9 @@ public final class RunMenu {
     }
 
     @Nullable
-    private static Resource last(RunSessions sessions) {
-        List<Resource> scripts = sessions.scripts();
+    private static Resource last(@Nullable Here here) {
+        if (here == null) return null;
+        List<Resource> scripts = here.sessions().scripts();
         return scripts.isEmpty() ? null : scripts.get(0);
     }
 

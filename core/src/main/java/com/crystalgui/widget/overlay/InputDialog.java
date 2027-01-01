@@ -42,61 +42,39 @@ public final class InputDialog {
     }
 
     /**
-     * Asks for a line of text.
+     * Asks for a line of text, on a {@link Confirmation} with a field.
      *
-     * <p>{@code onAccept} runs only for a non-blank value the user confirmed with Enter — a cancelled or
-     * emptied prompt reports nothing rather than an empty string, because every caller would otherwise
-     * have to re-check it and one of them would forget.</p>
+     * <pre>{@code
+     * InputDialog.ask(row, "Rename File", "Name", "notes.txt", "Rename", name -> rename(name));
+     * }</pre>
+     *
+     * <p>{@code onAccept} gets the text trimmed and never blank: a cancelled prompt reports nothing.</p>
+     *
+     * @param label the empty field's hint
+     * @param verb  what the answering button says: the action, never "OK"
      */
-    public static void ask(@Nullable UIElement from, String title, String label, String initial,
+    public static void ask(@Nullable UIElement from, String title, String label, String initial, String verb,
                            Consumer<String> onAccept) {
-        UIDocument window = from == null ? null : from.document();
-        if (window == null) return;
-
-        Popover popup = prompt(window, from, title);
         TextField field = new TextField();
         field.setPlaceholder(label);
         field.setText(initial);
-        popup.append(field);
-
-        field.onSubmit.connect(value -> {
-            String name = value.trim();
-            popup.hide();
-            if (!name.isEmpty()) onAccept.accept(name);
-        });
-
-        centre(window, popup);
-        // FOCUSED and SELECTED, so typing replaces the old name. A rename prompt that opens with the caret
-        // at one end makes the commonest case -- replace the whole name -- start with a select-all the
-        // user has to think about.
-        window.focus().requestFocus(field);
-        field.selectAll();
+        new Confirmation(title).field(field).primary(verb, () -> onAccept.accept(field.getText().trim())).open(from);
     }
 
     /**
-     * Asks a yes/no question.
+     * Asks a yes/no question on a {@link Confirmation}, its answer called "Confirm".
      *
-     * <p>Enter confirms and Escape cancels, same as the name prompt — so the destructive answer sits
-     * behind a deliberate key rather than a button that happens to be under the pointer.</p>
+     * <pre>{@code
+     * InputDialog.confirm(row, "Reload", "Reload from disk?", this::reload);
+     * }</pre>
      */
-    public static void confirm(@Nullable UIElement from, String title, String message,
-                               Runnable onConfirm) {
+    public static void confirm(@Nullable UIElement from, String title, String message, Runnable onConfirm) {
         confirm(from, title, message, "Confirm", onConfirm);
     }
 
     /**
-     * Asks a yes/no question, with both answers as buttons.
-     *
-     * <p><b>The exception to the no-buttons rule above, because there is nothing to type.</b> A name
-     * prompt is a field and Enter commits what you wrote; a confirmation has no field, so one was added
-     * purely to catch the keystroke and the instruction rode in its PLACEHOLDER. That put a destructive
-     * action behind a key nothing the user would read had told them about, on a popup that light-dismisses
-     * on the first click outside — so pressing Delete on a file put up a box that went away again and
-     * deleted nothing.</p>
-     *
-     * <p>Focus lands on the confirming button, as IntelliJ's does: the dialog is already the deliberate
-     * step, and Enter answers what was asked. Escape and a click outside both cancel, and Left/Right move
-     * between the two answers (see {@code Dialog}).</p>
+     * {@link #confirm(UIElement, String, String, Runnable)} with its answer named. It opens focused, so Enter gives it;
+     * Escape cancels.
      *
      * @param confirmLabel what the confirming button says. Name the ACTION — "Delete", "Discard" — never
      *                     "OK": it is the last thing read before something is destroyed
@@ -119,44 +97,8 @@ public final class InputDialog {
      */
     public static void confirm(@Nullable UIElement from, String title, String message, @Nullable String detail,
                                String confirmLabel, Runnable onConfirm) {
-        UIDocument window = from == null ? null : from.document();
-        if (window == null) return;
-
-        Dialog dialog = new Dialog(title);
-        UIText caption = new UIText(message);
-        caption.addClass(CAPTION_CLASS);
-        dialog.getContent().append(caption);
-        if (detail != null) {
-            UIText why = new UIText(detail);
-            why.addClass(DETAIL_CLASS);
-            dialog.getContent().append(why);
-        }
-
-        UIElement actions = new UIElement();
-        actions.addClass(ACTIONS_CLASS);
-        dialog.getContent().append(actions);
-
-        Button confirm = new Button(confirmLabel);
-        actions.append(confirm);
-        Button cancel = new Button("Cancel");
-        actions.append(cancel);
-
-        confirm.onPressed.connect(() -> {
-            dialog.close();
-            onConfirm.run();
-        });
-        cancel.onPressed.connect(dialog::close);
-
-        // Window-level for the same reason the prompt above is. @see #prompt
-        window.addOverlay(dialog, null);
-        dialog.removeWhenClosed();
-        dialog.showModal();
-        // AFTER showModal, per Dialog's own instruction: its focusing steps run inside it.
-        window.focus().requestFocus(confirm);
+        asking(title, message, detail).primary(confirmLabel, onConfirm).open(from);
     }
-
-    /** The line under a question that says why it is being asked. @see #askYesNo */
-    public static final String DETAIL_CLASS = "prompt-detail";
 
     /**
      * Asks a question neither answer to which destroys anything — Windows' "Do you want to rename "a.md" to
@@ -178,51 +120,15 @@ public final class InputDialog {
      */
     public static void askYesNo(@Nullable UIElement from, String title, String question, @Nullable String detail,
                                 Runnable onYes, Runnable onNo) {
-        UIDocument window = from == null ? null : from.document();
-        if (window == null) {
+        if (from == null || from.document() == null) {
             onNo.run();
             return;
         }
-        Dialog dialog = new Dialog(title);
-        UIText caption = new UIText(question);
-        caption.addClass(CAPTION_CLASS);
-        dialog.getContent().append(caption);
-        if (detail != null) {
-            UIText why = new UIText(detail);
-            why.addClass(DETAIL_CLASS);
-            dialog.getContent().append(why);
-        }
-        UIElement actions = new UIElement();
-        actions.addClass(ACTIONS_CLASS);
-        dialog.getContent().append(actions);
-        Button yes = new Button("Yes");
-        actions.append(yes);
-        Button no = new Button("No");
-        actions.append(no);
+        asking(title, question, detail).cancel("No", onNo).primary("Yes", onYes).open(from);
+    }
 
-        boolean[] answered = {false};
-        yes.onPressed.connect(() -> {
-            answered[0] = true;
-            dialog.close();
-            onYes.run();
-        });
-        no.onPressed.connect(() -> {
-            answered[0] = true;
-            dialog.close();
-            onNo.run();
-        });
-        // HOWEVER ELSE IT CLOSED is a No: Escape and the close button leave nothing done.
-        dialog.onClosed.connect(() -> {
-            if (answered[0]) return;
-            answered[0] = true;
-            onNo.run();
-        });
-
-        // Window-level for the same reason the prompt above is. @see #prompt
-        window.addOverlay(dialog, null);
-        dialog.removeWhenClosed();
-        dialog.showModal();
-        window.focus().requestFocus(yes);
+    private static Confirmation asking(String title, String message, @Nullable String detail) {
+        return new Confirmation(title).detail(detail == null ? message : message + "\n" + detail);
     }
 
     /** The shared shell: one caption, promoted and light-dismissable. */
@@ -258,6 +164,7 @@ public final class InputDialog {
         // much, noting that a command palette passes null. A prompt is the palette case: it is CENTRED
         // ON THE WINDOW two lines below, so hosting it inside a panel was already at odds with where it
         // is put, and its surface is stated outright rather than inherited.
+        if (from != null) popup.setTheme(Tooltip.themeAround(from));
         window.addOverlay(popup, null);
 
         popup.showAt(0f, 0f, null);

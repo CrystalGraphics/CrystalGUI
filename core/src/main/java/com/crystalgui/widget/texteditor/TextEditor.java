@@ -5924,7 +5924,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      *
      * <p>Pixels rather than columns, and that is the whole correction. The first version divided this by
      * the advance of a space and handed the quotient to the column-based computer, which is exact only in
-     * a monospaced font — the theme's IBM Plex Sans is proportional, a space is far narrower than an
+     * a monospaced font — the theme's Roboto is proportional, a space is far narrower than an
      * average glyph, and the resulting budget was so generous that wrapped lines still ran off the right
      * edge and were clipped. It read as wrapping being broken; it was measuring that was.</p>
      */

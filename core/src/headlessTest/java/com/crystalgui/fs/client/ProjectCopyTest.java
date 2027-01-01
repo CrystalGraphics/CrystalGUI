@@ -49,4 +49,20 @@ public class ProjectCopyTest {
         copy.apply(new ProjectDelta("p", "e", 2, false, List.of(file("dir/B")), List.of(new Removed("dir/a", ""))));
         assertEquals(List.of("dir", "dir/B"), all());
     }
+
+    @Test
+    public void aHashArrivingForAFileSentWithoutIsNoChange() {
+        TreeEntry unread = new TreeEntry("dir/big", false, 9, 5, "", "");
+        copy.apply(new ProjectDelta("p", "e", 2, false, List.of(unread), List.of()));
+        int shape = copy.shape();
+
+        assertEquals(List.of(), copy.apply(new ProjectDelta("p", "e", 3, false,
+                List.of(new TreeEntry("dir/big", false, 9, 5, "h", "")), List.of())));
+        assertEquals("no file came or went", shape, copy.shape());
+
+        // Without both hashes, the time says it was written
+        copy.apply(new ProjectDelta("p", "e", 4, false, List.of(unread), List.of()));
+        assertEquals(1, copy.apply(new ProjectDelta("p", "e", 5, false,
+                List.of(new TreeEntry("dir/big", false, 9, 6, "h2", "")), List.of())).size());
+    }
 }

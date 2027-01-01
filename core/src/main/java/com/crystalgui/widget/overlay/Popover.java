@@ -491,7 +491,7 @@ public class Popover extends UIElement {
 
         if (open) { // already showing: re-anchor and raise, rather than making the caller close first
             reposition();
-            document().promote(this);
+            document().promote(this, host());
             if (mode == Mode.AUTO) window.dismiss().pushAutoPopover(this);
             return this;
         }
@@ -520,7 +520,7 @@ public class Popover extends UIElement {
                     l -> l.left(UNPLACED).top(UNPLACED));
         }
         applyOpenState();
-        document().promote(this);
+        document().promote(this, host());
         if (mode == Mode.AUTO) {
             window.dismiss().pushAutoPopover(this);
             window.dismiss().pushCloseWatcher(this);
@@ -597,6 +597,15 @@ public class Popover extends UIElement {
         shown = value;
         invalidateStateMatch(PseudoClasses.OPEN);
         invalidateStateMatch(PseudoClasses.POPOVER_OPEN);
+    }
+
+    /**
+     * Where it is hosted while open, for what belongs under part of the shell rather than above everything: null is
+     * the top layer. @see UIDocument#promote(UIElement, UIElement)
+     */
+    @Nullable
+    protected UIElement host() {
+        return null;
     }
 
     /** Hook for subclasses to move focus inside, once the popover is open and promoted. */
@@ -908,7 +917,7 @@ public class Popover extends UIElement {
             float kept = pointZoom / zoom;
             float clears = pointClears * kept;
             AnchoredPlacement.placeInRect(this, new AnchoredPlacement.Rect(pointX * kept, pointY * kept - clears, 0f, clears),
-                    preferredSide, offset, AnchoredPlacement.CrossAlign.START, fitsRoom);
+                    preferredSide, getOffset(), AnchoredPlacement.CrossAlign.START, fitsRoom);
         } else if (anchor != null) {
             UIDocument document = document();
             AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null
@@ -918,7 +927,7 @@ public class Popover extends UIElement {
                 float width = rect.width() * root.zoom() / self.zoom();
                 StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.width(width));
             }
-            if (rect != null) AnchoredPlacement.placeInRect(this, rect, preferredSide, offset, crossAlign, fitsRoom);
+            if (rect != null) AnchoredPlacement.placeInRect(this, rect, preferredSide, getOffset(), crossAlign, fitsRoom);
         } else {
             return;
         }

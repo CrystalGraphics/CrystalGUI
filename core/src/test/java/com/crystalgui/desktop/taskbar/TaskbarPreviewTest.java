@@ -1,17 +1,20 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.ui.service.Input;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -27,7 +30,7 @@ import static org.junit.Assert.assertTrue;
  * moves an actual pointer onto the entry's drawn box, which also means a strip laid out under the work
  * area or with no hittable box fails here instead of passing.</p>
  *
- * <h3>It really does wait half a second</h3>
+ * <h3>It really does wait</h3>
  *
  * <p>The delay is measured on {@code System.nanoTime()} and cannot be stepped, so this one test spends
  * real time. That is worth it exactly once: a preview that appeared instantly would be a panel strobing
@@ -132,5 +135,91 @@ public class TaskbarPreviewTest extends UiDocumentTestBase {
         }
 
         assertNull("the preview outlived the pointer", taskbar.previewedWindow());
+    }
+
+    /** Resting on the preview shows its window alone; leaving puts every window back. */
+    @Test
+    public void restingOnAPreviewPeeksAtItsWindow() {
+        WindowFrame behind = open("Behind");
+        WindowFrame front = open("Front");
+        Taskbar taskbar = desktop.taskbar();
+        hover(taskbar.entryFor(behind));
+        waitPastTheDelay();
+        assertSame(behind, taskbar.previewedWindow());
+        assertFalse(front.hasState(WindowPeek.AWAY_STATE));
+
+        hoverOn(find(taskbar.document(), WindowPreview.PREVIEW_CLASS));
+        waitPastTheDelay();
+        assertTrue("the other window is still in the way", front.hasState(WindowPeek.AWAY_STATE));
+        assertFalse(behind.hasState(WindowPeek.AWAY_STATE));
+
+        input.consumeMouseEvent(new CgSystemInput.Mouse.Event(2, 2, 0, 0, -1, false, 0f, -1L));
+        waitPastTheDelay();
+        assertFalse("the peek outlived the pointer", front.hasState(WindowPeek.AWAY_STATE));
+    }
+
+    /** A minimised window is peeked at from its picture, and stays minimised. */
+    @Test
+    public void peekingAtAMinimisedWindowDrawsItsPicture() {
+        WindowFrame away = open("Away");
+        away.minimize();
+        frame();
+        Taskbar taskbar = desktop.taskbar();
+        hover(taskbar.entryFor(away));
+        waitPastTheDelay();
+        hoverOn(find(taskbar.document(), WindowPreview.PREVIEW_CLASS));
+        waitPastTheDelay();
+
+        UIElement layer = find(taskbar.document(), WindowPeek.LAYER_CLASS);
+        assertNotNull(find(layer, WindowThumbnail.THUMBNAIL_CLASS));
+        assertSame(WindowState.HIDDEN, away.state());
+    }
+
+    /** Clicking a peeked window leaves it where it is seen: no flight up from the taskbar. */
+    @Test
+    public void pickingAPeekedWindowShowsItInPlace() {
+        WindowFrame away = open("Away");
+        away.minimize();
+        frame();
+        Desktop.setAnimationsEnabled(true);
+        Taskbar taskbar = desktop.taskbar();
+        hover(taskbar.entryFor(away));
+        waitPastTheDelay();
+        UIElement panel = find(taskbar.document(), WindowPreview.PREVIEW_CLASS);
+        hoverOn(panel);
+        waitPastTheDelay();
+
+        var box = panel.box();
+        int x = Math.round(box.worldX() + box.width() / 2f * uiScale());
+        int y = Math.round(box.worldY() + box.height() / 2f * uiScale());
+        input.consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, 0, true, 0f, 1L));
+        input.consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, 0, false, 0f, 2L));
+        frame();
+
+        assertSame(WindowState.VISIBLE, away.state());
+        assertFalse(away.hasState("restoring"));
+    }
+
+    private void hoverOn(UIElement element) {
+        var box = element.box();
+        input.consumeMouseEvent(new CgSystemInput.Mouse.Event(
+                Math.round(box.worldX() + box.width() / 2f * uiScale()),
+                Math.round(box.worldY() + box.height() / 2f * uiScale()), 0, 0, -1, false, 0f, -1L));
+        frame();
+    }
+
+    private static UIElement find(UINode node, String styleClass) {
+        if (node instanceof UIElement element) {
+            if (element.hasClass(styleClass) && element.box() != null) return element;
+            if (element.shadowRoot() != null) {
+                UIElement found = find(element.shadowRoot(), styleClass);
+                if (found != null) return found;
+            }
+        }
+        for (UINode child : node.children()) {
+            UIElement found = find(child, styleClass);
+            if (found != null) return found;
+        }
+        return null;
     }
 }

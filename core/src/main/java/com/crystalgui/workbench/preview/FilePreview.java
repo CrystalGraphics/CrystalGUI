@@ -46,6 +46,7 @@ public final class FilePreview {
     private final List<DocumentKind.Matcher> matchers = new ArrayList<>();
     private BiFunction<WorkbenchContext, Document, DocumentEditor> view;
     private Predicate<Resource> where = resource -> true;
+    private boolean streams;
 
     private FilePreview(String id, String name) {
         this.id = Objects.requireNonNull(id, "id");
@@ -78,6 +79,19 @@ public final class FilePreview {
     public FilePreview view(BiFunction<WorkbenchContext, Document, DocumentEditor> factory) {
         this.view = Objects.requireNonNull(factory, "factory");
         return this;
+    }
+
+    /**
+     * Its view reads the file for itself: one on this computer is not read into memory, and the document holds a
+     * {@link com.crystalgui.document.FileDocumentModel}. A project's file still arrives as bytes.
+     */
+    public FilePreview streams() {
+        streams = true;
+        return this;
+    }
+
+    public boolean isStreaming() {
+        return streams;
     }
 
     public String id() {

@@ -16,6 +16,7 @@ import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.regex.Pattern;
@@ -38,7 +39,8 @@ public final class LocalFiles implements ContentProvider {
 
     public static final LocalFiles INSTANCE = new LocalFiles();
 
-    private static final long MOST_BYTES = 64L << 20;
+    /** The most that is read into memory. A film or a sound is streamed, whatever its size. */
+    static final long MOST_BYTES = 64L << 20;
 
     private static final Pattern DRIVE = Pattern.compile("/[A-Za-z]:.*");
 
@@ -98,6 +100,19 @@ public final class LocalFiles implements ContentProvider {
             byte[] bytes = Files.readAllBytes(file);
             return new FileOperations.Content(bytes, versionOf(bytes));
         });
+    }
+
+    @Override
+    public String stamp(Resource resource) {
+        try {
+            return stamp(Files.readAttributes(file(resource), BasicFileAttributes.class));
+        } catch (IOException gone) {
+            return "";
+        }
+    }
+
+    static String stamp(BasicFileAttributes attributes) {
+        return attributes.size() + "@" + attributes.lastModifiedTime().toMillis();
     }
 
     @Override

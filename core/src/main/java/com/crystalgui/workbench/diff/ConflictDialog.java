@@ -2,12 +2,7 @@ package com.crystalgui.workbench.diff;
 
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.dom.UIDocument;
-import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.overlay.Dialog;
-import com.crystalgui.widget.overlay.InputDialog;
-import com.crystalgui.widget.overlay.Tooltip;
-import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.overlay.Confirmation;
 
 import javax.annotation.Nullable;
 
@@ -25,34 +20,21 @@ import javax.annotation.Nullable;
  * editor where every route loses something, and that earns the interruption: the whole argument against
  * modals is that they interrupt, and this is the case where interrupting is the point.</p>
  *
- * <h3>Three outcomes, and the safe one is what Escape and focus do</h3>
+ * <h3>What each answer destroys</h3>
  *
  * <table>
  *   <tr><th>Choice</th><th>What it destroys</th></tr>
- *   <tr><td><b>Keep mine</b></td><td>Their changes on the server</td></tr>
+ *   <tr><td><b>Merge</b></td><td>Nothing until the merge is saved. Focused where it is offered</td></tr>
+ *   <tr><td><b>Keep mine</b></td><td>Their changes</td></tr>
  *   <tr><td><b>Take theirs</b></td><td>Your unsaved edits</td></tr>
- *   <tr><td><b>Cancel</b></td><td>Nothing — the file stays modified and unsaved</td></tr>
+ *   <tr><td><b>Cancel</b></td><td>Nothing; the file stays modified. Focused where there is no merge</td></tr>
  * </table>
  *
- * <p><b>Cancel is focused, not the first button.</b> {@code Dialog}'s focusing steps take the first
- * focusable descendant, which would be whichever button reads first — so focus is requested explicitly
- * afterwards, exactly as {@link Dialog#showModal()}'s javadoc says a caller should. Escape reaches the
- * same place through the close watcher. Both destructive choices therefore require a deliberate click,
- * and neither is one keystroke away.</p>
- *
- * <h3>It is deliberately built the plain way</h3>
- *
- * <p>Through {@link Dialog#showModal()} and nothing else: no {@code left}/{@code top} written by hand, no
- * direct top-layer promotion, and no assumption about what the backdrop covers. That is what lets window-scoped
- * modality retarget promotion from the global top layer to a window's own overlay slot without touching
- * this file — and the same three rules are already recorded for anchored popups, where only
- * {@code AnchoredPlacement} may write a position.</p>
+ * <p>Both destructive choices take a deliberate click: neither is one keystroke away, and Escape cancels.</p>
  */
 public final class ConflictDialog {
 
     public static final String CLASS = "conflict-dialog";
-    public static final String MESSAGE_CLASS = "conflict-message";
-    public static final String WHO_CLASS = "conflict-editor";
 
     private ConflictDialog() {
     }
@@ -88,75 +70,17 @@ public final class ConflictDialog {
      */
     public static void ask(@Nullable UIElement from, Resource path, @Nullable String otherEditor,
                            Runnable onKeepMine, Runnable onTakeTheirs, @Nullable Runnable onMerge) {
-        UIDocument window = from == null ? null : from.document();
-        if (window == null) {
-            // NOTHING SILENT. Without a window there is nowhere to ask, and defaulting to either
-            // resolution would destroy something the user never chose. Refusing the save is the only
-            // answer that loses nothing, and the caller's own failure path already reports it.
-            return;
-        }
+        // Without a window there is nowhere to ask, and either default would destroy something: the save stays refused
+        if (from == null || from.document() == null) return;
 
-        Dialog dialog = new Dialog("Conflict");
-        dialog.addClass(CLASS);
-
-        UIText message = new UIText(path.name() + (path.isProject() ? " changed on the server" : " changed on disk") + " since you opened it.");
-        message.addClass(MESSAGE_CLASS);
-        dialog.getContent().append(message);
-
-        if (otherEditor != null && !otherEditor.isEmpty()) {
-            UIText who = new UIText(otherEditor + " has it open.");
-            who.addClass(WHO_CLASS);
-            dialog.getContent().append(who);
-        }
-
-        UIElement actions = new UIElement();
-        actions.addClass(InputDialog.ACTIONS_CLASS);
-        dialog.getContent().append(actions);
-
-        // READING ORDER PUTS THE DESTRUCTIVE PAIR FIRST AND THE WAY OUT LAST, which is the usual
-        // arrangement; what makes it safe is that focus and Escape both land on Cancel regardless.
-        // MERGE FIRST: it is the only non-destructive answer and usually the right one, so it reads before
-        // the pair that throws work away. Focus still lands on Cancel below -- that is what makes the
-        // destructive pair safe, and it is unchanged by adding a safe option above them.
-        Button mergeThem = onMerge == null ? null
-                : choice(actions, "Merge…", "Combine both sets of edits, deciding only where they clash");
-        Button keepMine = choice(actions, "Keep mine", "Overwrite the server's copy");
-        Button takeTheirs = choice(actions, "Take theirs", "Discard your unsaved edits");
-        Button cancel = choice(actions, "Cancel", "Leave the file modified and unsaved");
-
-        keepMine.onPressed.connect(() -> {
-            dialog.close();
-            onKeepMine.run();
-        });
-        takeTheirs.onPressed.connect(() -> {
-            dialog.close();
-            onTakeTheirs.run();
-        });
-        cancel.onPressed.connect(dialog::close);
-        if (mergeThem != null) {
-            mergeThem.onPressed.connect(() -> {
-                dialog.close();
-                onMerge.run();
-            });
-        }
-
-        // THROUGH addOverlay, which resolves the host through UIDocument.overlayHost -- the one seam that
-        // knows where an overlay belongs. Adding to the root directly works today and is exactly what
-        // window-scoped modality will change: the host becomes the nearest window frame's own overlay
-        // slot rather than the global one, and every caller that went through here retargets for free.
-        window.addOverlay(dialog, from);
-        dialog.removeWhenClosed();
-        dialog.showModal();
-
-        // AFTER showModal, per Dialog's own instruction: the focusing steps take the first focusable
-        // descendant, and here that is the first thing that destroys something.
-        window.focus().requestFocus(cancel);
-    }
-
-    private static Button choice(UIElement row, String label, String tooltip) {
-        Button button = new Button(label);
-        Tooltip.attach(button, tooltip);
-        row.append(button);
-        return button;
+        String cost = "Keeping yours overwrites it. Taking theirs discards your unsaved edits.";
+        boolean named = otherEditor != null && !otherEditor.isEmpty();
+        Confirmation asked = new Confirmation(path.name() + (path.isProject() ? " changed on the server" : " changed on disk"))
+                .styled(CLASS)
+                .detail(named ? otherEditor + " has it open.\n" + cost : cost)
+                .answer("Keep mine", onKeepMine)
+                .answer("Take theirs", onTakeTheirs);
+        if (onMerge != null) asked.primary("Merge\u2026", onMerge);
+        asked.open(from);
     }
 }

@@ -75,8 +75,7 @@ public final class WorkbenchSettings {
 
     public static final Setting<Boolean> CONFIRM_DELETE =
             Setting.bool("explorer.confirmDelete", "Confirm before deleting", true)
-                    .description("Ask before deleting a file. There is no version control underneath, so "
-                            + "a delete is final.");
+                    .description("Ask before deleting a file. A deleted file can be brought back with undo.");
 
     public static final Setting<Boolean> COMPACT_FOLDERS =
             Setting.bool("explorer.compactFolders", "Compact middle packages", false)
@@ -181,6 +180,10 @@ public final class WorkbenchSettings {
     public static final Setting<Integer> PREVIEW_FONT_SIZE =
             Setting.integer("editor.previewFontSize", "Font size of a Markdown preview", 20)
                     .description("In pixels. Ctrl and the wheel over a preview change it.");
+
+    public static final Setting<Boolean> PREVIEW_LINK_CARDS =
+            Setting.bool("editor.previewLinkCards", "Show links in a Markdown preview as cards", true)
+                    .description("A web address on a line of its own gets a card under it, loaded from that site.");
 
     public static boolean compactFolders(Workbench workbench) {
         return workbench.resolve(COMPACT_FOLDERS);
@@ -291,6 +294,7 @@ public final class WorkbenchSettings {
         registry.register(PREVIEW_LAYOUT);
         registry.register(PREVIEW_BELOW);
         registry.register(PREVIEW_FONT_SIZE);
+        registry.register(PREVIEW_LINK_CARDS);
         registry.register(RESTORE_SESSION);
         registry.register(RESTORE_VIEW_STATE);
         registry.register(UI_THEME);

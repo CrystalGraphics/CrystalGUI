@@ -37,7 +37,7 @@ public class PageDeclarationsTest {
     @Test
     public void theBuiltInFontsAreEveryDocuments() {
         new UIDocument().styles().addStylesheet(StyleSheet.DEFAULT);
-        assertTrue(faces(new UIDocument(), "IBM Plex Sans") > 0);
+        assertTrue(faces(new UIDocument(), "Roboto") > 0);
     }
 
     @Test

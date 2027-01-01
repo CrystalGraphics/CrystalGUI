@@ -131,6 +131,20 @@ public class ClientInputTest extends UiDocumentTestBase {
         assertEquals(1, backend.keys.size());
     }
 
+    /** Where the pointer went is often still inside this page's bounds, under a window in front: the page isn't told it. */
+    @Test
+    public void leavingThePageLeavesNothingHovered() {
+        int[] at = centreOf(portal);
+        move(at[0], at[1]);
+        frame();
+        backend.mouse.clear();
+        move((int) pastTheWindow(), 20);
+        frame();
+        assertFalse("told nothing", backend.mouse.isEmpty());
+        CgSystemInput.Mouse.Event last = backend.mouse.get(backend.mouse.size() - 1);
+        assertTrue("told a point it may have something at", last.x() < -10_000 && last.y() < -10_000);
+    }
+
     /** A surface x right of the window's right edge. */
     private float pastTheWindow() {
         var box = boxOf(portal);

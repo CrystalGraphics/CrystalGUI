@@ -124,6 +124,8 @@ popover:state(emoji-picker) {
         border-radius: 0 0 0 var(--radius-card);
         background: var(--surface-panel);
         overflow: auto;
+        /* No room for one beside the buttons: the wheel moves it */
+        scrollbar-width: none;
     }
 
     /* Between the packs and the categories */

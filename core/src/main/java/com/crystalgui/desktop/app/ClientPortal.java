@@ -13,6 +13,9 @@ import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.core.window.WindowState;
+import com.crystalgui.desktop.window.LastLook;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.Surface;
@@ -106,6 +109,13 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             });
         });
         if (!caption) onConnected(this::showGlass);
+        // ON THE PREVIEW STAGE, the application frames again for as long as it is there
+        whileConnected(() -> {
+            WindowFrame window = frame();
+            if (window == null || window.state() != WindowState.HIDDEN) return Connection.DISCONNECTED;
+            appDocument.preview(this, true);
+            return () -> appDocument.preview(this, false);
+        });
         onConnected(() -> document().scheduler().every(this, seconds -> placeClient()));
         onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.
@@ -124,7 +134,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             event.preventDefault();
             pointer(event.getPosition(), -1, false, event.getScroll());
         });
-        onMouseLeave.connect(event -> pointer(event.getPosition(), -1, false, 0f));
+        onMouseLeave.connect(event -> pointerLeft(event.getPosition()));
         // The run an input method is composing belongs to the application's field, not to the shell's focus owner.
         forwardOutsideDrags();
         events.getGroup(CompositionEvent.class).connect(event -> {
@@ -157,8 +167,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     // Every client has the document's corner, but a bar isn't at its page's: put where it is seen, what the application
     // places by its boxes is in the page's pixels too
     private void placeClient() {
+        // A picture can change with no commit to report: a playing GIF, text that lands late
+        if (shown.changed(client.picture())) repaint();
         // The page is a document of its own, which no rule on the window reaches
         WindowFrame frame = frame();
+        // Unheard from, the application stops painting: covered, minimised, or a desktop no longer framed
+        if (box() != null && (frame == null || frame.isSeen())) appDocument.seen();
         boolean behind = !CgInput.windowFocused() || frame != null && !frame.isActive();
         if (behind != sentBehind) {
             sentBehind = behind;
@@ -331,6 +345,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return client.picture();
     }
 
+    /** Where in its picture the window's own part lies, or null. @see com.crystalgui.desktop.window.WindowChrome#OWN_PART_CLASS */
+    @Nullable
+    public LastLook.Span ownPart() {
+        return client.ownPart();
+    }
+
     /** Whether this shows a window's caption rather than its content. */
     boolean caption() {
         return caption;
@@ -401,6 +421,14 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** The client this shows. */
     public ClientRoot client() {
         return client;
+    }
+
+    private final Surface.Watch shown = new Surface.Watch();
+
+    /** Everything that changes what it draws repaints it, so the window around it keeps its picture. */
+    @Override
+    public boolean paintsDynamically() {
+        return false;
     }
 
     @Override
@@ -526,6 +554,25 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         appDocument.aim(target.client);
         appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0,
                 button, pressed, wheel, System.currentTimeMillis()));
+    }
+
+    /** Where no application has anything: a title bar's client is above its page's corner, at negative positions. */
+    private static final int NOWHERE = -1_000_000;
+
+    /**
+     * Tells the application the pointer is over none of it. Not where the pointer went: that is often still inside this
+     * page's bounds, under the window in front, and the page would go on hovering what is there.
+     */
+    private void pointerLeft(ReadOnlyVec2f at) {
+        UIDocument shell = document();
+        if (shell == null) return;
+        // A drag that started here keeps its moves
+        if (shell.input().pointerCaptureTarget() == this) {
+            pointer(at, -1, false, 0f);
+            return;
+        }
+        appDocument.mouse(new CgSystemInput.Mouse.Event(NOWHERE, NOWHERE, 0, 0, -1, false, 0f,
+                System.currentTimeMillis()));
     }
 
     /**

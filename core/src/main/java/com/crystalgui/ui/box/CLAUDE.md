@@ -77,6 +77,13 @@ drawn by the container, so an item's text paints nothing itself (`Box.isInline`)
 **A `@position-try` rule takes only what `AnchorLayout` can apply** (`position-area`, margins). Anything that changes a
 size would need a layout inside the placement.
 
+### A filtered box keeps its picture
+
+A `filter:` box that drew finished (nothing loading, standing in or live) and did not change since shows a kept picture
+(`BoxPainter.keptFiltered`, `filters-kept` in a trace). Its key is `innerRevision`, the computed style and where it sits
+within its pixels, so anything painting from state none of those see must paint dynamically
+(`UIElement.paintsDynamically`). `-Dcrystalgui.paint.keepFiltered=false` turns it off, to compare.
+
 ### A restyle lays out unless only `DRAWN_ONLY` moved
 
 `BoxTree.refreshStyles` marks a restyled box for layout, unless the two styles differ only in `DRAWN_ONLY` (opacity, the

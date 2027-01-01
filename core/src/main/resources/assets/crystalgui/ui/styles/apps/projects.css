@@ -7,11 +7,12 @@
  *       .welcome-list
  *         .project-row
  *     .welcome-empty            in the column's place with no project
- *   .project-icon               initials on .project-color-0 to -7, or :state(drawn) and the project's own picture
+ *   .project-icon               initials on .project-color-0 to -7, and the project's own picture, :state(drawn), over them;
+ *                               :state(shown) once it is on screen
  *   menu.projects-popup         the title bar widget's: New Project, then .menu-heading over each group
  *     menuitem.project-item     .project-icon, .project-name
  *   .project-row                a button: .project-icon, .project-name, .project-mark
- *   dialog.open-project         .open-project-actions, .open-project-here
+ *   .confirmation-subject       a project's tile in a confirmation (widgets/confirmation.css)
  *   dialog.new-project          floating glass; :state(covered) under the picture window
  *     .new-project-form
  *       .new-project-identity   .new-project-head, one field holding .new-project-tile and the name, :state(error);
@@ -60,8 +61,7 @@
     font-weight: 600;
 }
 
-button.welcome-new,
-button.open-project-here {
+button.welcome-new {
     padding: 8px 20px;
     border-color: var(--accent);
     background: var(--accent);
@@ -173,6 +173,7 @@ button.project-row {
 
 .project-icon {
     --project-icon-fg: #FFFFFF;
+    position: relative;
     display: flex;
     flex-direction: column;
     width: 40px;
@@ -193,11 +194,19 @@ button.project-row {
         font-size: var(--font-size-title);
     }
 
-    &:state(drawn) {
+    /* Its initials stay under the picture until that is on screen */
+    &:state(shown) {
         background: none;
+
+        & text {
+            display: none;
+        }
     }
 
     & image {
+        position: absolute;
+        left: 0;
+        top: 0;
         width: 100%;
         height: 100%;
         border-radius: inherit;
@@ -244,26 +253,6 @@ menu.projects-popup {
             order: -1;
             margin-right: 8px;
         }
-    }
-}
-
-dialog.open-project {
-    width: 520px;
-
-    & checkbox {
-        padding-top: 14px;
-    }
-}
-
-.open-project-actions {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    gap: 12px;
-    padding-top: 14px;
-
-    & button {
-        padding: 8px 20px;
     }
 }
 
@@ -316,7 +305,6 @@ dialog.new-project {
     border-radius: var(--launcher-radius);
     background: transparent;
     backdrop-filter: var(--new-project-glass) fallback(var(--launcher-bg));
-    box-shadow: var(--launcher-shadow);
     color: var(--launcher-fg);
 
     &:state(covered) > .dialog-title-bar,

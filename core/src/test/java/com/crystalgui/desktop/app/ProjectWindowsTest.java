@@ -150,6 +150,29 @@ public class ProjectWindowsTest {
         assertEquals("a project with no window in this run is dropped", List.of("board"), toReopen());
     }
 
+    @Test
+    public void closedOneAtATimeOnlyTheLastIsReopened() {
+        WorkbenchApplication quest = open("quest");
+        WorkbenchApplication board = open("board");
+        close(board);
+        close(quest);
+        assertEquals(List.of("quest"), toReopen());
+    }
+
+    @Test
+    public void closedTogetherAllAreReopened() {
+        WorkbenchApplication quest = open("quest");
+        WorkbenchApplication board = open("board");
+        for (Application each : List.of(quest, board)) DesktopApplicationHost.mainOf(each).frame().requestCloseWithOthers();
+        frames(5);
+        assertEquals(2, toReopen().size());
+    }
+
+    private void close(WorkbenchApplication editor) {
+        DesktopApplicationHost.mainOf(editor).frame().requestClose();
+        frames(5);
+    }
+
     private static final ApplicationKind WELCOMING = ApplicationKind.define("test:welcoming-editor").title("Editor")
             .needs(WorkspaceClient.class).windowPerResource()
             .launch(context -> WorkbenchApplication.projectOf(context.launchedWith()) == null

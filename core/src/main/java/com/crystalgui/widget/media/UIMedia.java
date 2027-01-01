@@ -1,10 +1,13 @@
 package com.crystalgui.widget.media;
 
 import com.crystalgraphics.media.CgMedia;
+import com.crystalgraphics.storage.web.CgWeb;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.media.subtitle.CgTextCue;
+import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
@@ -15,6 +18,9 @@ import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
+import java.io.File;
+import java.nio.file.Path;
+import java.util.concurrent.Callable;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -32,6 +38,7 @@ import javax.annotation.Nullable;
  *   <li>Keys, while focused: Space or K plays, arrows go 5 seconds and change the volume, J and L go 10, M mutes,
  *       Home starts again.</li>
  *   <li>The volume and mute somebody last chose are every player's, and are kept for next time.</li>
+ *   <li>The system's media controls, such as the keyboard's play key, act on the player last started with sound.</li>
  * </ul>
  */
 public abstract class UIMedia extends UIElement implements DataProvider {
@@ -43,31 +50,54 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public static final String PAUSED_STATE = "paused";
     public static final String MUTED_STATE = "muted";
 
-    /** Out of sight this long, the decoders are given back. */
-    private static final float AWAY_SECONDS = 20f;
-
+    /** Paused this long, a player gives its decoders back. */
+    private static final float IDLE_SECONDS = 15f;
+    /** A saved place this near the end starts over: this many seconds, or this share of a short file. */
+    private static final double END_SECONDS = 5, END_SHARE = 0.05;
 
     private final PlayerBar bar;
     private final UIText error = new UIText("");
     @Nullable
     private Supplier<CgMediaPlayer> source;
-    private record Added(String address, String language, String label) {
+    /* A file at an address, or, with no address, one read when first shown */
+    private record Added(String address, String language, String label, @Nullable Callable<byte[]> read) {
+        void giveTo(CgMediaPlayer player) {
+            if (read == null) player.addTextTrack(address, language, label);
+            else player.addTextTrackOnDemand(read, language, label);
+        }
     }
 
     private final List<Added> added = new ArrayList<>();
     /** The subtitles wanted, as {@link #key}; null for none. */
     @Nullable
     private String subtitle, lastSubtitle;
-    private int audio = -1;
+    /** The audio track chosen, as {@link #key} and its place among them; null for the file's own. */
     @Nullable
-    private CgMediaPlayer player;
+    private String audio;
+    private int audioAt;
+    /** The height to start a stream at, until it has been picked; 0 for Auto. */
+    private int wantedQuality;
+    @Nullable
+    private volatile CgMediaPlayer player;   // read by silence() from whichever thread ends the document
     private String src = "", title = "";
+    /** What it was told it is called, and by whom; empty where the file is left to say. */
+    private String named = "", by = "";
+    /** The source's file on this computer; null for any other kind. */
+    @Nullable
+    private Path file;
     private boolean autoplay, loop, silenced;
     private double speed = 1;
     /** Where one given back was, and whether it should be playing when it returns. */
     private double resumeAt;
+    /** How long it was when given back; 0 for not known. */
+    private double length;
     private boolean resume;
-    private float away;
+    /** How long it has stood paused: one long enough gives its decoders back. */
+    private float idle;
+    /** Silenced from outside, as a tab's speaker does: it plays on, and its own controls say what they did. */
+    private boolean hushed;
+    /** Heard as of the last frame. */
+    private boolean heard;
 
     protected UIMedia(Name name) {
         super(name);
@@ -79,14 +109,23 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         error.setDisplayed(false);
         bar = new PlayerBar(this);
         MediaCommands.register();
-        ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(MediaCommands.MENU));
+        // The stats have the selection's menu: none here lets the press reach it
+        ContextMenu.attach(this, Commands.process(),
+                on -> reads(on) ? null : ContextMenu.of(MediaCommands.MENU).styled("media-bar-menu"));
         onMouseMove.attachListener((element, event) -> bar.pointerAt(event.getPosition().x(), event.getPosition().y()), true, false);
         onMouseLeave.connect(event -> bar.rest());
         onConnected(() -> {
             UIDocument document = document();
             if (document != null) document.scheduler().every(this, this::tick);
         });
-        whileConnected(() -> this::letGo);
+        whileConnected(() -> {
+            UIDocument document = document();
+            Connection ending = document == null ? Connection.DISCONNECTED : document.onEnd(this::silence);
+            return () -> {
+                ending.disconnect();
+                letGo();
+            };
+        });
     }
 
     /**
@@ -102,10 +141,30 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         for (Added each : added) {
             if (each.address.equals(address)) return this;
         }
-        Added track = new Added(address, language == null ? "" : language, label == null ? "" : label);
+        Added track = new Added(address, language == null ? "" : language, label == null ? "" : label, null);
         added.add(track);
         if (shown) subtitle = track.language + "\n" + track.label;
-        if (player != null) player.addTextTrack(track.address, track.language, track.label);
+        if (player != null) track.giveTo(player);
+        return this;
+    }
+
+    /**
+     * A WebVTT or SubRip track listed at once and read only if shown, for many to choose from, such as a site's
+     * captions in every language. Not kept by {@link #writeViewState}. Asked twice for one language and label, the
+     * first stands.
+     *
+     * <pre>{@code
+     * video.addTrack(() -> download(address), "en", "English (auto-generated)");
+     * }</pre>
+     */
+    public UIMedia addTrack(Callable<byte[]> file, String language, String label) {
+        Objects.requireNonNull(file, "file");
+        for (Added each : added) {
+            if (each.read != null && each.language.equals(language) && each.label.equals(label)) return this;
+        }
+        Added track = new Added("", language, label, file);
+        added.add(track);
+        if (player != null) track.giveTo(player);
         return this;
     }
 
@@ -117,6 +176,16 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         subtitle = index < 0 || index >= tracks.size() ? null : key(tracks.get(index));
         if (subtitle != null) lastSubtitle = subtitle;
         now.textTrack(subtitle == null ? -1 : index);
+        cuesChanged();   // the button and the lines: switching off may bring no cue change to hear of
+        bar.stir();
+    }
+
+    /** Shows the track of this name, now or once it has been read. */
+    void showSubtitles(String language, String label) {
+        subtitle = lastSubtitle = language + "\n" + label;
+        if (player == null) return;
+        player.textTrack(-1);
+        cuesChanged();
         bar.stir();
     }
 
@@ -139,9 +208,88 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public void audioTrack(int index) {
         CgMediaPlayer now = player();
         if (now == null) return;
-        audio = index;
+        if (index < 0 || index >= now.audioTracks().size()) return;
+        audio = key(now.audioTracks().get(index));
+        audioAt = index;
         now.audioTrack(index);
         bar.stir();
+    }
+
+    /* The tallest stream no taller than the height last chosen, else the shortest. Once, so a choice made
+     * elsewhere later leaves this player as it is. */
+    private void pickQuality() {
+        if (wantedQuality == 0 || player.qualities().isEmpty()) return;
+        int best = -1;
+        for (int index : MediaCommands.offered(this)) {
+            best = index;
+            if (MediaCommands.lines(player.qualities().get(index)) <= wantedQuality) break;
+        }
+        wantedQuality = 0;
+        if (best >= 0) player.quality(best);
+    }
+
+    /** The tracks are known: the ones wanted are picked. */
+    private void tracksRead() {
+        if (player == null) return;
+        pickQuality();
+        List<CgMediaTrack> heardTracks = player.audioTracks();
+        if (audio != null) {
+            // Two tracks can share a language and label: its old place decides between them
+            int at = audioAt < heardTracks.size() && key(heardTracks.get(audioAt)).equals(audio) ? audioAt : -1;
+            for (int i = 0; at < 0 && i < heardTracks.size(); i++) {
+                if (key(heardTracks.get(i)).equals(audio)) at = i;
+            }
+            if (at >= 0) player.audioTrack(at);
+        }
+        cuesChanged();
+    }
+
+    /**
+     * Saves where somebody is in this file: the place, speed, loop, subtitles and audio track. The volume is every
+     * player's and is kept apart; playing is never saved.
+     *
+     * <pre>{@code
+     * video.writeViewState(state);          // on the way out
+     * video.source(file);                   // later: the same file first,
+     * video.readViewState(state);           // then its state, and it waits paused
+     * }</pre>
+     */
+    public <T> void writeViewState(CgStateMap<T> out) {
+        double at = player == null ? resumeAt : player.ended() ? 0 : player.currentTime();
+        double whole = player == null ? length : player.duration();
+        if (whole > 0 && at > whole - Math.min(END_SECONDS, whole * END_SHARE)) at = 0;
+        if (at > 0) out.putDouble("media.time", at);
+        if (speed != 1) out.putDouble("media.speed", speed);
+        if (loop) out.putBool("media.loop", true);
+        if (subtitle != null) out.putString("media.subtitle", subtitle);
+        if (lastSubtitle != null) out.putString("media.lastSubtitle", lastSubtitle);
+        if (audio != null) out.putString("media.audio", audio).putInt("media.audioAt", audioAt);
+        List<Added> files = added.stream().filter(track -> track.read == null).toList();
+        if (!files.isEmpty()) out.putList("media.tracks", files, (each, track) -> each
+                .putString("address", track.address).putString("language", track.language).putString("label", track.label));
+    }
+
+    /** Puts back what {@link #writeViewState} saved, after the source is set. */
+    public <T> void readViewState(CgStateMap<T> in) {
+        resumeAt = Math.max(0, in.getDouble("media.time", 0));
+        speed(in.getDouble("media.speed", 1));
+        loop(in.getBool("media.loop", loop));
+        subtitle = in.getString("media.subtitle", null);
+        lastSubtitle = in.getString("media.lastSubtitle", subtitle);
+        audio = in.getString("media.audio", null);
+        audioAt = Math.max(0, in.getInt("media.audioAt", 0));
+        for (Added track : in.getList("media.tracks", each -> new Added(each.getString("address", ""),
+                each.getString("language", ""), each.getString("label", ""), null))) {
+            // A subtitle file since moved or deleted is forgotten
+            File local = new File(track.address);
+            if (!track.address.isEmpty() && (!local.isAbsolute() || local.exists())) {
+                addTrack(track.address, track.language, track.label, false);
+            }
+        }
+        if (player != null) {
+            if (resumeAt > 0) player.seek(resumeAt);
+            tracksRead();
+        }
     }
 
     private static String key(CgMediaTrack track) {
@@ -149,6 +297,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     private void cuesChanged() {
+        if (player != null) bar.subtitles(player);
         if (player == null) return;
         if (subtitle != null && player.textTrack() < 0) {
             List<CgMediaTrack> tracks = player.textTracks();
@@ -168,8 +317,15 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (address.equals(src)) return this;
         src = address;
         String name = address.startsWith("data:") ? "" : address.substring(Math.max(address.lastIndexOf('/'), address.lastIndexOf(':')) + 1);
-        source(name, address.isEmpty() ? null : () -> CgMedia.open(address));
+        // Over a network nothing is fetched until it is played: autoplay plays it, and so does a press
+        source(name, address.isEmpty() ? null : overNetwork(address) ? () -> CgMedia.openOnPlay(address)
+                : () -> CgMedia.open(address));
         return this;
+    }
+
+    private static boolean overNetwork(String address) {
+        String at = address.trim();
+        return CgWeb.isOfServer(at) || at.regionMatches(true, 0, "http://", 0, 7) || at.regionMatches(true, 0, "https://", 0, 8);
     }
 
     public String src() {
@@ -190,11 +346,26 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return this;
     }
 
+    /** A file on this computer, streamed from where it is: called again, it starts over. */
+    public UIMedia source(Path file) {
+        src = "";
+        source(String.valueOf(file.getFileName()), () -> CgMedia.open(file.toString()));
+        this.file = file;
+        return this;
+    }
+
+    @Nullable
+    Path file() {
+        return file;
+    }
+
     private void source(String name, @Nullable Supplier<CgMediaPlayer> open) {
         letGo();
+        file = null;
         title = name;
         source = open;
         resumeAt = 0;
+        length = 0;
         resume = false;
         error.setDisplayed(false);
         sourceChanged();
@@ -228,6 +399,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return speed;
     }
 
+    void toggleSettings() {
+        bar.toggleSettings();
+    }
+
     /** Plays without sound whatever the volume is, as a backdrop does, until somebody unmutes it. */
     public UIMedia silenced(boolean on) {
         silenced = on;
@@ -242,7 +417,32 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return this;
     }
 
+    /**
+     * Says what this is called and who made it, over what the file says: for a page that knows better than a stream's
+     * {@code index.m3u8}. The system's media controls show both. Either may be empty, and both outlast a new source.
+     *
+     * <pre>{@code
+     * video.titled("Big Buck Bunny", "Blender Foundation").src(stream);
+     * }</pre>
+     */
+    public UIMedia titled(String title, String author) {
+        named = Objects.requireNonNull(title, "title");
+        by = Objects.requireNonNull(author, "author");
+        return this;
+    }
+
+    /** Who made it, as {@link #titled} said; empty if nobody did. */
+    public String author() {
+        return by;
+    }
+
+    /** The address of a picture standing for it, for the system's media controls; empty for one of its own frames. */
+    String artwork() {
+        return "";
+    }
+
     public String title() {
+        if (!named.isEmpty()) return named;
         String own = player == null ? "" : player.title();
         return own == null || own.isEmpty() ? title : own;
     }
@@ -252,14 +452,19 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public CgMediaPlayer player() {
         if (player == null && source != null) {
             player = source.get();
+            wantedQuality = MediaChoice.quality();
+            player.startingQuality(wantedQuality);   // or it opens at another and reopens at this
             player.loop(loop).volume(volume()).muted(isMuted());
             player.playbackRate(speed);
             if (resumeAt > 0) player.seek(resumeAt);
-            if (resume || autoplay && resumeAt == 0) player.play();
+            UIDocument document = document();
+            // Unasked, only what makes no noise plays before somebody has acted on the page
+            boolean unasked = autoplay && resumeAt == 0 && (silent() || document != null && document.userActivated());
+            if (resume || unasked) player.play();
             resume = false;
             player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
-            if (audio >= 0) player.audioTrack(audio);
-            for (Added each : added) player.addTextTrack(each.address, each.language, each.label);
+            player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);
+            for (Added each : added) each.giveTo(player);
             opened(player);
         }
         return player;
@@ -299,7 +504,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     public void skip(double seconds) {
-        if (player != null) seek(player.currentTime() + seconds);
+        if (player == null) return;
+        seek(player.currentTime() + seconds);
+        bar.skipped(seconds);
     }
 
     public float volume() {
@@ -319,24 +526,98 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     public void mute(boolean on) {
-        MediaChoice.choose(volume(), on);
+        // Unmuting at no volume would change nothing anybody hears
+        float level = on || volume() > 0f ? volume() : MediaChoice.before();
+        MediaChoice.choose(level, on);
         silenced &= on;
         setState(MUTED_STATE, isMuted());
-        if (player != null) player.muted(on);
+        if (player != null) player.volume(level).muted(on);
         bar.stir();
     }
 
+    /** Muted, or turned all the way down: what the speaker button shows as muted. */
+    boolean silent() {
+        return isMuted() || volume() <= 0f;
+    }
+
+    /** Playing with a sound somebody could want to stop: not a muted backdrop, nor a picture with none. */
+    boolean audible() {
+        return !silenced && playing() && player.hasAudio();
+    }
+
+    /* Audible to somebody: not muted or turned all the way down */
+    private boolean heardAloud() {
+        return audible() && !silent();
+    }
+
+    /**
+     * Whether a video or sound under {@code root}, its shadow trees included, is playing aloud: what keeps a panel
+     * alive behind another tab, and marks it. A host's mute does not change the answer.
+     *
+     * <pre>{@code
+     * if (UIMedia.audibleIn(pane.view())) keep(pane);
+     * }</pre>
+     */
+    public static boolean audibleIn(UIElement root) {
+        if (root instanceof UIMedia media && media.heardAloud()) return true;
+        for (UIElement child : root.composedChildren()) {
+            if (audibleIn(child)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Mutes every video and sound under {@code root} without touching their own mute buttons, or lets them be heard
+     * again: a tab's speaker. One still playing counts as {@link #audibleIn} while hushed.
+     *
+     * <pre>{@code
+     * UIMedia.hush(tab.content(), true);
+     * }</pre>
+     */
+    public static void hush(UIElement root, boolean on) {
+        if (root instanceof UIMedia media) media.hushed = on;
+        for (UIElement child : root.composedChildren()) hush(child, on);
+    }
+
+    /**
+     * Answers the system's media keys and keeps its card true for whatever was last heard, even where that element is
+     * not being framed, as in a minimised window. For a host, once a frame.
+     *
+     * <pre>{@code
+     * desktop.everyFrame(delta -> UIMedia.answerSystemControls());
+     * }</pre>
+     */
+    public static void answerSystemControls() {
+        SystemControls.frame();
+    }
+
+    private void controlled() {
+        if (player == null) return;
+        boolean now = audible();
+        SystemControls.tick(this, player, now && !heard);
+        heard = now;
+    }
+
+    /** Whether a press on {@code pressed} is on words of its own to select, which the video's menu stands aside for. */
+    boolean reads(UIElement pressed) {
+        return false;
+    }
+
     private void tick(float seconds) {
+        // Out of sight too: the play key still reaches it
+        controlled();
+        idle = player == null || playing() || player.seeking() ? 0f : idle + seconds;
+        // Chromium's: a player paused for a while, seen or not, gives back what it can make again
+        if (idle > IDLE_SECONDS) player.suspend();
+        if (player != null && player.muted() != (isMuted() || hushed)) player.muted(isMuted() || hushed);
         if (box() == null) {
-            away += seconds;
-            if (playing()) {
+            // Out of sight, as a background tab: what can be heard plays on, the rest waits to be seen
+            if (playing() && !heardAloud()) {
                 player.pause();
                 resume = true;
             }
-            if (away > AWAY_SECONDS) letGo();
             return;
         }
-        away = 0f;
         // Another player's button mutes every one
         setState(MUTED_STATE, isMuted());
         CgMediaPlayer now = player();
@@ -349,7 +630,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         float level = volume();
         if (now.volume() != level) now.volume(level);
         MediaChoice.settle(false);
-        if (now.muted() != isMuted()) now.muted(isMuted());
+        if (now.muted() != (isMuted() || hushed)) now.muted(isMuted() || hushed);
         setState(PLAYING_STATE, playing());
         setState(PAUSED_STATE, !playing());
         String wrong = now.error() == null ? null : "This can't be played: " + now.error().message();
@@ -359,11 +640,26 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         frame(now, seconds);
     }
 
+    /*
+     * The document has ended with this still in it, and no tick will come: its player goes on a thread of its own until
+     * it is told. Released, not let go, so that nothing opens another.
+     */
+    private void silence() {
+        SystemControls.release(this);
+        CgMediaPlayer playing = player;
+        if (playing == null) return;
+        playing.pause();
+        playing.release();
+    }
+
     private void letGo() {
+        SystemControls.release(this);
+        heard = false;
         MediaChoice.settle(true);
         if (player == null) return;
         resume |= playing();
         resumeAt = player.ended() ? 0 : player.currentTime();
+        length = player.duration();
         player.release();
         player = null;
         released();

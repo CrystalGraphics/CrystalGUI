@@ -105,6 +105,8 @@ public final class CgUiImagePainter {
     /** One handle a path, whatever pictures cut it; released by {@link #forgetResources}. */
     private static final Map<String, CgImage> IMAGES = new ConcurrentHashMap<>();
     private static final Map<CgUiImage.Sheet, CgBrush> SHEETS = new ConcurrentHashMap<>();
+    /** One a path, replaced when the file is saved over. Threads: concurrent. */
+    private static final Map<String, Thumb> THUMBNAILS = new ConcurrentHashMap<>();
     /** Weak, so a set of arguments no style holds any more is forgotten: a value brings neither its key nor itself. */
     private static final Map<CgUiImage.Material, MaterialBrush> MATERIALS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -143,6 +145,10 @@ public final class CgUiImagePainter {
         MaterialArguments.forget();
         IMAGES.values().removeIf(image -> {
             image.release();
+            return true;
+        });
+        THUMBNAILS.values().removeIf(thumb -> {
+            thumb.image.release();
             return true;
         });
         SHEETS.clear();
@@ -410,6 +416,13 @@ public final class CgUiImagePainter {
             }
             case CgUiImage.Picture p -> picture(canvas, p, rendering, x, y, width, height,
                     CgColor.multiplyArgb(CgColor.multiplyArgb(p.tint(), color), pictureTint), radii, border);
+            case CgUiImage.Thumbnail t -> {
+                if (!thumbnail(canvas, t, x, y, width, height, color, pictureTint, radii)) {
+                    paint(ctx, t.otherwise(), x, y, width, height, color, pictureTint, rendering, radii, border);
+                } else {
+                    borderOnly(canvas, x, y, width, height, radii, border);
+                }
+            }
             case CgUiImage.Tiled t -> {
                 tiled(canvas, t, rendering, x, y, width, height,
                         CgColor.multiplyArgb(color, pictureTint), radii);
@@ -427,7 +440,9 @@ public final class CgUiImagePainter {
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Mark m -> {
+                canvas.save().pixelSnap(canvas.pixelSnap() && snapsVectors(ctx));
                 m.mark().paint(canvas, x, y, width, height, color);
+                canvas.restore();
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Painted p -> {
@@ -876,6 +891,54 @@ public final class CgUiImagePainter {
         return tiling(x, x);
     }
 
+    /** Draws {@code t}'s picture; false while there is none to draw yet. */
+    private static boolean thumbnail(CgCanvas canvas, CgUiImage.Thumbnail t, float x, float y, float w, float h,
+                                     int color, int tint, @Nullable CgCornerRadii radii) {
+        if (CgTextMaterials.vector(t.path())) {
+            SvgPicture svg = SvgPicture.of(t.path());
+            if (svg == null) {
+                if (SvgPicture.loading(t.path())) canvas.loading();
+                return false;
+            }
+            canvas.image(CgBrush.svg(svg).color(color).tint(tint), x, y, w, h);
+            return true;
+        }
+        Thumb thumb = THUMBNAILS.get(t.path());
+        if (thumb == null || thumb.modified < t.modified()) {
+            // Released first: a handle still held would answer with the old file
+            if (thumb != null) thumb.image.release();
+            thumb = new Thumb(CgImages.of(t.path()), t.modified());
+            THUMBNAILS.put(t.path(), thumb);
+        }
+        CgImage image = thumb.image;
+        int wide = image.width(), tall = image.height();
+        if (wide <= 0 || tall <= 0) {
+            if (image.error() == null) canvas.loading();
+            return false;
+        }
+        int side = Math.min(wide, tall);
+        if (thumb.brush == null) {
+            thumb.brush = CgBrush.image(image).region((wide - side) / 2, (tall - side) / 2, side, side);
+        }
+        shape(canvas.box(x, y, w, h).tint(tint).fill(thumb.brush), radii, null).draw();
+        // The size the canvas asked for, to know whether that drew
+        float scale = Math.max(w, h) * canvas.deviceScale() / side;
+        CgImage drawn = image.sized(wide * scale, tall * scale);
+        return drawn.loaded() || drawn.standIn() != null;
+    }
+
+    private static final class Thumb {
+        final CgImage image;
+        final long modified;
+        @Nullable
+        CgBrush brush;
+
+        Thumb(CgImage image, long modified) {
+            this.image = image;
+            this.modified = modified;
+        }
+    }
+
     private static Picture resolve(CgUiImage.Picture p) {
         Picture resolved = PICTURES.get(p);
         if (resolved != null) return resolved;
@@ -1229,13 +1292,17 @@ public final class CgUiImagePainter {
     private void systemIcon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
                             int pictureTint) {
         CgCanvas canvas = ctx.canvas();
-        SystemIcons.Look look = SystemIcons.look(i.source(), (int) Math.ceil(Math.min(w, h) * canvas.deviceScale()));
+        float device = canvas.deviceScale();
+        float side = Math.min(w, h);
+        SystemIcons.Look look = SystemIcons.look(i.source(), Math.max(1, Math.round(side * device)));
         if (look.loading) canvas.loading();
         CgTexture2D texture = look.texture;
         SvgPicture svg = look.svg;
         if (svg != null && !svg.isEmpty()) {
-            canvas.box(x, y, w, h).tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
+            canvas.save().pixelSnap(canvas.pixelSnap() && snapsVectors(ctx));
+            canvas.box(x + (w - side) / 2f, y + (h - side) / 2f, side, side).tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
                     .fill(CgBrush.svg(svg)).draw();
+            canvas.restore();
             return;
         }
         if (texture == null) {
@@ -1243,11 +1310,15 @@ public final class CgUiImagePainter {
             if (page != null) icon(ctx, page, x, y, w, h, color, pictureTint);
             return;
         }
-        float scale = Math.min(w / texture.getWidth(), h / texture.getHeight());
+        float scale = Math.min(side / texture.getWidth(), side / texture.getHeight());
+        // A picture made for these pixels is drawn one to one
+        if (Math.abs(texture.getWidth() - side * device) <= 0.5f) scale = 1f / device;
         float width = texture.getWidth() * scale, height = texture.getHeight() * scale;
+        canvas.save().pixelSnap(canvas.pixelSnap() || snappable(ctx, side));
         canvas.box(x + (w - width) / 2f, y + (h - height) / 2f, width, height)
                 .tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
                 .fill(CgBrush.texture(texture)).draw();
+        canvas.restore();
     }
 
     private void icon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
@@ -1275,8 +1346,14 @@ public final class CgUiImagePainter {
         }
         float shown = Math.max(svg.width(), svg.height()) * Math.min(w / svg.width(), h / svg.height());
         // Snapped where its box is or a hinted icon is, and a snapped icon's raster is cached
-        canvas.save().pixelSnap(canvas.pixelSnap() || snappable(ctx, shown));
+        canvas.save().pixelSnap(snapsVectors(ctx) && (canvas.pixelSnap() || snappable(ctx, shown)));
         canvas.image(brush, x, y, w, h).restore();
+    }
+
+    /** Whether the element being painted has its icons on whole pixels. @see com.crystalgui.style.property.layout.PixelSnap */
+    private static boolean snapsVectors(CgUiPaintContext ctx) {
+        UIElement drawn = ctx.paintingElement();
+        return drawn == null || drawn.getStyle().wholeVectors();
     }
 
     /**

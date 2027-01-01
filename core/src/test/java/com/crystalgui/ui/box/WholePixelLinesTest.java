@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -44,5 +46,16 @@ public class WholePixelLinesTest {
         document.styles().removeStylesheet(none);
         document.update(400, 300);
         assertEquals(Math.round(text.box().height()), text.box().height(), 0.001f);
+    }
+
+    @Test
+    public void theBuiltInStylesLeaveVectorsUnsnapped() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        UIElement icon = new UIElement();
+        document.append(icon);
+        document.update(400, 300);
+        assertFalse(icon.getStyle().wholeVectors());
+        assertTrue("boxes still snap", icon.getStyle().wholePixels());
     }
 }

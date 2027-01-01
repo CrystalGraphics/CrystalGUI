@@ -16,6 +16,7 @@ import java.lang.ref.WeakReference;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
@@ -245,7 +246,11 @@ public final class DesktopApplicationHost implements ApplicationHost {
             // a content's menu bar into the caption.
             AppWindow main = own == null ? openMain(kind, null, spec, content)
                     : own.ask(() -> openMain(kind, own, spec, content));
-            frame = new WindowHost(main, quit, report -> faultBox(own, application, report),
+            Runnable closed = () -> {
+                if (main.frame().closedOnItsOwn()) runtime.applications().dismiss(application);
+                quit.run();
+            };
+            frame = new WindowHost(main, closed, report -> faultBox(own, application, report),
                     visible(application, Presentation.WINDOW));
             // THE HOST'S MARK on a server's application, in the caption, the shell's own
             if (kind.fromServer() != null) main.frame().markFromServer(kind.fromServer());
@@ -562,7 +567,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
         CgPendingReply<Application> built = new CgPendingReply<>(null);
         loadingAnswers.put(kind.id(), built);
         loadingOpens.put(kind.id(), open);
-        WindowFrame loading = desktop.openLoadingWindow(kind, kind.windowKey(open));
+        WindowFrame loading = desktop.openLoadingWindow(kind, kind.windowKey(open),
+                kind.makeLoadingName(workspace != null ? workspace : runtime.workspace(), open));
         boolean[] sent = {false};
         Connection[] waiting = {Connection.DISCONNECTED};
         // ONCE THE LOADING WINDOW HAS A BOX: a build faster than a frame would take its place from one never laid out.
@@ -700,6 +706,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
      * one being closed, and finishes a close that has ended.
      */
     public void check(long now) {
+        UIMedia.answerSystemControls();
         for (Map.Entry<AppDocument, Application> entry : new ArrayList<>(watched.entrySet())) {
             AppDocument document = entry.getKey();
             Application application = entry.getValue();
@@ -718,6 +725,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
                 if (box != null && box.state() != WindowState.DESTROYED) box.requestClose();
                 document.showHealth();
             }
+            for (WindowFrame frame : document.frames()) frame.media(document.document().media());
             if (health.ended()) finishClose(document, application);
         }
     }

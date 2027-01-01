@@ -1,6 +1,10 @@
 package com.crystalgui.harness.scene;
 
 import java.util.function.BiFunction;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import com.crystalgui.widget.media.UIAudio;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.render.image.CgUiImage;
@@ -196,6 +200,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         splitViewPage(page("SplitView", "Draggable dividers, nestable."));
         tabViewPage(page("TabView", "A TabView inside a TabView pane."));
         elementPage(page("UIElement", "The styleable div everything else is built from."));
+        mediaPage(page("media", "Players: Tab to one, Space plays, arrows seek. Switch pages while one plays: it plays on."));
         borderPage(page("borders", "Every line style, for borders and outlines, then corner-shape and border-shape."));
         backgroundPage(page("backgrounds", "background-size, -position, -repeat, -origin and -clip, layers, and gradient stops."));
         animationPage(page("animations", "Pulsing, looping and paused @keyframes, a timeline following a list, and a view transition."));
@@ -363,7 +368,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
     /** The two specimens, styled identically so an outline can be judged on both grounds. */
     private final List<UIText> textLabSpecimens = new ArrayList<>();
 
-    private String textLabFamily = "IBM Plex Sans";
+    private String textLabFamily = "Roboto";
     /** -Dcrystalgui.gallery.textLabSize=N opens the lab at that size, for an unattended capture. */
     private float textLabSize = Float.parseFloat(System.getProperty("crystalgui.gallery.textLabSize", "128"));
     private FontWeight textLabWeight = FontWeight.NORMAL;
@@ -454,14 +459,14 @@ public class CgUiGalleryScene extends UiDocumentScene {
 
         Dropdown family = new Dropdown();
         family.addClass("tl-drop");
-        family.addOptions("IBM Plex Sans", "JetBrains Mono", "Minecraft", "monospace", "system-ui");
+        family.addOptions("Roboto", "Inter", "JetBrains Mono", "Minecraft", "monospace", "system-ui");
         family.onSelectionChanged.connect(i -> {
             textLabFamily = switch (i) {
                 case 1 -> "JetBrains Mono";
                 case 2 -> "Minecraft";
                 case 3 -> "monospace";
                 case 4 -> "system-ui";
-                default -> "IBM Plex Sans";
+                default -> "Roboto";
             };
             applyTextLab();
         });
@@ -2121,6 +2126,28 @@ public class CgUiGalleryScene extends UiDocumentScene {
     private static UIElement classed(String cssClass, UIElement element) {
         element.addClass(cssClass);
         return element;
+    }
+
+    /* Two players of tones made here, so the page needs no file of anybody's */
+    private void mediaPage(UIElement pane) {
+        for (int hertz : new int[] {330, 440}) {
+            UIAudio audio = new UIAudio();
+            audio.source(hertz + " Hz.wav", tone(hertz, 20));
+            audio.loop(true);
+            pane.append(row(slot(hertz + " Hz"), audio));
+        }
+    }
+
+    /** A quiet sine as a WAV file: 8 kHz mono. */
+    private static byte[] tone(int hertz, int seconds) {
+        int rate = 8000, samples = rate * seconds;
+        ByteBuffer out = ByteBuffer.allocate(44 + samples * 2).order(ByteOrder.LITTLE_ENDIAN);
+        out.put("RIFF".getBytes(StandardCharsets.US_ASCII)).putInt(36 + samples * 2);
+        out.put("WAVEfmt ".getBytes(StandardCharsets.US_ASCII)).putInt(16);
+        out.putShort((short) 1).putShort((short) 1).putInt(rate).putInt(rate * 2).putShort((short) 2).putShort((short) 16);
+        out.put("data".getBytes(StandardCharsets.US_ASCII)).putInt(samples * 2);
+        for (int i = 0; i < samples; i++) out.putShort((short) (Math.sin(2 * Math.PI * hertz * i / rate) * 3000));
+        return out.array();
     }
 
     private void elementPage(UIElement pane) {

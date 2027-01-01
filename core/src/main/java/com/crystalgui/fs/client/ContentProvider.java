@@ -50,12 +50,17 @@ public interface ContentProvider {
         return null;
     }
 
-    /** One watched resource. */
     /** Where this resource is on this computer's disk, or null when it is not a file there. */
     default @Nullable Path diskPath(Resource resource) {
         return null;
     }
 
+    /** A version of a {@link #diskPath} file that costs no read of it: empty where there is none. */
+    default String stamp(Resource resource) {
+        return "";
+    }
+
+    /** One watched resource. */
     interface Watcher extends Disposable {
         /** What happened since the last call, or null. Asked once a frame, so it never blocks. */
         @Nullable

@@ -7,8 +7,10 @@
  *       .dialog-close
  *     .dialog-content
  *       .dialog-actions          the row of buttons at the end
- *   .dialog-backdrop             covers the page behind a modal dialog
+ *   .dialog-backdrop             covers the page behind a modal dialog; :state(dimmed) if the dialog asked
  *   dialog.dialog-floating       a glass dialog: a rounded close button, red when pointed at
+ *
+ *   .dialog-focus-ring    the keyboard's ring, :state(shown), :state(parked) once it slides
  *
  * A theme sets --dialog-*, and how they come and go with --motion-fade.
  */
@@ -22,7 +24,8 @@ dialog {
     border-radius: var(--dialog-radius);
     background: var(--dialog-bg);
     backdrop-filter: var(--dialog-glass);
-    box-shadow: var(--dialog-shadow);
+    --dialog-rest-shadow: var(--dialog-shadow);
+    box-shadow: var(--dialog-rest-shadow);
     color: var(--dialog-fg);
     cursor: auto;
     opacity: 0;
@@ -37,7 +40,7 @@ dialog {
     }
 
     &:state(pulse) {
-        animation: dialog-pulse var(--motion-move);
+        animation: dialog-pulse var(--motion-alert);
     }
 
     /* Someone's own size beats a sheet's limit */
@@ -118,12 +121,15 @@ dialog {
         top: 0;
         width: 100%;
         height: 100%;
-        background: var(--dialog-backdrop);
     }
 
     .dialog-close {
         display: flex;
     }
+}
+
+.dialog-backdrop:state(dimmed) {
+    background: var(--dialog-backdrop);
 }
 
 dialog.dialog-floating .dialog-title-bar button.dialog-close {
@@ -160,10 +166,44 @@ dialog.dialog-floating .dialog-title-bar button.dialog-close {
     margin-top: 8px;
 }
 
+/* The keyboard's ring along a row of buttons: one, which slides to the focused one, in the colour of what it
+   lands on. Java places it; --dialog-ring-color is each sheet's to set */
+.dialog-focus-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    border-radius: var(--radius-control);
+    outline: 2px solid var(--dialog-ring-color, var(--focus-ring));
+    outline-offset: 2px;
+    box-shadow: 0 0 14px 2px rgb(from var(--dialog-ring-color, var(--focus-ring)) r g b / 45%);
+    opacity: 0;
+
+    &:state(shown) {
+        opacity: 1;
+    }
+
+    &:state(parked) {
+        transition: transform var(--motion-glide), width var(--motion-glide), height var(--motion-glide),
+                outline-color var(--motion-glide), box-shadow var(--motion-glide);
+    }
+}
+
+/* The buttons stay put: a label moved a pixel or two shimmers */
+dialog > .dialog-content button {
+    transition: background-color var(--motion-glide);
+}
+
+/* Its ring is the one above */
+dialog > .dialog-content button:focus-visible:state(ring-carried) {
+    outline-width: 0;
+}
+
+/* The peak is where the alert is loudest; each end is whatever the dialog already has */
 @keyframes dialog-pulse {
-    50% {
+    18% {
         outline-width: 2px;
         outline-color: var(--dialog-pulse-border);
-        transform: scale(1.03);
+        box-shadow: var(--dialog-rest-shadow), 0 0 28px 4px var(--dialog-pulse-glow);
     }
 }

@@ -8,11 +8,24 @@
  *   .window-preview-row             :state(placing | closing), for an app with several windows
  *     .window-preview
  *   menu.jump-list                  :state(rising)
+ *   .desktop-peek                   :state(on), over the work area while a preview is peeked
+ *     .peek-highlight               frames the peeked window and dims the rest
+ *     .peek-outline                 where a faded window is (window:state(peeked-away))
  *
  * A theme sets --flyout-*, which the launcher and the window switcher share, and --preview-*.
  */
 
-/* All three open as WinUI's flyouts do: up over half their height, uncovered from the bar, on --motion-move */
+/* How long the pointer rests on a button before its preview, and before one already up moves to it */
+taskbar {
+    --preview-delay: 250ms;
+    --preview-switch-delay: 250ms;
+    /* 0: the panel rests on the top row of the bar's lit edge */
+    --preview-gap: 0px;
+    /* How long the pointer rests on a preview before its window is peeked at */
+    --peek-delay: 400ms;
+}
+
+/* The panel all three share */
 taskbar > .window-preview,
 .window-preview-row,
 menu.jump-list {
@@ -20,8 +33,6 @@ menu.jump-list {
     outline: var(--border-width) solid var(--flyout-border);
     border-radius: var(--flyout-radius);
     backdrop-filter: var(--flyout-glass) fallback(var(--flyout-bg));
-    transform: translate(0, 0%);
-    clip-path: inset(0 0 0 0 round var(--flyout-radius));
 }
 
 /* Waiting to open: measured, but not shown */
@@ -29,6 +40,26 @@ taskbar > .window-preview:state(placing),
 .window-preview-row:state(placing),
 menu.jump-list:state(rising) {
     opacity: 0;
+}
+
+/* Previews fade in, lifting a little */
+taskbar > .window-preview,
+.window-preview-row {
+    transform: translate(0, 0px);
+}
+
+taskbar > .window-preview:state(placing),
+.window-preview-row:state(placing) {
+    transform: translate(0, 6px);
+}
+
+/* A menu opens as WinUI's flyouts do: up over half its height, uncovered from the bar */
+menu.jump-list {
+    transform: translate(0, 0%);
+    clip-path: inset(0 0 0 0 round var(--flyout-radius));
+}
+
+menu.jump-list:state(rising) {
     transform: translate(0, 50%);
     clip-path: inset(0 0 50% 0 round var(--flyout-radius));
 }
@@ -40,7 +71,7 @@ menu.jump-list:state(rising) {
     z-index: 100;
     display: flex;
     flex-direction: column;
-    padding: 12px;
+    padding: 8px;
 
     /* Reached by the pointer, and beside others in a row */
     .window-preview-row > & {
@@ -54,7 +85,7 @@ menu.jump-list:state(rising) {
     }
 
     > .window-thumbnail {
-        width: 184px;
+        width: 200px;
         height: 112px;
         flex-shrink: 0;
         align-self: center;
@@ -85,29 +116,29 @@ menu.jump-list:state(rising) {
     z-index: 100;
     display: flex;
     flex-direction: row;
-    gap: 8px;
-    padding: 8px;
+    gap: 4px;
+    padding: 0;
 }
 
 /* No width: WindowPreview writes the thumbnail's */
 .window-preview-header {
-    height: 32px;
+    height: 24px;
     display: flex;
     flex-direction: row;
     flex-shrink: 0;
     box-sizing: border-box;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
     padding-left: 2px;
     overflow: clip;
 }
 
 .window-preview-icon {
-    width: 28px;
-    height: 28px;
+    width: 20px;
+    height: 20px;
     box-sizing: border-box;
-    padding: 4px;
+    padding: 2px;
     border-radius: var(--window-icon-radius);
 }
 
@@ -125,13 +156,13 @@ menu.jump-list:state(rising) {
 
 .window-preview-close {
     display: none;
-    width: 32px;
+    width: 24px;
     min-width: 0;
-    height: 32px;
+    height: 24px;
     min-height: 0;
     flex-shrink: 0;
     box-sizing: border-box;
-    padding: 6px;
+    padding: 4px;
     border-radius: var(--radius-control);
     background: none;
     overlay: icon("crystalgui:actions/close");
@@ -183,7 +214,8 @@ menu.jump-list {
 
 taskbar > .window-preview,
 .window-preview-row {
-    transition: transform var(--motion-move), clip-path var(--motion-move), display 83ms linear;
+    transition: opacity var(--preview-open), transform var(--preview-open),
+                display 83ms linear;
 
     /* WinUI's flyout close, after which TaskbarPreviews hides it */
     &:state(closing) {
@@ -208,5 +240,55 @@ menu.jump-list {
         @starting-style {
             opacity: 0;
         }
+    }
+}
+
+/* ── Peek ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.desktop-windows > window {
+    /* What every window eases: the peek's fade and its focus shadow. A rule with a transition of its own on a
+       window replaces this one, so it names this too */
+    --window-transition: opacity var(--peek-fade), box-shadow var(--motion-fade);
+    transition: var(--window-transition);
+
+    &:state(peeked-away) {
+        opacity: 0;
+    }
+}
+
+.desktop-peek {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0;
+    transition: opacity var(--peek-fade);
+
+    &:state(on) {
+        opacity: 1;
+    }
+
+    > .peek-highlight {
+        position: absolute;
+        box-sizing: border-box;
+        border-radius: var(--window-radius);
+        outline: 2px solid var(--peek-accent);
+        outline-offset: 0;
+        /* A glow round the window, and a shadow wide enough to dim the whole desktop outside it */
+        box-shadow: 0 0 28px 6px var(--peek-accent), 0 0 0 4000px var(--peek-dim);
+    }
+
+    > .peek-outline {
+        position: absolute;
+        box-sizing: border-box;
+        border: 1px solid var(--peek-outline);
+        border-radius: var(--window-radius);
+        background-color: var(--peek-outline-bg);
+    }
+
+    > .window-thumbnail {
+        position: absolute;
     }
 }

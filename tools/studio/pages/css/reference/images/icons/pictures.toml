@@ -378,8 +378,44 @@ name = "actions-loop"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/loop\")" } }] }] }
 
 [[picture]]
+name = "actions-skip-back"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/skip-back\")" } }] }] }
+
+[[picture]]
+name = "actions-skip-forward"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/skip-forward\")" } }] }] }
+
+[[picture]]
+name = "actions-skip-back-10"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/skip-back-10\")" } }] }] }
+
+[[picture]]
+name = "actions-skip-forward-10"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/skip-forward-10\")" } }] }] }
+
+[[picture]]
+name = "actions-speed"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/speed\")" } }] }] }
+
+[[picture]]
 name = "actions-volume"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/volume\")" } }] }] }
+
+[[picture]]
+name = "actions-volume-medium"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/volume-medium\")" } }] }] }
+
+[[picture]]
+name = "actions-volume-low"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/volume-low\")" } }] }] }
+
+[[picture]]
+name = "actions-captions"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/captions\")" } }] }] }
+
+[[picture]]
+name = "actions-info"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/info\")" } }] }] }
 
 [[picture]]
 name = "actions-muted"

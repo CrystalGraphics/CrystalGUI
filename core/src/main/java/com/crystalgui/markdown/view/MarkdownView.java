@@ -46,8 +46,19 @@ public class MarkdownView extends HtmlView {
         addStylesheet(StyleSheetRegistry.of(SYNTAX));
     }
 
+    private boolean linkCards = true;
+
+    /**
+     * Whether {@link #text} shows a card under a bare address on a line of its own; true at first. Each card loads from
+     * its site, as a picture does. Before {@code text}.
+     */
+    public MarkdownView linkCards(boolean cards) {
+        linkCards = cards;
+        return this;
+    }
+
     public MarkdownView text(String markdown) {
-        show(MarkdownHtml.of(markdown));
+        show(linkCards ? MarkdownHtml.withLinkCards(markdown) : MarkdownHtml.of(markdown));
         return this;
     }
 

@@ -107,6 +107,15 @@ public final class WorkbenchRegions {
             hosts.put(region, new RegionHost(region));
         }
 
+        // Filled once: sync() only hides and shows, so nothing in here is ever taken out of the document
+        centre.addPane();
+        centre.paneContent(0, hosts.get(DockRegion.SIDEBAR));
+        centre.paneContent(1, editor);
+        centre.paneContent(2, hosts.get(DockRegion.AUXILIARY));
+        frame.paneContent(0, centre);
+        frame.paneContent(1, hosts.get(DockRegion.PANEL));
+        rootBox.append(frame);
+
         // A DRAG MUST REACH THE MODEL. The split owns its own pane weights, and nothing was reading them
         // back -- so dragging a divider moved the picture and changed nothing that survives, and the very
         // next sync() (any region opening or closing) restored the authored defaults over the top. The
@@ -126,15 +135,7 @@ public final class WorkbenchRegions {
     /**
      * The element to put in the workbench — a plain box, not the split.
      *
-     * <p>Because a {@link SplitView} <b>cannot go below two panes</b>: {@code removePane} refuses, and a
-     * surplus pane cannot be made to occupy nothing either — {@code applySplit} writes {@code flex-grow},
-     * which only divides <em>free</em> space, and {@code setPaneSizeLimits} clamps <em>dragging</em>
-     * rather than layout. So a hidden region kept its band on screen, empty, whichever of those was
-     * tried.</p>
-     *
-     * <p>With a box in front, one part means <b>no split at all</b> — the part is simply the box's child,
-     * there is no leftover pane and no divider to drag it back out with. Which is also the honest shape: a
-     * split of one thing is not a split.</p>
+     * <p>A region with nothing in it has its pane {@link SplitView#setPaneShown hidden}.</p>
      */
     public UIElement root() {
         return rootBox;
@@ -287,31 +288,12 @@ public final class WorkbenchRegions {
     public void sync() {
         if (capturing) return;
         laidOutIn = rootBox.box() == null ? 0f : rootBox.box().width();
-        // THE ROW: sidebar | editor | auxiliary.
-        List<UIElement> rowParts = new ArrayList<>();
-        List<Float> rowWeights = new ArrayList<>();
-        if (isShown(DockRegion.SIDEBAR)) {
-            rowParts.add(hosts.get(DockRegion.SIDEBAR));
-            rowWeights.add(shareOf(DockRegion.SIDEBAR));
-        }
-        rowParts.add(editor);
-        rowWeights.add(editorShareOf(DockRegion.SIDEBAR, DockRegion.AUXILIARY));
-        if (isShown(DockRegion.AUXILIARY)) {
-            rowParts.add(hosts.get(DockRegion.AUXILIARY));
-            rowWeights.add(shareOf(DockRegion.AUXILIARY));
-        }
-        UIElement rowContent = SplitFill.mount(centre, rowParts, rowWeights);
-
-        // THE COLUMN: that whole row, over the bottom panel.
-        List<UIElement> columnParts = new ArrayList<>();
-        List<Float> columnWeights = new ArrayList<>();
-        columnParts.add(rowContent);
-        columnWeights.add(editorShareOf(DockRegion.PANEL));
-        if (isShown(DockRegion.PANEL)) {
-            columnParts.add(hosts.get(DockRegion.PANEL));
-            columnWeights.add(weightOf(DockRegion.PANEL));
-        }
-        rootBox.setOnlyChild(SplitFill.mount(frame, columnParts, columnWeights));
+        // THE ROW: sidebar | editor | auxiliary. THE COLUMN: that whole row, over the bottom panel.
+        boolean sidebar = isShown(DockRegion.SIDEBAR), auxiliary = isShown(DockRegion.AUXILIARY);
+        boolean panel = isShown(DockRegion.PANEL);
+        SplitFill.share(centre, new boolean[] {sidebar, true, auxiliary}, shareOf(DockRegion.SIDEBAR),
+                editorShareOf(DockRegion.SIDEBAR, DockRegion.AUXILIARY), shareOf(DockRegion.AUXILIARY));
+        SplitFill.share(frame, new boolean[] {true, panel}, editorShareOf(DockRegion.PANEL), weightOf(DockRegion.PANEL));
     }
 
     /**
@@ -351,16 +333,9 @@ public final class WorkbenchRegions {
         capturing = true;
         try {
             float[] row = centre.getWeights();
-            int at = 0;
-            if (isShown(DockRegion.SIDEBAR) && at < row.length) keep(DockRegion.SIDEBAR, row[at++]);
-            at++; // the editor
-            if (isShown(DockRegion.AUXILIARY) && at < row.length) {
-                keep(DockRegion.AUXILIARY, row[at]);
-            }
-            float[] column = frame.getWeights();
-            if (isShown(DockRegion.PANEL) && column.length > 1) {
-                weights.put(DockRegion.PANEL, column[1]);
-            }
+            if (isShown(DockRegion.SIDEBAR)) keep(DockRegion.SIDEBAR, row[0]);
+            if (isShown(DockRegion.AUXILIARY)) keep(DockRegion.AUXILIARY, row[2]);
+            if (isShown(DockRegion.PANEL)) weights.put(DockRegion.PANEL, frame.getWeights()[1]);
         } finally {
             capturing = false;
         }

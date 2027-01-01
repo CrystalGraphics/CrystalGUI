@@ -218,7 +218,7 @@ public final class WindowCommands {
                 .icon("crystalgui:actions/close")
                 .menu(MenuId.TASKBAR_ENTRY, GROUP_CLOSE, 10)
                 .run(context -> {
-                    for (WindowFrame frame : List.copyOf(windowsFor(context))) frame.requestClose();
+                    for (WindowFrame frame : List.copyOf(windowsFor(context))) frame.requestCloseWithOthers();
                 })
                 .shownWhen(context -> windowsFor(context).size() > 1));
 

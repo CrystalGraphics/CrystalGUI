@@ -61,6 +61,13 @@ public interface Application extends Disposable {
         return false;
     }
 
+    /**
+     * The user closed its window, and not along with others: told before {@link #dispose}, on the same thread. What it
+     * would otherwise bring back next time, it should not. Quitting the program and closing all windows don't say it.
+     */
+    default void dismissed() {
+    }
+
     /** Its host showed it again after it was hidden. */
     default void shown() {
     }

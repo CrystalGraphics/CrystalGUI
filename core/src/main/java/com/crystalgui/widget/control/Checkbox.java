@@ -2,6 +2,8 @@ package com.crystalgui.widget.control;
 
 import com.crystalgraphics.media.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.svg.element.SvgShape;
+import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.contract.Event;
@@ -77,6 +79,11 @@ public class Checkbox extends UIElement {
     public static final String MARK_PART = "mark";
     /** The label beside it. */
     public static final String LABEL_PART = "label";
+    /** The tick in the mark, an {@code svg} whose stroke a sheet draws in as the box is checked. */
+    public static final String TICK_PART = "tick";
+
+    // Both arms at 45 degrees, centred. A sheet's stroke-dasharray is this path's length, 15
+    private static final String TICK = "M6.75 12L10.25 15.5L17.25 8.5";
 
     /**
      * Fires on every change, user-driven or programmatic, carrying the new value.
@@ -115,6 +122,11 @@ public class Checkbox extends UIElement {
         mark.set(Attribute.PART, MARK_PART);
         mark.setHitTest(false);
         shadow.append(mark);
+
+        SvgElement tick = new SvgElement().viewBox(0, 0, 24, 24).append(SvgShape.path(TICK));
+        tick.set(Attribute.PART, TICK_PART);
+        tick.setHitTest(false);
+        mark.append(tick);
 
         this.label = new UIText(label == null ? "" : label);
         this.label.set(Attribute.PART, LABEL_PART);

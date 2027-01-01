@@ -266,6 +266,8 @@ public final class ContextMenu {
             // in the tree, and Popover.show refused it as unattached.
             if (!live.isEmpty() && MenuBuilder.isInsideAny(target, live)) target = on;
 
+            // The one this replaces goes at once: fading out under the new one, their glass stacks
+            for (Menu old : live) old.setState(Menu.SWITCHING_STATE, true);
             MenuBuilder.discard(live);
 
             ContextMenu spec = builder.apply(target);

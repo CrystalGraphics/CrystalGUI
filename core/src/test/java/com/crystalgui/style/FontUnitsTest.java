@@ -60,7 +60,7 @@ public class FontUnitsTest extends UiDocumentTestBase {
     @Test
     public void twoPagesThatGiveOneNameToDifferentFilesAreEachMeasured() {
         // Both declare before either is laid out: a face arriving would clear what was measured
-        UIDocument sans = page("crystalgui:ui/fonts/IBMPlexSans.ttf");
+        UIDocument sans = page("crystalgui:ui/fonts/Roboto.ttf");
         UIDocument mono = page("crystalgui:ui/fonts/JetBrainsMono.ttf");
         sans.update(800f, 600f);
         mono.update(800f, 600f);

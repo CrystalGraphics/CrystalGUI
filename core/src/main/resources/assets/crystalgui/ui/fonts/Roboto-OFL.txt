@@ -1,12 +1,12 @@
-IBMPlexSans.ttf and IBMPlexSans-Italic.ttf are IBM's variable IBM Plex Sans and its italic, "IBM Plex Sans
-Var-Roman.ttf" and "IBM Plex Sans Var-Italic.ttf" in IBM's release,
-renamed and otherwise unchanged: one file with every weight from 100 to 700 on its wght axis.
+Roboto.ttf and Roboto-Italic.ttf are the variable Roboto and its italic as Google Fonts publishes them
+(github.com/google/fonts, ofl/roboto; upstream github.com/googlefonts/roboto-classic), renamed and otherwise unchanged:
+one file with every weight from 100 to 900 on its wght axis and widths from 75% on wdth.
 
-Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------

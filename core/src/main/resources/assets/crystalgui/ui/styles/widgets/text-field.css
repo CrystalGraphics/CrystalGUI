@@ -24,6 +24,12 @@ textfield {
         color: var(--field-placeholder);
     }
 
+    /* A thin edge of its own on the very box, not the page's thicker ring round it */
+    &:focus-visible {
+        outline: var(--field-focus-width) solid var(--field-focus-border);
+        outline-offset: calc(0px - var(--field-focus-width));
+    }
+
     &:invalid {
         background: var(--field-invalid-bg);
         color: var(--field-invalid-fg);

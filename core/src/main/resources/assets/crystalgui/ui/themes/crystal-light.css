@@ -8,6 +8,10 @@
  */
 
 theme {
+    /* A tint of the picture rather than its dark: the words stay dark on it */
+    --link-card-glow: blur(44px) saturate(1.6) opacity(0.32);
+    --link-card-title: var(--link);
+
     /* Surfaces, by depth */
     --surface-base: #EBECF0;      /* Behind everything: title bars, the status bar */
     --surface-panel: #FFFFFF;     /* Panels, dialogs, windows */

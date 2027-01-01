@@ -41,12 +41,14 @@ import java.util.function.Supplier;
  * <h3>The delay is the whole reason it is usable</h3>
  *
  * <p>A hover is not a request. The pointer crosses the strip on its way somewhere else, and a preview on
- * every entry it passes is a panel strobing over the screen. Half a second is Windows' own wait and long
+ * every entry it passes is a panel strobing over the screen. The wait, {@code --preview-delay} in the sheet, is long
  * enough to separate "went past this" from "asked about this" — the same argument {@code Tooltip}'s delay
  * makes, for the same reason.</p>
  *
- * <p><b>A switch waits too, half as long</b>, as Windows' does. Once a panel is up, it stays on its window
+ * <p><b>A switch waits too</b> ({@code --preview-switch-delay}), as Windows' does. Once a panel is up, it stays on its window
  * while the pointer rests on a neighbour, then travels there; it never goes down in between.</p>
+ *
+ * <p><b>Resting on a preview peeks</b> ({@code --peek-delay}): its window is shown alone ({@link WindowPeek}).</p>
  *
  * <h3>Leaving is a question about two elements, not one</h3>
  *
@@ -57,30 +59,23 @@ import java.util.function.Supplier;
  */
 public final class TaskbarPreviews {
 
-    /** Windows' own wait before the first preview. */
-    private static final double HOVER_DELAY_SECONDS = 0.5;
-
-    /** The wait before a panel that is already up moves to another entry: shorter than the first, as Windows'. */
-    private static final double SWITCH_DELAY_SECONDS = 0.25;
-
     /**
-     * How long a panel that has just appeared takes no pointer, while it rises. A move is {@link #move}.
+     * How long a panel that has just appeared takes no pointer, while it fades in. A move is {@link #move}.
      */
     private static final double TRAVEL_SECONDS = 0.15;
-
-    /** The gap between the panel and the bar's top edge, in logical pixels. The rise itself is the sheet's. */
-    private static final float GAP = 2f;
 
     /**
      * How long the pointer may be over neither the entry nor the panel before the preview goes.
      *
-     * <p>Without it the panel is unreachable. It sits {@link #GAP} above the entry, so moving up to
+     * <p>Without it the panel is unreachable. It sits {@code --preview-gap} above the entry, so moving up to
      * press its close button means crossing pixels that belong to neither — and the entry's
      * {@code mouseleave} arrives before the panel's {@code mouseenter}, so a preview that dismissed on
      * the first frame with nothing hovered would vanish the instant you set off towards it. Windows
      * leaves the same grace, and for the same reason.</p>
      */
     private static final double LEAVE_GRACE_SECONDS = 0.22;
+
+    private static final double PEEK_GRACE_SECONDS = 0.1;
 
     private final Taskbar taskbar;
     private final WindowPreview preview = new WindowPreview();
@@ -106,12 +101,22 @@ public final class TaskbarPreviews {
     @Nullable
     private Button hoveredEntry;
     private double hoveredSince;
+    /** The sheet's waits, in seconds: before a preview, and before one already up moves. Read at each hover. */
+    private double openDelay, switchDelay;
 
     /** The window the panel is currently showing, or null when it is not up. */
     @Nullable
     private WindowFrame showing;
 
     private boolean pointerInPanel;
+
+    /** Built at the first peek: a taskbar is constructed before it has a desktop. */
+    @Nullable
+    private WindowPeek peek;
+    /** The window whose preview the pointer is on, since when, and how long before it is peeked at. */
+    @Nullable
+    private WindowFrame peekOver;
+    private double peekSince, peekDelay;
 
     /** When the pointer left both the entry and the panel, or 0 while it is on one of them. */
     private double leftAt;
@@ -168,11 +173,8 @@ public final class TaskbarPreviews {
             wake();
         }, false, false);
         preview.onActivated.connect(() -> {
-            WindowFrame frame = showing;
-            Desktop desktop = taskbar.desktop();
-            dismiss();
-            // POINTER activation, so focus lands without a ring: the user pointed at this.
-            if (frame != null && desktop != null) desktop.windowManager().activateByUser(frame);
+            if (showing != null) pick(showing);
+            else dismiss();
         });
         preview.onClosed.connect(this::dismiss);
 
@@ -186,11 +188,18 @@ public final class TaskbarPreviews {
             pointerInPanel = false;
             wake();
         }, false, false);
-        row.onPicked.connect(frame -> {
-            Desktop desktop = taskbar.desktop();
-            dismiss();
-            if (desktop != null) desktop.windowManager().activateByUser(frame);
-        });
+        row.onPicked.connect(this::pick);
+    }
+
+    /** A preview was clicked: its window comes forward. One being peeked at is already on show, so stays put. */
+    private void pick(WindowFrame frame) {
+        boolean peeked = peek != null && peek.peeked() == frame;
+        Desktop desktop = taskbar.desktop();
+        dismiss();
+        if (desktop == null) return;
+        if (peeked) frame.showInPlace();
+        // POINTER activation, so focus lands without a ring: the user pointed at this.
+        desktop.windowManager().activateByUser(frame);
     }
 
     /** Whether a preview is up, one window's or a row of them. */
@@ -216,6 +225,8 @@ public final class TaskbarPreviews {
             hoveredGroup = shown.size() > 1 ? shown : null;
             hoveredEntry = entry;
             hoveredSince = UIDocument.timeOf(taskbar);
+            openDelay = seconds("--preview-delay");
+            switchDelay = seconds("--preview-switch-delay");
             wake();
         }, false, false);
         // A PRESS ENDS IT. Clicking an entry activates or minimises the window under the panel, so the
@@ -274,6 +285,8 @@ public final class TaskbarPreviews {
         pendingPlacement = false;
         showing = null;
         cancelMotion();
+        peekOver = null;
+        if (peek != null) peek.end();
         if (visible) previewFade.start(this::previewGone);
         else previewGone();
     }
@@ -353,6 +366,7 @@ public final class TaskbarPreviews {
     private boolean update() {
         // NOTHING NEW WHILE HELD, whatever hover was already counting down
         if (isSuppressed()) return false;
+        trackPeek();
         if (pendingPlacement) {
             pendingPlacement = false;
             placeAndPlay(pendingEntering);
@@ -373,7 +387,7 @@ public final class TaskbarPreviews {
             leftAt = 0;
             // The same wait when a panel is already up: Windows' does not switch until the pointer rests.
             boolean asked = UIDocument.timeOf(taskbar) - hoveredSince
-                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_SECONDS : HOVER_DELAY_SECONDS);
+                    >= (showing != null || rowEntry != null ? switchDelay : openDelay);
             if (asked && rowEntry != hoveredEntry) showRow(hoveredEntry, hoveredGroup);
             return true;
         }
@@ -389,7 +403,7 @@ public final class TaskbarPreviews {
         if (hovered != null && window != null) {
             leftAt = 0;
             boolean elapsed = UIDocument.timeOf(taskbar) - hoveredSince
-                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_SECONDS : HOVER_DELAY_SECONDS);
+                    >= (showing != null || rowEntry != null ? switchDelay : openDelay);
             preview.syncThumbnail();
             // FROM A ROW TO ONE WINDOW: the row stays until the wait is out, then gives way
             if (rowEntry != null) {
@@ -436,6 +450,39 @@ public final class TaskbarPreviews {
         }
         leftAt = 0;
         return false;
+    }
+
+    /** The window of the preview under the pointer, or null. */
+    @Nullable
+    private WindowFrame previewUnderPointer() {
+        if (rowEntry != null) {
+            for (UIElement child : row.children()) {
+                if (child instanceof WindowPreview card && card.isHovered()) return card.frame();
+            }
+            return null;
+        }
+        return showing != null && preview.isHovered() ? showing : null;
+    }
+
+    private void trackPeek() {
+        Desktop desktop = taskbar.desktop();
+        if (desktop == null) return;
+        WindowFrame over = previewUnderPointer();
+        double now = UIDocument.timeOf(taskbar);
+        boolean peeking = peek != null && peek.peeked() != null;
+        if (over != peekOver) {
+            peekOver = over;
+            peekSince = now;
+            peekDelay = seconds("--peek-delay");
+        }
+        if (over != null && (peeking || now - peekSince >= peekDelay)) {
+            if (peek == null) peek = new WindowPeek(desktop);
+            peek.show(over);
+        } else if (over == null && peeking && now - peekSince >= PEEK_GRACE_SECONDS) {
+            // The grace crosses the gap between two cards of a row
+            peek.end();
+        }
+        if (peek != null) peek.sync();
     }
 
     /** Shows a combined entry's row now, without the hover's wait: what clicking it does. */
@@ -488,7 +535,7 @@ public final class TaskbarPreviews {
         AnchoredPlacement.Rect anchor = onTheBar(entry, window);
         if (root == null || anchor == null) return;
         var target = AnchoredPlacement.resolve(anchor, self.width(), self.height(),
-                root.width(), root.height(), AnchoredPlacement.Side.TOP, GAP);
+                root.width(), root.height(), AnchoredPlacement.Side.TOP, gap());
         float centred = anchor.x() + (anchor.width() - self.width()) / 2f;
         target.x = Math.max(0f, Math.min(centred, Math.max(0f, root.width() - self.width())));
         boolean entering = row.hasState(PLACING_STATE);
@@ -558,7 +605,7 @@ public final class TaskbarPreviews {
     /**
      * Puts the panel where it belongs, and animates it getting there.
      *
-     * @param entering whether this is a first appearance, which rises in from the sheet's placing state where it
+     * @param entering whether this is a first appearance, which fades in from the sheet's placing state where it
      *                 belongs, rather than a move between entries, which starts wherever it already is
      */
     private void placeAndPlay(boolean entering) {
@@ -601,7 +648,7 @@ public final class TaskbarPreviews {
             return;
         }
         var target = AnchoredPlacement.resolve(anchor, endWidth, endHeight,
-                root.width(), root.height(), AnchoredPlacement.Side.TOP, GAP);
+                root.width(), root.height(), AnchoredPlacement.Side.TOP, gap());
 
         // CENTRED OVER THE ENTRY, which resolve does not do and should not: it LEFT-ALIGNS on the cross
         // axis, which is what a dropdown wants -- a menu hangs from its button's left edge. A taskbar
@@ -614,21 +661,8 @@ public final class TaskbarPreviews {
 
         cancelMotion();
 
-        // BOTH ARE POSITION ANIMATIONS, and the entrance only stopped being one after the fact.
-        //
-        // The rise was a TRANSFORM plus a fade, on the reasoning that a rise is the panel arriving at a
-        // position it already has and so must leave AnchoredPlacement's placement unfought. That reason
-        // does not hold: nothing else writes this panel's position, which is exactly why the slide is
-        // allowed to animate it directly. And the two behaved differently -- a slide onto a minimised
-        // window's entry was smooth while the rise onto the same entry snapped partway, with the picture
-        // being drawn by identical code either way. Whatever the transform-and-fade path was doing to a
-        // texture, the position path does not do, so there is no reason to keep two mechanisms for one
-        // kind of motion.
-        //
-        // A FIRST APPEARANCE IS PLACED WHERE IT RESTS, and rises in from the sheet's placing state as the class
-        // drops: WinUI's flyout slide, a transform and a clip with no fade. Opacity is left alone: at anything
-        // under 1 an element goes through a layer, which for a panel holding a window's picture is the most
-        // expensive frame in the system. The move between entries stays a position animation.
+        // A FIRST APPEARANCE IS PLACED WHERE IT RESTS, and fades in from the sheet's placing state as the class
+        // drops. The move between entries is a position animation.
         preview.setState(PLACING_STATE, false);
 
         // A move slides; the sheet transitions the picture's width beside it, drawn at its final scale.
@@ -656,6 +690,16 @@ public final class TaskbarPreviews {
         started.finished().thenRun(() -> {
             if (slide == started) motionFinished();
         });
+    }
+
+    /** The sheet's space between a panel and the bar's top edge, in logical pixels. */
+    private float gap() {
+        String length = taskbar.variable("--preview-gap");
+        return length == null ? 0f : Float.parseFloat(length.replace("px", "").trim());
+    }
+
+    private double seconds(String variable) {
+        return EffectTiming.of(taskbar, variable, "250ms").duration() / 1000;
     }
 
     /**

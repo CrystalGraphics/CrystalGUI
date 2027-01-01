@@ -1028,6 +1028,11 @@ public final class ElementStyle {
         return computed().get(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
     }
 
+    /** Whether its icons and drawings go to whole pixels too: {@code pixel-snap: auto}. */
+    public boolean wholeVectors() {
+        return computed().get(LayoutProperties.PIXEL_SNAP) == PixelSnap.AUTO;
+    }
+
     // ── The frozen answer ────────────────────────────────────────────────────
 
     @Nullable

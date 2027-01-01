@@ -144,6 +144,8 @@ public final class AnimationEngine {
         /** Every property the frames name, once each. */
         StyleProperty<?>[] named;
         long start;
+        /** How long a fade in has waited to be seen; {@code REVEALED} once it has begun. @see #holdSlowStarts */
+        long revealHeld;
         /** Its document timeline's time zero, which its start time is told against. */
         long origin;
         /** When it was paused, or -1 while it runs. */
@@ -286,6 +288,8 @@ public final class AnimationEngine {
 
     /** The document's time, in nanoseconds. */
     private final LongSupplier time;
+    private BooleanSupplier holds = () -> false;
+    private long ticked = Long.MIN_VALUE;
     /** Transition events a tick reached, sent once it is over: a listener may remove the element it is told of. */
     /** An animation's phase at a sample: not running, in its delay, active, over. */
     private static final byte IDLE = 0, BEFORE = 1, ACTIVE = 2, AFTER = 3;
@@ -421,6 +425,9 @@ public final class AnimationEngine {
     private final IdentityHashMap<Styleable, Boolean> promotedFading = new IdentityHashMap<>();
     private Set<Styleable> promotedSet = Collections.newSetFromMap(new IdentityHashMap<>()),
             spareSet = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** What {@link #sliding} answers for, and what is being gathered for the next tick. */
+    private Set<Styleable> slidingBefore = Collections.newSetFromMap(new IdentityHashMap<>()),
+            slidingNow = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The animations started this tick, which wait with a promoted one started beside them. */
     private final List<Running> startedNow = new ArrayList<>();
     /** What was on the compositor last tick and still waited for its first present. Reused. */
@@ -2017,20 +2024,83 @@ public final class AnimationEngine {
         }
     }
 
+    /**
+     * Holds back what has just started when frames are slow, while {@code live} answers true. The frame that builds a
+     * menu can take far longer than its fade, which would otherwise be shown nearly over, or in two jumps.
+     *
+     * <ul>
+     *   <li>A fade in from nothing waits at its start, painted and barely there, until a frame that painted it was
+     *       quick, or for half a second: Chrome's paint holding, for what plays on the document. A compositor's own
+     *       animations wait there instead.</li>
+     *   <li>Anything else moves at most a thirtieth of a second a frame in its first tenth of a second.</li>
+     * </ul>
+     *
+     * <pre>{@code
+     * engine.holdSlowStarts(timeline::followsHost);   // not where a test or a tool sets the time itself
+     * }</pre>
+     */
+    public AnimationEngine holdSlowStarts(BooleanSupplier live) {
+        holds = live;
+        return this;
+    }
+
+    private void holdSlowStarts(long now) {
+        long last = ticked;
+        ticked = now;
+        if (last == Long.MIN_VALUE || !holds.getAsBoolean()) return;
+        for (Map.Entry<Styleable, Animated> entry : active.entrySet()) {
+            hold(entry.getKey(), entry.getValue().transitions, last, now);
+            hold(entry.getKey(), entry.getValue().running, last, now);
+        }
+        hold(null, groups, last, now);
+    }
+
+    private void hold(@Nullable Styleable element, List<Running> list, long last, long now) {
+        long frame = now - last, over = frame - SLOW_STEP;
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            if (one.playPending || one.pausedAt >= 0 || one.promoted != null
+                    || one.spec.timeline().kind() != AnimationTimeline.Kind.AUTO) continue;
+            if (element != null && awaitsReveal(element, one, last, now)) {
+                // Its first tick always waits: the frame before this one may not have painted it yet
+                if (one.revealHeld == 0 || frame > SLOW_STEP && one.revealHeld < REVEAL_LIMIT) {
+                    one.revealHeld += frame;
+                    one.start = now - REVEAL_SEEN;
+                } else {
+                    one.revealHeld = REVEALED;
+                    one.start = now - REVEAL_SEEN - Math.min(frame, SLOW_STEP);
+                }
+            } else if (over > 0 && last - one.start < STARTING) {
+                one.start += over;
+            }
+        }
+    }
+
+    /** Whether {@code one} is a fade in from nothing, just started or still waiting, that no compositor will play. */
+    private boolean awaitsReveal(Styleable element, Running one, long last, long now) {
+        if (one.revealHeld == REVEALED || one.revealHeld == 0 && last - one.start >= STARTING) return false;
+        if (!twoValued(one) || one.transitioned != StylePropertyRegistry.OPACITY || one.spec.delay() > 0) return false;
+        if (!(one.from instanceof Float from) || from != 0f) return false;
+        return !(promotable(element, one, now) && element.canPlayOnCompositor());
+    }
+
     public void tick() {
         generation++;
         long now = time.getAsLong();
+        holdSlowStarts(now);
         noticeHidden();
         readChanged(now);
         cancelHiddenTransitions();
         withdrawn.clear();
         for (int i = 0; i < promoted.size(); i++) if (promoted.get(i).pending()) withdrawn.add(promoted.get(i));
         promoted.clear();
+        slidingNow.clear();
         startedNow.clear();
         groupStart = null;
         if (!groups.isEmpty()) tickGroups(now);
         if (active.isEmpty()) {
             announcePromotion();
+            announceSliding();
             settlePromises();
             if (!holdingEvents) deliverEvents();
             return;
@@ -2062,6 +2132,7 @@ public final class AnimationEngine {
         // Taken back before its frame was presented: nothing will start it, so it starts here for whatever waits on it
         for (int i = 0; i < withdrawn.size(); i++) if (!promoted.contains(withdrawn.get(i))) withdrawn.get(i).startAt(now);
         announcePromotion();
+        announceSliding();
         // Chromium's synchronized start: what started beside a promoted animation waits for the compositor's start too
         if (groupStart != null) {
             for (int i = 0; i < startedNow.size(); i++) {
@@ -2502,6 +2573,9 @@ public final class AnimationEngine {
 
     /** How long a stylesheet that brings a missing {@code @keyframes} has before it is called missing. */
     private static final long LATE = 1_000_000_000L;
+    private static final long STARTING = 100_000_000L, SLOW_STEP = 33_333_334L;
+    /** How long a fade in waits for a quick frame at most, and how far into itself it waits: painted, not yet seen. */
+    private static final long REVEAL_LIMIT = 500_000_000L, REVEAL_SEEN = 1_000_000L, REVEALED = -1L;
 
     /** The handles to poll once this tick's loop is done, so what their promises run cannot change what it walks. */
     private final List<Animation> polling = new ArrayList<>();
@@ -3182,6 +3256,37 @@ public final class AnimationEngine {
         countMoving(animated.running);
         promoteAll(element, animated.transitions, now);
         promoteAll(element, animated.running, now);
+        if (slides(animated.transitions, now) || slides(animated.running, now)) slidingNow.add(element);
+    }
+
+    /**
+     * Whether {@code element} is being moved by an animation the document plays itself, so it is painted afresh at a
+     * new place each frame. Its text is drawn off the pixel grid meanwhile, as one snapped there would step.
+     */
+    public boolean sliding(Styleable element) {
+        return slidingBefore.contains(element);
+    }
+
+    private boolean slides(List<Running> list, long now) {
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            if (one.cancelled || one.promoted != null || one.pausedAt >= 0 || one.rate == 0) continue;
+            if (!moves(one, StylePropertyRegistry.TRANSLATE) && !moves(one, StylePropertyRegistry.TRANSFORM)
+                    && !moves(one, StylePropertyRegistry.SCALE)
+                    && !moves(one, StylePropertyRegistry.OFFSET_DISTANCE)) continue;
+            long end = endNanos(one.spec);
+            if (end == Long.MAX_VALUE || cur(one, now) < end) return true;
+        }
+        return false;
+    }
+
+    /** Has each element that started or stopped sliding painted again: the last, to land its text on the grid. */
+    private void announceSliding() {
+        for (Styleable each : slidingNow) if (!slidingBefore.contains(each)) each.compositorChanged();
+        for (Styleable each : slidingBefore) if (!slidingNow.contains(each)) each.compositorChanged();
+        Set<Styleable> spare = slidingBefore;
+        slidingBefore = slidingNow;
+        slidingNow = spare;
     }
 
     /** How many of an element's animations move each compositable property, this tick. Reused. */

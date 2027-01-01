@@ -1,11 +1,14 @@
 package com.crystalgui.widget.overlay;
 
 import com.crystalgraphics.media.audio.CgSounds;
+import com.crystalgraphics.platform.CgSystemSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.event.EventListenerGroup;
+import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
@@ -13,6 +16,7 @@ import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.core.window.WindowClamp;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -116,6 +120,8 @@ public class Dialog extends UIElement {
     public static final String CLOSE_CLASS = "dialog-close";
     /** The modal scrim, {@code ::backdrop} to a sheet — see {@link #showModal()}. */
     public static final String BACKDROP_CLASS = "dialog-backdrop";
+    /** {@code :state(dimmed)} on the backdrop of a dialog that {@link #dimBackdrop dims the page}. */
+    public static final String DIMMED_STATE = "dimmed";
 
     /**
      * On the dialog while it is open.
@@ -131,19 +137,43 @@ public class Dialog extends UIElement {
     /** {@code :state(pulse)}, on a modal once a click was swallowed by it: the sheet's pulse plays under it. */
     public static final String PULSE_STATE = "pulse";
 
+    @Override
+    public void refusedPress() {
+        pulse();
+    }
+
+    private static final String BLOCKED_SOUND = "--dialog-blocked-sound";
+
+    private void playBlockedSound() {
+        String named = variable(BLOCKED_SOUND);
+        if (named == null) return;
+        named = named.trim();
+        if (named.length() > 1 && (named.charAt(0) == '"' || named.charAt(0) == '\'')) {
+            named = named.substring(1, named.length() - 1);
+        }
+        if (named.equals("system-alert")) CgSystemSounds.alert();
+        else if (!named.equals("none") && !named.isEmpty()) CgSounds.play2D(named);
+    }
+
     /**
      * Says "this dialog is why that click did nothing" — Windows' exact behaviour.
      *
      * <p>Without it, window-scoped modality's failure mode reads as <em>this window ignores my
      * clicks</em>, which is indistinguishable from a bug. The visible half is the sheet's animation under
-     * {@link #PULSE_STATE}; the audible half a UI sound, {@code CgSounds.play2D}.</p>
+     * {@link #PULSE_STATE}; the audible half is what {@code --dialog-blocked-sound} names:</p>
+     *
+     * <pre>{@code
+     * dialog { --dialog-blocked-sound: system-alert; }                   // the system's own, the default
+     * .quest-dialog { --dialog-blocked-sound: "mymod:sounds/nope.ogg"; }  // a sound of yours
+     * .quiet-dialog { --dialog-blocked-sound: none; }
+     * }</pre>
      *
      * <p>Each click plays it again from its start: a second click at a stuck window that did nothing would be the
      * exact complaint this exists to answer.</p>
      */
     public void pulse() {
         if (document() == null) return;
-        CgSounds.play2D("dialog_blocked");
+        playBlockedSound();
         if (!hasState(PULSE_STATE)) {
             setState(PULSE_STATE, true);
             return;
@@ -175,6 +205,8 @@ public class Dialog extends UIElement {
     private boolean modal;
     /** Built lazily: a modeless dialog never needs one, and most dialogs are modeless. */
     private UIElement backdrop;
+    private boolean dims;
+    private boolean dragsAnywhere;
 
     /** The window this dialog is modal INSIDE, or null when it is modal over the whole screen. */
     @Nullable
@@ -191,6 +223,18 @@ public class Dialog extends UIElement {
      * returns to it". Without it, closing a dialog drops the user's place in the page entirely. */
     @Nullable
     private UIElement focusBeforeOpen;
+
+    /** The keyboard's ring, and the button it is on. */
+    private final UIElement focusRing = new UIElement();
+    @Nullable
+    private Button ringed;
+
+    /** The ring a sheet slides between a row's buttons: {@code :state(shown)}, and {@code parked} once it
+     * has been placed, from when it slides. */
+    public static final String FOCUS_RING_CLASS = "dialog-focus-ring";
+    private static final String RING_SHOWN = "shown", RING_PARKED = "parked";
+    /** {@code :state(ring-carried)} on a button whose ring the dialog's draws. */
+    private static final String RING_CARRIED = "ring-carried";
 
     /** The no-argument constructor the registry's factory needs. @see Button#Button() */
     public Dialog() {
@@ -216,6 +260,8 @@ public class Dialog extends UIElement {
         titleBar.addClass(TITLE_BAR_CLASS);
         titleBar.append(titleLabel);
         appendStructural(titleBar);
+        // Grabbing it keeps the caret where it is typing
+        titleBar.set(Attribute.RETAINS_FOCUS, true);
 
         content = new UIElement();
         content.addClass(CONTENT_CLASS);
@@ -235,6 +281,7 @@ public class Dialog extends UIElement {
         applyOpenState();
         installEscapeToClose();
         installArrowsBetweenButtons();
+        installSlidingRing();
     }
 
     /**
@@ -278,6 +325,54 @@ public class Dialog extends UIElement {
             next.document().focus().requestFocus(next);
             event.stopPropagation();
         });
+    }
+
+    /**
+     * The keyboard's ring is one element, which the sheet slides from button to button along a row. Placed by what
+     * this measures; how it looks and how long it takes are the sheet's.
+     */
+    private void installSlidingRing() {
+        focusRing.addClass(FOCUS_RING_CLASS);
+        focusRing.setHitTest(false);
+        appendStructural(focusRing);
+        onFocus.connect(event -> placeRing());
+        // Put back by the focus event where the focus stays on a button, before a frame has seen it gone
+        onBlur.connect(event -> focusRing.setState(RING_SHOWN, false));
+    }
+
+    /**
+     * Puts the ring under the focused button, seen or not: where a click or an opening dialog left the focus without
+     * a ring, the first key then slides from there.
+     */
+    private void placeRing() {
+        UIDocument document = document();
+        if (document == null) return;
+        ringed = document.focus().focused() instanceof Button button && button != closeButton ? button : null;
+        boolean shown = ringed != null && ringed.isFocusVisible();
+        Box at = ringed == null ? null : ringed.box(), own = focusRing.box(), dialog = box();
+        if (at == null || own == null || dialog == null) {
+            focusRing.setState(RING_SHOWN, false);
+            // Focused as the dialog opens, ahead of its first layout
+            if (ringed != null) {
+                ringed = null;
+                document.scheduler().nextFrame(this, this::placeRing);
+            }
+            return;
+        }
+        ringed.setState(RING_CARRIED, true);
+        focusRing.setState(RING_SHOWN, shown);
+        Vector2f to = Box.originIn(at, dialog);
+        // Where the button is laid out, not where a transform of its own has it this moment
+        Vector2f moved = at.movedByTransform(new Vector2f());
+        float x = to.x - moved.x / at.zoom() - own.x(), y = to.y - moved.y / at.zoom() - own.y();
+        float width = at.width(), height = at.height();
+        StyleGroup.inlinePipeline(focusRing.getStyle().getGeneralGroup(), g -> g.transform(Transform.translate(x, y)));
+        StyleGroup.inlinePipeline(focusRing.getStyle().getLayoutGroup(), l -> l.width(width).height(height));
+        // It slides only once parked, two frames on: a transition switched on with the move it should run does not
+        if (!focusRing.hasState(RING_PARKED)) {
+            document.scheduler().nextFrame(this, () -> document.scheduler().nextFrame(this,
+                    () -> focusRing.setState(RING_PARKED, true)));
+        }
     }
 
     /** The button an arrow moves focus to among the focused button's siblings, or null when it moves nothing. */
@@ -467,6 +562,22 @@ public class Dialog extends UIElement {
     }
 
     /**
+     * Darkens what is behind this dialog while it is modal. Without it a modal blocks the page and leaves its
+     * look alone.
+     *
+     * <pre>{@code
+     * dialog.dimBackdrop().showModal();
+     * }</pre>
+     *
+     * <p>A sheet can colour the backdrop itself through {@code dialog::backdrop}, with or without this call.</p>
+     */
+    public Dialog dimBackdrop() {
+        dims = true;
+        if (backdrop != null) backdrop.setState(DIMMED_STATE, true);
+        return this;
+    }
+
+    /**
      * The spec's <b>dialog focusing steps</b>: the focus delegate (first focusable descendant), else the
      * dialog itself. There is no {@code autofocus} attribute here, so that tier is skipped — a caller who
      * wants a specific control focused should request it after showing.
@@ -515,6 +626,7 @@ public class Dialog extends UIElement {
         if (backdrop == null) {
             backdrop = new UIElement();
             backdrop.addClass(BACKDROP_CLASS);
+            backdrop.setState(DIMMED_STATE, dims);
             backdrop.setHitTest(false);
             backdrop.setInert(true);
             setBackdrop(backdrop);
@@ -959,6 +1071,39 @@ public class Dialog extends UIElement {
     }
 
 
+    /**
+     * Lets a press anywhere on it move it, not only one on its title bar: for a dialog that shows none. Its
+     * buttons and other controls still take their own presses.
+     *
+     * <pre>{@code
+     * dialog.dragFromAnywhere().showModal();
+     * }</pre>
+     */
+    public Dialog dragFromAnywhere() {
+        if (dragsAnywhere) return this;
+        dragsAnywhere = true;
+        set(Attribute.RETAINS_FOCUS, true);
+        onMouseDown.connect(event -> {
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || onControl((UIElement) event.getTarget())) return;
+            beginMove(event.getPosition().x(), event.getPosition().y());
+        });
+        return this;
+    }
+
+    // Whether the press landed on something of its own that takes presses
+    private boolean onControl(UIElement pressed) {
+        for (UIElement at = pressed; at != null && at != this; at = at.parentElement()) {
+            if (at.focusPolicy() != FocusPolicy.NONE) return true;
+        }
+        return false;
+    }
+
+    private boolean holds(@Nullable UIElement focused) {
+        UIElement at = focused;
+        while (at != null && at != this) at = at.composedParent();
+        return at == this;
+    }
+
     private void beginMove(float pointerX, float pointerY) {
         UIDocument window = document();
         if (window == null) return;
@@ -976,15 +1121,19 @@ public class Dialog extends UIElement {
         // focus that lands off-screen, and wrong for a press, which by definition landed on something
         // already visible. Through the programmatic entry, grabbing a dialog's title bar scrolled the
         // whole page under it.
-        window.focus().requestPointerFocus(this);
+        if (!holds(window.focus().focused())) window.focus().requestPointerFocus(this);
 
         dragStartLeft = posLeft;
         dragStartTop = posTop;
 
         // Positional drag, zero threshold: a window must track the very first pixel, and there is no
         // competing click interpretation on a title bar to protect.
-        Drag.start(titleBar, pointerX, pointerY,
-                (mx, my, sx, sy, dx, dy) -> applyPosition(dragStartLeft + dx, dragStartTop + dy)).follows(this);
+        Drag drag = Drag.start(titleBar.box() == null ? this : titleBar, pointerX, pointerY,
+                (mx, my, sx, sy, dx, dy) -> applyPosition(dragStartLeft + dx, dragStartTop + dy));
+        // A popup drawn as a picture has its glass drawn under it by whoever shows the picture, so a compositor
+        // moving it ahead of the document would leave the glass behind
+        Box own = box();
+        if (own == null || !own.hasBackdrop() || !own.insideKeptSurface()) drag.follows(this);
     }
 
     /**
@@ -1018,7 +1167,8 @@ public class Dialog extends UIElement {
         Box self = box();
         Box containerBox = self == null ? null : self.host();
         Box bar = titleBar.box();
-        float caption = bar == null ? 0f : bar.height();
+        // With no title bar to keep reachable, the whole height: it stays inside, top and bottom
+        float caption = bar != null ? bar.height() : dragsAnywhere && self != null ? self.height() : 0f;
         float clampedLeft = left;
         float clampedTop = top;
         // UNCLAMPED until everything has been laid out, rather than clamped to zero: a dialog positioned

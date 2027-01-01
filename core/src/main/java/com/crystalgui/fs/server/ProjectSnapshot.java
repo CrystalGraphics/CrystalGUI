@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -23,6 +24,9 @@ import java.util.UUID;
 /**
  * One project's tree as last read: every file with its content hash, and a revision that says what changed since
  * another. Confined to the {@link ProjectManager}'s thread.
+ *
+ * <p>A first read names every file before it reads many: the files it has no hash for yet go out with an empty one,
+ * and {@link #hashSome} fills them in.</p>
  */
 final class ProjectSnapshot {
 
@@ -30,6 +34,8 @@ final class ProjectSnapshot {
     private static final int MAX_ENTRIES = 100_000;
     /** Removals remembered; a client further behind than this is sent the whole tree. */
     private static final int MAX_REMOVALS = 4096;
+    /** How long a first read spends hashing before it sends the rest without: a small project goes whole. */
+    private static final long FIRST_READ_HASHING = 50_000_000L;
 
     private record Node(boolean directory, long size, long mtime, String hash, long revision, String author) {
     }
@@ -52,10 +58,17 @@ final class ProjectSnapshot {
     private long horizon;
     private boolean changed;
 
-    ProjectSnapshot(WorkspaceService files, WorkspaceProject project) {
+    private final HashCache hashes;
+    /** Files sent without a hash, in the order they were found. */
+    private final Set<String> unhashed = new LinkedHashSet<>();
+    private boolean firstRead;
+    private long hashing;
+
+    ProjectSnapshot(WorkspaceService files, WorkspaceProject project, HashCache hashes) {
         this.files = files;
         this.project = project;
         this.excludes = Excludes.of(project.excludes());
+        this.hashes = hashes;
     }
 
     String projectId() {
@@ -76,6 +89,8 @@ final class ProjectSnapshot {
             if (!segment.isEmpty() && excludes.excludes(segment)) return;
         }
         changed = false;
+        firstRead = nodes.isEmpty();
+        hashing = 0L;
         CgPath at = CgPath.of(project.id(), path);
         CgFileEntry entry;
         try {
@@ -150,11 +165,18 @@ final class ProjectSnapshot {
         Node known = nodes.get(path);
         boolean wasFile = known != null && !known.directory();
         if (wasFile && !rehash && known.size() == entry.size() && known.mtime() == entry.mtime()
-                && !known.hash().isEmpty()) {
+                && (!known.hash().isEmpty() || unhashed.contains(path))) {
             return;
         }
         if (known != null && known.directory()) remove(path, author);
-        String hash = hash(path, entry.size());
+        String hash = rehash ? null : hashes.get(path, entry.size(), entry.mtime());
+        if (hash == null && firstRead && hashing >= FIRST_READ_HASHING) {
+            unhashed.add(path);
+            put(path, new Node(false, entry.size(), entry.mtime(), "", revision + 1, author));
+            return;
+        }
+        if (hash == null) hash = hashNow(path, entry.size(), entry.mtime());
+        unhashed.remove(path);
         if (wasFile && known.hash().equals(hash) && known.size() == entry.size()) {
             // Touched and not changed: nobody needs telling
             nodes.put(path, new Node(false, entry.size(), entry.mtime(), hash, known.revision(), known.author()));
@@ -180,6 +202,8 @@ final class ProjectSnapshot {
 
     private void forget(String path, String author) {
         nodes.remove(path);
+        unhashed.remove(path);
+        hashes.forget(path);
         removals.remove(path);
         removals.put(path, new Removal(revision + 1, author));
         changed = true;
@@ -188,6 +212,42 @@ final class ProjectSnapshot {
             horizon = oldest.next().revision();
             oldest.remove();
         }
+    }
+
+    boolean hasUnhashed() {
+        return !unhashed.isEmpty();
+    }
+
+    /** Fills in hashes for about {@code nanos}, and keeps them once none is missing. */
+    void hashSome(long nanos) {
+        changed = false;
+        long until = System.nanoTime() + nanos;
+        Iterator<String> next = unhashed.iterator();
+        while (next.hasNext() && System.nanoTime() < until) {
+            String path = next.next();
+            next.remove();
+            Node known = nodes.get(path);
+            if (known == null || known.directory()) continue;
+            String hash = hashNow(path, known.size(), known.mtime());
+            if (!hash.isEmpty()) {
+                put(path, new Node(false, known.size(), known.mtime(), hash, revision + 1, known.author()));
+            }
+        }
+        finishBatch();
+        if (unhashed.isEmpty()) hashes.save();
+    }
+
+    /** Writes what has been hashed, for the next run. */
+    void keep() {
+        hashes.save();
+    }
+
+    private String hashNow(String path, long size, long mtime) {
+        long start = System.nanoTime();
+        String hash = hash(path, size);
+        hashing += System.nanoTime() - start;
+        hashes.put(path, size, mtime, hash);
+        return hash;
     }
 
     /** Empty when the file cannot be read, which the next sweep tries again. */

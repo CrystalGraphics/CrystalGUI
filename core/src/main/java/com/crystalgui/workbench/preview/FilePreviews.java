@@ -21,7 +21,7 @@ public final class FilePreviews {
 
     /** The extensions that are a sound, and a film. */
     static final List<String> SOUNDS = List.of("wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "ac3", "eac3");
-    static final List<String> FILMS = List.of("mp4", "m4v", "mov", "mkv", "webm", "avi", "m2ts");
+    static final List<String> FILMS = List.of("mp4", "m4v", "mov", "mkv", "webm", "avi", "m2ts", "m3u8");
 
     private static final FilePreviews PROCESS = new FilePreviews();
 
@@ -47,13 +47,13 @@ public final class FilePreviews {
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:html", "Page")
                 .files(DocumentKind.FilePatterns.extension("html"), DocumentKind.FilePatterns.extension("htm"))
                 .view(HtmlPreview::new));
-        FilePreview sounds = FilePreview.of("crystalgui:sound", "Sound")
+        FilePreview sounds = FilePreview.of("crystalgui:sound", "Sound").streams()
                 .view(document -> new MediaPreview(document, new UIAudio()));
         for (String each : SOUNDS) {
             sounds.files(DocumentKind.FilePatterns.extension(each));
         }
         contribute(Owner.PROCESS, sounds);
-        FilePreview films = FilePreview.of("crystalgui:film", "Video")
+        FilePreview films = FilePreview.of("crystalgui:film", "Video").streams()
                 .view(document -> new MediaPreview(document, new UIVideo()));
         for (String each : FILMS) {
             films.files(DocumentKind.FilePatterns.extension(each));

@@ -87,6 +87,13 @@ public class TextSelectionTest {
     }
 
     @Test
+    public void aPressMayTakeAwayWhatItLandedOn() {
+        first.onMouseDown.connect(event -> first.removeSelf());
+        mouse(at(first, 2f, 2f), CgMouseCodes.LEFT_BUTTON, true);
+        mouse(at(second, 2f, 2f), CgMouseCodes.LEFT_BUTTON, false);
+    }
+
+    @Test
     public void itsColourIsTheThemesAndGreyWhereTheWindowIsBehind() {
         assertEquals(colour("--text-selection-bg"), SelectionPaint.background(first));
         document.setState("window-behind", true);

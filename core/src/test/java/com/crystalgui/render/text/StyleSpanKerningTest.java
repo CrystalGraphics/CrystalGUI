@@ -28,13 +28,13 @@ import static org.junit.Assert.assertNotNull;
  * bar's mnemonic underlines widened {@code Edit} by 0.0098em the moment Alt was pressed, which pushed
  * every title after it off the pixel grid.
  *
- * <p>IBM Plex Sans rather than the layout engine's own test font, because this needs a face with a
+ * <p>Roboto rather than the layout engine's own test font, because this needs a face with a
  * real kern pair in a real label — {@code Ed} is the only one of the six main-menu mnemonics that has
  * one, which is exactly why the symptom looked like it belonged to {@code View} and {@code Window}.
  */
 public class StyleSpanKerningTest {
 
-    private static final String FONT = "/assets/crystalgui/ui/fonts/IBMPlexSans.ttf";
+    private static final String FONT = "/assets/crystalgui/ui/fonts/Roboto.ttf";
 
     @Test
     public void decorationOnlySpanDoesNotReshape() throws Exception {

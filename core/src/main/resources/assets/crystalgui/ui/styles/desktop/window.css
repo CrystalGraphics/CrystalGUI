@@ -27,12 +27,21 @@ window {
     /* Outside its edge, whatever outline it has: further in, the line is drawn over its buttons */
     outline-offset: 0;
     border-radius: var(--window-radius);
-    box-shadow: var(--window-shadow);
+    box-shadow: var(--window-shadow-inactive);
     background: var(--window-glass-tint);
     backdrop-filter: var(--window-glass) fallback(var(--window-bg));
     color: var(--window-fg);
     /* An app's theme starts here, below the desktop that :root gives the player's font */
     font-family: var(--font-ui);
+
+    &:state(active) {
+        box-shadow: var(--window-shadow);
+    }
+
+    /* Filling the screen there is nothing to cast one on */
+    &:is(:state(maximized), :state(fullscreen), :state(immersive)) {
+        box-shadow: none;
+    }
 
     &:state(maximized) {
         resize: none;

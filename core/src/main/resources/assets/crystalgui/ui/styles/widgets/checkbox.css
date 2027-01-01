@@ -2,6 +2,7 @@
  *
  *   checkbox              :checked, :disabled
  *     ::part(mark)        the square
+ *       ::part(tick)      the tick, an svg
  *     ::part(label)       the text
  *
  * A theme sets --checkbox-*.
@@ -24,6 +25,26 @@ checkbox {
         box-sizing: border-box;
         border-radius: var(--radius-small);
         background: var(--checkbox-mark-bg);
+        /* The tick's colour */
+        color: var(--checkbox-checked-fg);
+        /* The tick's time, so the box holds its colour while the stroke draws back */
+        transition: background-color var(--checkbox-tick-motion);
+    }
+
+    /* Hidden by its own dash until checked, then drawn from the short end, and drawn back the same way. A box
+       that appears checked is simply ticked: a transition has nothing to start from */
+    &::part(tick) {
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        /* One dash as long as the path (in Checkbox.java), pushed past the start by more than its round cap */
+        stroke-dasharray: 15 30;
+        stroke-dashoffset: 17;
+        transition: stroke-dashoffset var(--checkbox-tick-motion);
     }
 
     &:hover::part(mark) {
@@ -32,7 +53,10 @@ checkbox {
 
     &:checked::part(mark) {
         background: var(--checkbox-checked-bg);
-        overlay: shape("checkmark");
+    }
+
+    &:checked::part(tick) {
+        stroke-dashoffset: 0;
     }
 
     &:disabled::part(mark) {

@@ -1,5 +1,8 @@
 package com.crystalgui.desktop.window;
 
+import com.crystalgui.widget.media.UIMedia;
+import com.crystalgui.widget.layout.Tab;
+import com.crystalgraphics.media.CgMediaHost;
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgui.render.image.CgUiImage;
@@ -17,6 +20,9 @@ import com.crystalgui.ui.service.FullscreenHost;
 import com.crystalgui.desktop.manager.SessionRecord;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.motion.WindowGeometryTransition;
+import org.joml.Matrix4f;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
@@ -311,15 +317,116 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     /**
      * Asks for, or stops asking for, this window's picture on behalf of {@code by}: a window with glass is drawn
      * into a surface only while something wants it.
+     *
+     * <p>A minimised window goes live for it only a moment later, one window after another; until then it shows the
+     * picture kept from when it was minimised.</p>
      */
     public void wantPicture(Object by, boolean wanted) {
         if (wanted ? !pictureWanters.add(by) : !pictureWanters.remove(by)) return;
         if (wanted) repaint();
+        // NEVER NOW: a thumbnail says this as it is attached and detached, where the tree must not change
+        Desktop desktop = owner;
+        if (desktop != null && desktop.document() != null) {
+            int request = ++stageRequest;
+            double delay = pictureWanters.isEmpty() ? 0 : LIVE_AFTER + LIVE_APART * waitingToStage(desktop);
+            desktop.document().scheduler().after(desktop, delay, () -> {
+                if (request == stageRequest) syncStage();
+            });
+        }
+    }
+
+    /** Seconds before a minimised window goes live, past what shows it opening: re-attaching restyles all of it. */
+    private static final double LIVE_AFTER = 0.35;
+    /** Seconds between one window going live and the next, so their re-attaching never shares a frame. */
+    private static final double LIVE_APART = 0.1;
+
+    private int stageRequest;
+
+    /** The other windows about to go live. */
+    private int waitingToStage(Desktop desktop) {
+        int waiting = 0;
+        for (WindowFrame other : desktop.windowManager().registry().windows()) {
+            if (other != this && !other.staged && !other.pictureWanters.isEmpty()
+                    && other.record.state() == WindowState.HIDDEN) waiting++;
+        }
+        return waiting;
+    }
+
+    /** Minimised and on the desktop's preview stage: laid out and painted into its picture, shown nowhere. */
+    private boolean staged;
+
+    /** A minimised window is live while its picture is wanted: on the stage then, out of the tree otherwise. */
+    private void syncStage() {
+        boolean wanted = record.state() == WindowState.HIDDEN && !pictureWanters.isEmpty() && owner != null;
+        if (wanted && !staged && parent() == null) {
+            staged = true;
+            setLeaving(true);
+            owner.stage(this);
+        } else if (!wanted) {
+            unstage();
+        }
+    }
+
+    private void unstage() {
+        if (!staged) return;
+        captureVisibleSize();
+        staged = false;
+        UIElement stage = parentElement();
+        if (stage != null) stage.remove(this);
+    }
+
+    @Override
+    public boolean shownAsPicture() {
+        return staged;
+    }
+
+    @Override
+    public boolean pictureOnly() {
+        return staged;
     }
 
     @Override
     public boolean wantsPicture() {
         return minimizing || !pictureWanters.isEmpty();
+    }
+
+    /**
+     * Whether any of its content can be seen: someone wants its picture, or it has a box no other window covers. A
+     * window covers another only where its content area, which is opaque, holds all of the other's; its title bar
+     * is glass and hides nothing.
+     *
+     * <pre>{@code
+     * if (frame.isSeen()) animate(frame);
+     * }</pre>
+     *
+     * <p>Asks about windows, not the whole desktop: a closed desktop or one behind the game stops asking at all.</p>
+     */
+    public boolean isSeen() {
+        if (wantsPicture()) return true;
+        Box mine = content().box();
+        UIElement layer = parentElement();
+        if (mine == null) return false;
+        if (layer == null) return true;
+        for (UIElement sibling : layer.children()) {
+            if (sibling != this && sibling instanceof WindowFrame above && above.stackOrder() > stackOrder()
+                    && above.covers(mine)) return false;
+        }
+        return true;
+    }
+
+    /** Whether this window's opaque content area holds all of {@code under}. */
+    private boolean covers(Box under) {
+        Box whole = box(), mine = content().box();
+        if (whole == null || mine == null || isMinimizing()) return false;
+        ComputedStyle frame = computedStyle(), body = content().computedStyle();
+        if (frame.get(StylePropertyRegistry.OPACITY) < 1f || body.get(StylePropertyRegistry.OPACITY) < 1f
+                || body.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 != 0xFF) return false;
+        Matrix4f m = mine.localToWorld(), u = under.localToWorld();
+        // Turned or skewed, a rectangle test says nothing
+        if (m.m01() != 0f || m.m10() != 0f || u.m01() != 0f || u.m10() != 0f) return false;
+        return m.m30() <= u.m30() && m.m31() <= u.m31()
+                && m.m30() + mine.width() * m.m00() >= u.m30() + under.width() * u.m00()
+                && m.m31() + mine.height() * m.m11() >= u.m31() + under.height() * u.m11();
     }
 
     /** Its picture as it last painted, at rest; null before it first paints, or once nothing keeps it. */
@@ -795,6 +902,12 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         return adoptedChrome;
     }
 
+    /** The application's actions this window is currently hosting beside its buttons, or null. */
+    @Nullable
+    public UIElement adoptedActions() {
+        return adoptedActions;
+    }
+
     /** The drag handle. Exposed so a caller may add chrome of its own beside the title. */
     public UIElement titleBar() {
         return titleBar;
@@ -1236,6 +1349,36 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         return record.badge();
     }
 
+    /* The media of the application whose document this window shows; null for a window of the desktop's own */
+    @Nullable
+    private CgMediaHost media;
+    private boolean hushed;
+
+    /** For whatever shows another document's application in this window: what that plays is this window's. */
+    public void media(@Nullable CgMediaHost of) {
+        media = of;
+    }
+
+    /**
+     * Whether something in the window is playing aloud, and if so whether it has been muted from here: what a task
+     * bar marks it with.
+     */
+    public Tab.Sound sound() {
+        boolean playing = media != null ? media.audible() : UIMedia.audibleIn(this);
+        if (!playing) return Tab.Sound.NONE;
+        return (media != null ? media.muted() : hushed) ? Tab.Sound.MUTED : Tab.Sound.PLAYING;
+    }
+
+    /** Mutes what the window plays, or lets it be heard again; each player's own controls are left alone. */
+    public void muteSound(boolean on) {
+        if (media != null) {
+            media.muted(on);
+            return;
+        }
+        hushed = on;
+        UIMedia.hush(this, on);
+    }
+
     /** @see #badge() */
     public WindowFrame setBadge(@Nullable String nowBadge) {
         String cleaned = nowBadge == null || nowBadge.isEmpty() ? null : nowBadge;
@@ -1424,7 +1567,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
             minimizing = false;
             setLeaving(false);
         }
-        if (!active) leaveScreen(false);
+        if (!active) leaveScreen();
         if (active) setState(ACTIVE_STATE, true);
         else setState(ACTIVE_STATE, false);
     }
@@ -1703,6 +1846,34 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     @Override
     public boolean requestClose() {
+        closedOnItsOwn = true;
+        return askToClose();
+    }
+
+    /**
+     * {@link #requestClose} as one of several closed together: what a window on its own would be forgotten for, these
+     * are kept for.
+     *
+     * <pre>{@code
+     * for (WindowFrame frame : List.copyOf(windows)) frame.requestCloseWithOthers();   // "Close all windows"
+     * }</pre>
+     */
+    public boolean requestCloseWithOthers() {
+        closedOnItsOwn = false;
+        return askToClose();
+    }
+
+    /**
+     * Whether the last thing that asked it to close asked for it alone ({@link #requestClose}): false for one closed
+     * with others, and for one destroyed unasked, as a desktop taken down destroys its windows.
+     */
+    public boolean closedOnItsOwn() {
+        return closedOnItsOwn;
+    }
+
+    private boolean closedOnItsOwn;
+
+    private boolean askToClose() {
         if (record.state() == WindowState.DESTROYED) return false;
         if (record.policy() == WindowPolicy.HIDE_ON_CLOSE) {
             // Same ordering as minimise -- this hide is a continuation, so the panels are told now --
@@ -1788,7 +1959,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void hide() {
         if (record.state() != WindowState.VISIBLE) return;
-        leaveScreen(false);
+        leaveScreen();
         // BEFORE THE DETACH: a detached frame has no box, and its listeners ask for the bounds as it leaves.
         measureBounds();
         // FIRST, while this window is still the thing they are owned by and still has a box. Win32's
@@ -1828,6 +1999,26 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // state that had never moved. Detaching is the only part the parent can be trusted with; the
         // state is ours either way, and markHidden is idempotent so the layer path is unaffected.
         markHidden();
+        // Its preview may be up already
+        syncStage();
+    }
+
+    private boolean appearingInPlace;
+
+    /**
+     * Restores a minimised window where it belongs, with no flight from the taskbar: for one the user is already
+     * looking at, as a peeked one. Nothing for a window on screen.
+     *
+     * <pre>{@code
+     * frame.showInPlace();
+     * desktop.windowManager().activateByUser(frame);
+     * }</pre>
+     */
+    public void showInPlace() {
+        if (record.state() != WindowState.HIDDEN) return;
+        appearingInPlace = true;
+        show(true);
+        appearingInPlace = false;
     }
 
     /**
@@ -1841,13 +2032,15 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         }
         if (record.state() == WindowState.VISIBLE && parent() != null) return;
         if (owner == null) return;
+        unstage();
         minimizing = false;
         setLeaving(false);
         record.state(WindowState.VISIBLE);
         owner.reattach(this);
         // AFTER the reattach, because an animation writes styles and invalidateStyleMatch early-returns
         // on a detached element -- the classes would be set and never matched.
-        if (persisted) animator.playRestore();
+        if (appearingInPlace) appearingInPlace = false;
+        else if (persisted) animator.playRestore();
         else animator.playOpen();
         // AFTER this window is back, so they stack above it rather than being raised against a window
         // that is not on the layer yet. @see #hiddenWithOwner
@@ -1897,6 +2090,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     @Override
     public void dispose() {
         if (record.state() == WindowState.DESTROYED) return;
+        unstage();
         // BEFORE anything else: adopted chrome belongs to the content, so it goes home rather than being
         // destroyed with the window that borrowed it.
         releaseChrome();
@@ -2007,12 +2201,12 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * sheet made it.</p>
      */
     public float recordedWidth() {
-        return parent() == null || box() == null ? lastVisibleWidth : box().width();
+        return staged || parent() == null || box() == null ? lastVisibleWidth : box().width();
     }
 
     /** @see #recordedWidth() */
     public float recordedHeight() {
-        return parent() == null || box() == null ? lastVisibleHeight : box().height();
+        return staged || parent() == null || box() == null ? lastVisibleHeight : box().height();
     }
 
     private void captureVisibleSize() {
@@ -2129,37 +2323,21 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
             record.restoreWidth(current == null ? 0f : current.width());
             record.restoreHeight(current == null ? 0f : current.height());
         }
-        overDesktop(() -> {
-            UIDocument document = document();
-            if (!immersive || document == null) return;
-            setState(IMMERSIVE_STATE, true);
-            document.promoteBeneath(this);
-            applyMaximizedRect();
-        });
-        return () -> leaveScreen(true);
+        // At once: Fullscreen has the screen black while it happens
+        setState(IMMERSIVE_STATE, true);
+        document().promoteBeneath(this);
+        applyMaximizedRect();
+        return this::leaveScreen;
     }
 
-    private void leaveScreen(boolean animated) {
+    private void leaveScreen() {
         if (!immersive) return;
         immersive = false;
-        Runnable land = () -> {
-            UIDocument document = document();
-            if (document != null) document.demote(this);
-            setState(IMMERSIVE_STATE, false);
-            if (record.maximized()) applyMaximizedRect();
-            else applyRestoredRect();
-        };
-        if (animated) overDesktop(land);
-        else land.run();
-    }
-
-    private void overDesktop(Runnable change) {
-        setGeometryAnimating(true);
-        Runnable land = () -> {
-            setGeometryAnimating(false);
-            change.run();
-        };
-        if (!animator.playOverDesktop(land)) land.run();
+        UIDocument document = document();
+        if (document != null) document.demote(this);
+        setState(IMMERSIVE_STATE, false);
+        if (record.maximized()) applyMaximizedRect();
+        else applyRestoredRect();
     }
 
     /** Whether an element of it fills the screen, from the moment it asks. */
@@ -2555,7 +2733,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void minimize() {
         if (record.state() != WindowState.VISIBLE) return;
-        leaveScreen(false);
+        leaveScreen();
         // DEACTIVATED ON THE PRESS, not when the animation lands. Every window manager treats a minimise
         // as having happened the moment it is asked for and animates a window that has logically already
         // gone; deferring the state with the detach made the whole of it 400ms late, so the caption
@@ -2842,10 +3020,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     public void pressBlocked(UIElement modal) {
         Desktop desktop = desktop();
         if (desktop != null) desktop.windowManager().activate(this, false, true);
-        // THE FRAME KNOWS WHAT A DIALOG IS and the engine does not -- `desktop` sits above
-        // `widget.overlay`, so this is the legal direction for the type check, and it is why the hook
-        // is on the SCOPE rather than on the modal.
-        if (modal instanceof Dialog dialog) dialog.pulse();
     }
 
     /**

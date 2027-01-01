@@ -70,7 +70,7 @@ public class WorkspaceTreeSourceTest {
         }
     }
 
-    /** Its arrow opens nothing. One not read yet has it, as nobody knows, and so has one a new file is being named in. */
+    /** Its arrow opens nothing, unless a new file is being named in it. */
     @Test
     public void onlyAFolderWithSomethingInItOpens() {
         CgPath folder = CgPath.of(PROJECT, "empty");
@@ -80,11 +80,7 @@ public class WorkspaceTreeSourceTest {
         source.children(CgPath.of(PROJECT, ""));
         settle();
         assertTrue(source.isDirectory(folder));
-        assertTrue("not read yet", source.hasChildren(folder));
-
-        source.children(folder);
-        settle();
-        assertFalse("read, and empty", source.hasChildren(folder));
+        assertFalse("the project's copy says it is empty, unopened", source.hasChildren(folder));
         assertTrue("still a folder", source.isDirectory(folder));
 
         source.beginPendingNew(folder, false);

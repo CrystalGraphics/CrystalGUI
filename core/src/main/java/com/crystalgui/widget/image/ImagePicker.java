@@ -1,5 +1,6 @@
 package com.crystalgui.widget.image;
 
+import com.crystalgraphics.media.image.codec.CgImageFormat;
 import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgraphics.media.image.frames.CgImageFrames;
 import com.crystalgraphics.media.image.codec.CgDecodeRequest;
@@ -26,6 +27,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
+import com.crystalgui.ui.input.keymap.KeyStroke;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.service.LinkedPicture;
 import com.crystalgui.ui.service.TransferFiles;
@@ -45,6 +47,9 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
@@ -85,6 +90,7 @@ public class ImagePicker extends UIElement {
     /** The largest side a preview is shown at: a screenshot's own pixels are more than the page draws. */
     private static final int PREVIEW_SIDE = 1024;
     private static final float MAX_ZOOM = 8f;
+    private static final List<String> COMMON_FORMATS = List.of("PNG", "JPEG", "GIF", "WebP", "AVIF", "SVG");
 
     public final Signal.Value<PickedImage> onPicked = new Signal.Value<>();
     public final Signal.Action onCancelled = new Signal.Action();
@@ -159,11 +165,6 @@ public class ImagePicker extends UIElement {
     private void buildWell() {
         well.append(part("image-picker-glyph"));
         well.append(text("Drop a picture here", "image-picker-title"));
-        UIElement keys = part("image-picker-keys");
-        keys.append(text("or press", "image-picker-note"));
-        keys.append(text("Ctrl V", "image-picker-key"));
-        keys.append(text("to paste", "image-picker-note"));
-        well.append(keys);
         UIElement ways = part("image-picker-ways");
         if (CgFileDialog.isAvailable()) {
             Button choose = new Button("Choose file\u2026");
@@ -171,8 +172,9 @@ public class ImagePicker extends UIElement {
             choose.onPressed.connect(this::chooseFile);
             ways.append(choose);
         }
-        Button paste = new Button("Paste from clipboard");
+        Button paste = new Button("Paste");
         paste.addClass("image-picker-paste");
+        paste.append(text(KeyStroke.parse("Mod+V").toString(), "image-picker-key"));
         paste.onPressed.connect(this::paste);
         ways.append(paste);
         well.append(ways);
@@ -186,9 +188,24 @@ public class ImagePicker extends UIElement {
         wait.append(stop);
         well.append(wait);
         well.append(refused);
-        well.append(text(CgImageTypes.names() + "\nat least " + rules.minSide() + " px, up to "
-                + (rules.maxBytes() >> 20) + " MB", "image-picker-limits"));
+        well.append(formats());
+        well.append(text("At least " + rules.minSide() + " px, up to " + (rules.maxBytes() >> 20) + " MB",
+                "image-picker-limits"));
         append(well);
+    }
+
+    /** A tag for each format taken: the ones people meet most first, the rest as the engine lists them. */
+    private UIElement formats() {
+        List<String> titles = new ArrayList<>();
+        for (CgImageFormat format : CgImageFormat.values()) titles.add(format.title());
+        titles.add("SVG");
+        titles.sort(Comparator.comparingInt(title -> {
+            int at = COMMON_FORMATS.indexOf(title);
+            return at < 0 ? COMMON_FORMATS.size() : at;
+        }));
+        UIElement formats = part("image-picker-formats");
+        for (String title : titles) formats.append(text(title, "image-picker-format"));
+        return formats;
     }
 
     private void buildCrop() {

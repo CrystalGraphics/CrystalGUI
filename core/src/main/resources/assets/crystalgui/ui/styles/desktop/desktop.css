@@ -31,6 +31,15 @@ desktop {
     }
 }
 
+/* Where a minimised window is laid out while a preview shows it. Nothing on it reaches the screen. */
+.desktop-preview-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
 .desktop-windows {
     position: relative;
     width: 100%;

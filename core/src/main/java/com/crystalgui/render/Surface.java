@@ -70,6 +70,11 @@ public final class Surface {
             return false;
         }
 
+        /** Whether it is painted into its surface and composited nowhere: a minimised window while a preview shows it. */
+        default boolean pictureOnly() {
+            return false;
+        }
+
         /**
          * Whether its picture is always shown over a background of its own, so glass over nothing in it stays
          * see-through. False: glass there is its filter's {@code fallback()}.
@@ -222,6 +227,33 @@ public final class Surface {
         Pictured last = was.last == null ? was : new Pictured(was.x0, was.y0, was.x1, was.y1, was.width, was.height,
                 was.left, was.top, null, null);
         drawn = new Pictured(x0, y0, x1, y1, width, height, fromLeft, fromTop, layer.texture(), last);
+    }
+
+    /**
+     * Notices a surface's picture changing, for an element that draws it: drawn again, or a held one landing, neither
+     * of which that element's box sees.
+     *
+     * <pre>{@code
+     * private final Surface.Watch shown = new Surface.Watch();
+     * // each frame, then paintsDynamically() can answer false
+     * if (shown.changed(window.surface())) repaint();
+     * }</pre>
+     */
+    public static final class Watch {
+        private Surface surface;
+        private Pictured drawn;
+        private CgGraphTexture texture;
+
+        /** Whether {@code now} shows anything other than at the last call. */
+        public boolean changed(@Nullable Surface now) {
+            Pictured drawnNow = now == null ? null : now.drawn;
+            CgGraphTexture textureNow = now == null ? null : now.layer.texture();
+            if (now == surface && drawnNow == drawn && textureNow == texture) return false;
+            surface = now;
+            drawn = drawnNow;
+            texture = textureNow;
+            return true;
+        }
     }
 
     /** Whether it holds a picture to draw: drawn at least once, and not freed. */

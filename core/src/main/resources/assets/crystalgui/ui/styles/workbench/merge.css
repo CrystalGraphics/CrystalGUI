@@ -1,9 +1,7 @@
 /* When a file changed in two places: the question, and the view that merges them.
  *
- *   dialog.conflict-dialog
- *     .conflict-message
- *     .conflict-editor            who else has the file open
- *     .dialog-actions
+ *   dialog.confirmation.conflict-dialog
+ *   dialog.confirmation.merge-dialog
  *
  *   mergeview
  *     .merge-toolbar
@@ -15,23 +13,22 @@
  *         .merge-editor
  */
 
-.conflict-dialog {
-    width: 680px;
+/* Four answers in a row */
+dialog.confirmation.conflict-dialog {
+    width: 480px;
 }
 
-.conflict-message {
-    width: 100%;
-    color: var(--dialog-fg);
-}
-
-.conflict-editor {
-    width: 100%;
-    color: var(--fg-secondary);
+/* Most of the window: three editors side by side, on heavier glass than a small card's */
+dialog.confirmation.merge-dialog {
+    backdrop-filter: var(--confirmation-wide-glass);
+    width: 92%;
+    height: 86%;
 }
 
 mergeview {
-    width: 1800px;
-    height: 1040px;
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
     display: flex;
     flex-direction: column;
 }
@@ -43,13 +40,14 @@ mergeview {
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    padding-bottom: 12px;
+    padding: 4px 0 12px;
 }
 
 .merge-status {
     width: 0;
     flex-grow: 1;
-    color: var(--fg-secondary);
+    color: var(--confirmation-detail-fg);
+    font-size: var(--font-size-caption);
     white-space: pre;
     text-overflow: ellipsis;
 }
@@ -58,10 +56,48 @@ mergeview {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+
+    > button {
+        padding: 4px 12px;
+        border: var(--border-width) solid var(--confirmation-button-border);
+        background: transparent;
+        font-size: var(--font-size-caption);
+
+        &:hover {
+            border-color: var(--confirmation-button-hover-border);
+            background: var(--confirmation-button-bg);
+        }
+
+        &:disabled {
+            opacity: 0.4;
+        }
+    }
 }
 
-.merge-panes,
+/* One surface for the three, so they read as one file in three states */
+.merge-panes {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: var(--radius-control);
+    background: var(--editor-bg);
+    overflow: hidden;
+
+    /* Wide enough to grab, with no gap between the editors */
+    > .split-divider {
+        width: 3px;
+        background: var(--border-base);
+
+        &:hover,
+        &:active {
+            background: var(--accent);
+        }
+    }
+}
+
 .merge-pane,
 .merge-editor {
     width: 100%;
@@ -76,15 +112,23 @@ mergeview {
 
 .merge-pane-title {
     width: 100%;
-    height: 32px;
     box-sizing: border-box;
-    padding-left: 8px;
-    padding-bottom: 4px;
-    color: var(--fg-secondary);
-    font-size: var(--font-size-body);
+    padding: 8px 12px;
+    border-bottom: var(--border-width) solid var(--border-base);
+    background: var(--surface-raised);
+    color: var(--confirmation-fg);
+    font-size: var(--font-size-caption);
+    font-weight: 600;
 }
 
-.conflict-message,
-.conflict-editor {
-    user-select: text;
+/* Three bars beside two lines of code are noise: each shows while its editor is pointed at */
+.merge-editor::part(v-scroller),
+.merge-editor::part(h-scroller) {
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+}
+
+.merge-editor:hover::part(v-scroller),
+.merge-editor:hover::part(h-scroller) {
+    opacity: 1;
 }

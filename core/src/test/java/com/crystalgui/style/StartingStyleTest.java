@@ -49,6 +49,26 @@ public class StartingStyleTest extends UiDocumentTestBase {
         assertEquals(1f, opacity(toast), 0.001f);
     }
 
+    /** A menu's first frames can take longer than its fade: it waits to be seen until one was quick. */
+    @Test
+    public void aFadeInWaitsForAQuickFrame() {
+        document.styles().animations().holdSlowStarts(() -> true);
+        UIElement toast = show(".toast { opacity: 1; transition: opacity 100ms linear; }"
+                + " @starting-style { .toast { opacity: 0; } }");
+        for (int slow = 0; slow < 2; slow++) {
+            now += 200_000_000L;
+            frame();
+            assertTrue("shown before a quick frame", opacity(toast) < 0.05f);
+        }
+        now += 8_000_000L;
+        frame();
+        assertTrue("began at its start", opacity(toast) < 0.2f);
+        now += 50_000_000L;
+        frame();
+        // 9 ms in, and at most a thirtieth of a second more
+        assertEquals(0.42f, opacity(toast), 0.05f);
+    }
+
     @Test
     public void theNestedFormReadsToo() {
         UIElement toast = show(".toast { opacity: 1; transition: opacity 1s linear; @starting-style { opacity: 0; } }");

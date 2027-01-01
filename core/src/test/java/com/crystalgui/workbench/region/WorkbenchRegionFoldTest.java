@@ -73,7 +73,7 @@ public class WorkbenchRegionFoldTest extends UiDocumentTestBase {
         assertEquals(176f, regions.host(DockRegion.SIDEBAR).box().width(), 1f);
         for (UIElement each : regions.root().composedSubtree()) {
             if (each instanceof SplitView split && split.getOrientation() == SplitView.Orientation.HORIZONTAL
-                    && split.paneCount() == 2) {
+                    && split.paneCount() == 3) {
                 split.setPercentageAt(0, 10f);
             }
         }

@@ -3,8 +3,9 @@
  *   imagepicker                  :state(chosen), :state(fixed) kept as it is, :state(refused), :state(drop-target),
  *                                :state(fetching) a pasted address downloading
  *     .image-picker-well
- *       .image-picker-glyph, .image-picker-title, .image-picker-keys (.image-picker-key),
- *       .image-picker-ways (.image-picker-choose, .image-picker-paste), .image-picker-refusal, .image-picker-limits
+ *       .image-picker-glyph, .image-picker-title,
+ *       .image-picker-ways (.image-picker-choose, .image-picker-paste (.image-picker-key)), .image-picker-refusal,
+ *       .image-picker-formats (.image-picker-format), .image-picker-limits
  *       .image-picker-fetching   while fetching: .image-picker-fetching-name, progressbar, amount, .image-picker-stop
  *     .image-picker-crop-row
  *       .image-picker-stage      the picture, under .image-picker-hole
@@ -28,7 +29,7 @@ imagepicker {
         white-space: pre;
     }
 
-    .image-picker-note,
+    .image-picker-format,
     .image-picker-limits {
         color: var(--fg-secondary);
         font-size: var(--font-size-caption);
@@ -71,18 +72,24 @@ imagepicker {
         font-weight: 600;
     }
 
-    .image-picker-keys {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 6px;
+    /* Paste's shortcut, after its words; no taller than they are, so both buttons stay one height */
+    .image-picker-key {
+        margin-left: 8px;
+        font-family: var(--font-mono);
+        font-size: var(--font-size-caption);
+        color: var(--fg-secondary);
+    }
+
+    /* A key and a format, each an outline set into the well */
+    .image-picker-key,
+    .image-picker-format {
+        padding: 2px 8px;
+        border: var(--border-width) solid var(--image-picker-well-edge);
+        border-radius: var(--radius-small);
     }
 
     .image-picker-key {
-        padding: 1px 8px 3px;
-        border-radius: var(--radius-control);
-        background: var(--image-picker-key-bg);
-        font-family: var(--font-mono);
+        padding: 0 6px;
     }
 
     /* The ways to bring a picture that need no drag */
@@ -97,8 +104,18 @@ imagepicker {
         }
     }
 
-    .image-picker-limits {
+    /* What is taken, a tag each, in two short rows rather than a sentence */
+    .image-picker-formats {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        max-width: 330px;
         margin-top: 16px;
+    }
+
+    .image-picker-limits {
         text-align: center;
     }
 
@@ -136,8 +153,8 @@ imagepicker {
         }
 
         .image-picker-title,
-        .image-picker-keys,
         .image-picker-ways,
+        .image-picker-formats,
         .image-picker-limits {
             display: none;
         }

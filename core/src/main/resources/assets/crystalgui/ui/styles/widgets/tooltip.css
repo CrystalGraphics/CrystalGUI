@@ -31,6 +31,13 @@ tooltip {
         opacity: 1;
     }
 
+    /* It was display: none until now, which has no value to fade from */
+    @starting-style {
+        &:state(shown) {
+            opacity: 0;
+        }
+    }
+
     &:state(above),
     &:state(beside) {
         margin-top: 0;
@@ -93,4 +100,9 @@ tooltip.dock-tab-tip::part(label) {
 
 tooltip.delayed {
     tooltip-delay: 0.5s;
+}
+
+/* The whole of a cut-off text */
+tooltip.overflow-tip {
+    tooltip-delay: 0.25s;
 }

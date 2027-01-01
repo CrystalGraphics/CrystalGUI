@@ -347,8 +347,7 @@ it; `disconnectAll()` mid-emit stops delivery at once and defers the removal.
 
 ### What stays per-frame
 
-Incremental work, never a poll for change: `WorkspaceTreeSource.indexStep` walks a few directories a frame from
-`Workbench.tick`. `fileTree.loadProjects()` is a retry until the client's session opens; its latch is set on the
+Incremental work, never a poll for change. `fileTree.loadProjects()` is a retry until the client's session opens; its latch is set on the
 attempt, so never call it from `onWindowChanged`.
 
 ## Notifications and status
@@ -473,9 +472,15 @@ in `WorkspaceBinding`. Permission is checked on the server thread and disk work 
 another `FsHello.VERSION` is refused everything (`VERSION_MISMATCH`): bump it when a message changes.
 
 **Following a project.** `FsMethods.SUBSCRIBE` answers a `ProjectDelta`: the whole tree, or only what changed since
-the epoch and revision of the copy the client holds. Each file carries its content hash, and `fs/projectChanged`
-pushes further deltas until `UNSUBSCRIBE`. On the server `ProjectManager` keeps one tree per project that somebody
-follows, and watches no other. `RENAME_PROJECT` changes a project's name, not its id; `DELETE_PROJECT` moves its
+the epoch and revision of the copy the client holds, and `fs/projectChanged` pushes further deltas until
+`UNSUBSCRIBE`. Each file carries its content hash, or an empty one where the server has not read it yet: a first read
+hashes for a moment, sends the tree, and fills the rest in with later deltas. Hashes are kept under the server's
+`.crystal/hashes` by size and time, so an unchanged file is read once. A hash arriving is not a change to the file. On the server `ProjectManager` keeps one tree per project that somebody
+follows, and watches no other.
+
+**The tree is a view of the copy.** `WorkspaceTreeSource` follows every project listed, reads a folder from its
+`ProjectCopy` the first time it is asked for, and lists no folder over the wire. `knownFiles()` is every file of those
+copies, rebuilt only when `indexRevision()` moves, which a file's contents changing does not do. `RENAME_PROJECT` changes a project's name, not its id; `DELETE_PROJECT` moves its
 folder to `.deleted`.
 
 A tab's input need not be a file: it is a `Resource` with a scheme (VS Code's `URI`, IntelliJ's `VirtualFile`).
@@ -716,10 +721,15 @@ Starting the editor brings back the projects it was closed with. Kept by the cli
 |---|---|
 | One window of several is closed | the others |
 | The last window is closed | that one |
+| Several are closed together (*Close all windows*) | all of them |
+| A window switches to another project | the new one |
 | The game quits, or the server is left | every one that had a window |
 | *Close Project*, or the project is deleted | not that one |
 
 The first welcome window of a run is what reopens them, so a launch that names a project opens only that one.
+
+An application is told its window was closed on its own by `Application.dismissed()`, before `dispose`. A window
+closed with others is closed with `WindowFrame.requestCloseWithOthers()`; a desktop taken down asks nothing.
 
 ### What a project declares
 
@@ -734,7 +744,7 @@ A name resolves only within its own project. `SourceAnalyzer` and `ScriptCompile
 ### A project's icon
 
 `.crystal/icon` in the project, and `icon_dark` for dark themes: SVG, PNG, APNG, GIF, WebP, JPEG or BMP, at most
-10 MB, 16 to 512 pixels on a side and 256 MB with every frame unpacked (a large animation streams, so it is never held whole). One that breaks a rule is left out and the
+10 MB, 16 to 1024 pixels on a side and 1 GB with every frame unpacked (a large animation streams, so it is never held whole). One that breaks a rule is left out and the
 server's log says why. `.crystal` shows in the tree like any folder.
 
 ```java
@@ -793,7 +803,9 @@ its identity.
 
 VS Code's `EditorPane`, IntelliJ's `FileEditor`: `setInput` / `clearInput` / `onVisible` / `onHidden`, with
 `writeViewState` / `readViewState` keyed by the framework. **A pane holds no per-input state except view state**: two
-tabs of one type in one group share the instance. `DockPaneProvider.accepts` + `priority()` choose between two
+tabs of one type in one group share the instance, **except a tab heard when left** (`UIMedia.audibleIn`), which keeps
+its pane until it is shown again or closed, while the next tab gets another. Its tab wears a speaker
+(`Tab.setSound`), pressed to mute what is in it (`UIMedia.hush`). `DockPaneProvider.accepts` + `priority()` choose between two
 providers for one input, whatever the registration order.
 
 ### How it is wired
@@ -926,6 +938,9 @@ workbench.open(input, DockPlacement.side(SPLIT_RIGHT),
   the restored session's tabs have theirs.
 - `ApplicationKind.Builder.resumes(ProjectWindows::resumable)`: a launch that names nothing opens what was left, with
   one loading window of the right size from the start.
+- A loading window shows how the application looks, from a window of it that is open or the last one closed
+  (`LastLook`). A title bar borrowed that way leaves out what was marked `WindowChrome.OWN_PART_CLASS`, and
+  `ApplicationKind.Builder.loadingName(ProjectCaption::of)` puts the opening project's icon and name there.
 
 ### Split: one document, a view per pane
 

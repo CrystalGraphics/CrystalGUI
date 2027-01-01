@@ -437,8 +437,8 @@ booleancontrol {
 
     checkbox:checked::part(mark) {
         background: transparent;
-        overlay: shape("checkmark");
-        color: var(--checkbox-checked-fg);
+        /* On the clear box, the tick is the fill's colour */
+        color: var(--checkbox-checked-bg);
     }
 
     checkbox:hover::part(mark) {
@@ -472,10 +472,6 @@ maskcontrol {
 
         &::part(mark) {
             background: var(--config-field-bg);
-        }
-
-        &:checked::part(mark) {
-            overlay: shape("checkmark");
         }
 
         &:hover::part(mark) {

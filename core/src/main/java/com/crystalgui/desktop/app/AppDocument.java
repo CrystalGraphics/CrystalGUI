@@ -5,9 +5,11 @@ import com.crystalgui.application.Application;
 
 import com.crystalgui.application.ApplicationDocument;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -134,6 +136,8 @@ public final class AppDocument implements ApplicationDocument {
         this.health = new AppHealth(backend, () -> name);
         // What the pointer looks like over a window is what the shell shows there, asked of this document.
         document.input().presentsCursor(false);
+        // An application is opened by somebody asking for it: that is its user's first act in it
+        document.userActivate();
     }
 
     /** Where the focus owner's text caret was at the last commit, in the document's surface pixels, or null. */
@@ -281,6 +285,24 @@ public final class AppDocument implements ApplicationDocument {
         popupPortals.remove(gone);
     }
 
+    /** How long after nothing shows it an application keeps painting: past a hitch, short of being noticed. */
+    private static final long UNSEEN_NANOS = 250_000_000L;
+    /** When something last showed it; ahead at first, so a new application paints before anything has asked. */
+    private volatile long seenNanos = System.nanoTime() + 2_000_000_000L;
+
+    /** Something on screen shows this application this frame. Any thread. */
+    void seen() {
+        seenNanos = System.nanoTime();
+    }
+
+    /**
+     * Whether this application needs painting: something showed it lately, or it has a popup or a tooltip open, which
+     * shows wherever its window is. Its document still runs while unseen. The application's thread.
+     */
+    public boolean isSeen() {
+        return System.nanoTime() - seenNanos < UNSEEN_NANOS || document.hasTopLayerContent();
+    }
+
     public UIDocument document() {
         return document;
     }
@@ -298,7 +320,11 @@ public final class AppDocument implements ApplicationDocument {
      * the wait serves the application's {@link #callShell} requests.
      */
     public <T> T ask(Supplier<T> work) {
-        if (document.isCurrent()) return work.get();
+        if (document.isCurrent()) {
+            try (UIDocument.Running ignored = document.makeCurrent()) {
+                return work.get();
+            }
+        }
         CompletableFuture<T> done = new CompletableFuture<>();
         waiting = true;
         try {
@@ -593,9 +619,19 @@ public final class AppDocument implements ApplicationDocument {
     }
 
     @Override
-    public void suspend(boolean suspended) {
-        backend.suspend(suspended);
+    public synchronized void suspend(boolean suspended) {
+        this.suspended = suspended;
+        backend.suspend(suspended && previews.isEmpty());
     }
+
+    /** Frames a suspended document while {@code by} shows its picture: a minimised window's preview. Any thread. */
+    synchronized void preview(Object by, boolean shown) {
+        if (shown ? !previews.add(by) : !previews.remove(by)) return;
+        backend.suspend(suspended && previews.isEmpty());
+    }
+
+    private boolean suspended;
+    private final Set<Object> previews = new HashSet<>();
 
     /** What the application is called in a fault's report. */
     @Override
@@ -670,6 +706,8 @@ public final class AppDocument implements ApplicationDocument {
     void stoppedWorking() {
         stoppedWorking = true;
         showHealth();
+        // Its page stays up to be looked at, but nothing of it goes on
+        document.end();
     }
 
     boolean isStoppedWorking() {
@@ -686,11 +724,14 @@ public final class AppDocument implements ApplicationDocument {
 
     /** The shell's thread: dims or restores the windows to match what the document is doing. */
     void showHealth() {
-        ghost = health.state() != AppHealth.State.RESPONDING ? "(Not responding)"
+        String now = health.state() != AppHealth.State.RESPONDING ? "(Not responding)"
                 : stoppedWorking ? "(Stopped working)" : "";
+        boolean changed = !now.equals(ghost);
+        ghost = now;
         for (WindowFrame frame : frames) {
-            frame.setGhosted(ghost);
-            repaintPortals(frame.content());
+            frame.setGhosted(now);
+            // Asked every frame: a portal repainted each time would redraw its window each time
+            if (changed) repaintPortals(frame.content());
         }
     }
 
@@ -723,5 +764,7 @@ public final class AppDocument implements ApplicationDocument {
         });
         popupPortals.clear();
         backend.close();
+        // An owned backend has ended it already; one that shares the shell's thread has not
+        document.end();
     }
 }

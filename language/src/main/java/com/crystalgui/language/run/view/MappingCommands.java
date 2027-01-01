@@ -4,6 +4,7 @@ import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.command.Command;
+import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.notify.Notifications;
@@ -95,23 +96,37 @@ public final class MappingCommands {
      * simply reads as unavailable on a host with nothing to remap.</p>
      */
     public static void register(Commands registry, WorkbenchContext workbench) {
-        MappingCommands commands = new MappingCommands(workbench);
+        LIVE.put(workbench, new MappingCommands(workbench));
+        registry.contribute(MappingCommands.class, MappingCommands::declare);
+    }
+
+    private static final PerWorkbench<MappingCommands> LIVE = new PerWorkbench<>();
+
+    private static void declare(Commands registry) {
         registry.register(Command.of(REMAP, "Remap to Readable Names")
                 // ITS OWN GROUP, so a separator falls between it and Find. It is not one of the editor's
                 // text operations -- it is a transformation of the whole file, and the menu should not
                 // read as though it were the next thing along from "Replace".
                 .menu(MenuId.MAIN_EDIT, "6_remap", 10)
-                .menu(MenuId.EDITOR_CONTEXT.at("4_code", 30).shownWhen(context -> EditorTabCommands.hasFile(context) && commands.canRemap()))
+                .menu(MenuId.EDITOR_CONTEXT.at("4_code", 30).shownWhen(context -> EditorTabCommands.hasFile(context) && canRemapAt(context)))
                 // NO DEFAULT BINDING. Neither reference has a chord for this, and inventing one risks
                 // losing silently to an existing binding -- the hazard ScriptCommands already names in
                 // its own choice of accelerators. A keymap can add one; the command cannot take one back.
-                .enabledWhen(context -> commands.canRemap())
-                .run(context -> commands.remap()));
+                .enabledWhen(MappingCommands::canRemapAt)
+                .run(context -> {
+                    MappingCommands here = LIVE.at(context);
+                    if (here != null) here.remap();
+                }));
     }
 
-    /** Removes it — for a host that is torn down, and for a test that must not leak registrations. */
-    public static void unregister(Commands registry) {
-        registry.unregister(REMAP);
+    private static boolean canRemapAt(CommandContext context) {
+        MappingCommands here = LIVE.at(context);
+        return here != null && here.canRemap();
+    }
+
+    /** Lets {@code workbench} go, as it closes. */
+    public static void forget(WorkbenchContext workbench) {
+        LIVE.remove(workbench);
     }
 
     /**

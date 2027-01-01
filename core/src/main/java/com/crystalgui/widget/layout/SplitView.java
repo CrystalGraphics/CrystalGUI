@@ -159,6 +159,7 @@ public class SplitView extends UIElement implements MinimumSize {
         float minPx;
         float maxPx = Float.MAX_VALUE;
         boolean snap;
+        boolean shown = true;
 
         Pane(UIElement element, float weight) {
             this.element = element;
@@ -732,6 +733,7 @@ public class SplitView extends UIElement implements MinimumSize {
         boolean along = vertical == isVertical();
         float size = 0f;
         for (Pane pane : panes) {
+            if (!pane.shown) continue;
             float floor = cssLimitPx(pane, 0f, vertical, true, 0f);
             // A PANE'S OWN LIMIT is on the split's axis only.
             if (along) floor = Math.max(floor, pane.minPx);
@@ -831,6 +833,32 @@ public class SplitView extends UIElement implements MinimumSize {
 
     /** Pushes the split into the panes' flex weights. IMPORTANT origin because this is runtime state
      * a stylesheet has no business overriding — same reasoning as {@link Slider}'s fill/spacer. */
+    /**
+     * Hides a pane and the divider beside it, or brings them back. What the pane holds stays in the document, so
+     * nothing restarts and nothing else is moved.
+     *
+     * <pre>{@code
+     * split.setWeights(0f, 1f).setPaneShown(0, false);      // pane 1 fills the split
+     * split.setWeights(0.2f, 0.8f).setPaneShown(0, true);
+     * }</pre>
+     *
+     * <p>Give a hidden pane weight 0 and the shown ones weights adding up to 1, so a drag measures against what is on
+     * screen.</p>
+     */
+    public SplitView setPaneShown(int index, boolean shown) {
+        Pane pane = panes.get(index);
+        if (pane.shown == shown) return this;
+        pane.shown = shown;
+        boolean before = false;
+        for (int i = 0; i < panes.size(); i++) {
+            Pane each = panes.get(i);
+            each.element.setDisplayed(each.shown);
+            if (i > 0) dividers.get(i - 1).setDisplayed(each.shown && before);
+            before |= each.shown;
+        }
+        return this;
+    }
+
     private void applySplit() {
         for (Pane pane : panes) {
             float weight = pane.weight;

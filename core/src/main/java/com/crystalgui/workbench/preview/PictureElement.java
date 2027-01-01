@@ -4,11 +4,13 @@ import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.api.paint.pattern.CgGrid;
 import com.crystalgraphics.api.texture.CgSampler;
+import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.media.image.CgImage;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.box.BoxPainter;
 import com.crystalgui.widget.display.UIImage;
 
 import java.util.Arrays;
@@ -43,6 +45,10 @@ final class PictureElement extends UIImage {
     /** The size of it drawn, and the last one the others were let go for. */
     @Nullable
     private CgImage drawnAs, keptFor;
+
+    /** Kept from paint to paint, for where the sheet rounds it. */
+    @Nullable
+    private CgCornerRadii corners;
 
     /** The shape marked over a drawing: the corners of its box, in viewBox units. Null for none. */
     @Nullable
@@ -142,7 +148,13 @@ final class PictureElement extends UIImage {
         if (squares >>> 24 != 0) {
             out.fill(0f, 0f, width, height, CgGrid.checker(squares, 0).cell(canvas == null ? SQUARE : SQUARE / canvas.getZoom()));
         }
+        corners = BoxPainter.contentCorners(box, computedStyle(), corners);
+        if (corners != null) {
+            out.save();
+            out.clip(0f, 0f, width, height, corners);
+        }
         out.image(drawn, 0f, 0f, width, height);
+        if (corners != null) out.restore();
         paintOutline(out, width, height);
         if (canvas != null && canvas.isGridShown() && close) out.fill(0f, 0f, width, height, GRID.width(1f / out.deviceScale()));
         if (out.incompleteDraws() != loading) repaint();

@@ -64,6 +64,7 @@ import java.util.StringJoiner;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * A parsed LSS-subset stylesheet: an ordered list of {@link StyleRule}s, bucket-indexed by the
@@ -1078,19 +1079,59 @@ public final class StyleSheet {
 
     private void index(StyleRule rule) {
         CompoundSelector subject = rule.selector().subject();
+        if (file(rule, ordinary, slotted) && subject.canBeHost()) ofHost.add(rule);
+        invalidation.add(rule.selector(), rule.scope());
+        sharingTests.add(rule.selector(), rule.scope());
+    }
+
+    /** Files {@code rule} by what chooses its element; whether it went under {@code ordinary}. */
+    private static boolean file(StyleRule rule, Buckets ordinary, Buckets slotted) {
+        CompoundSelector subject = rule.selector().subject();
         SimpleSelector pseudo = subject.pseudoElement();
         if (pseudo != null && pseudo.kind() == SimpleSelector.Kind.SLOTTED) {
             slotted.add(rule, pseudo.list().selectors().get(0).subject().simple());
-        } else {
-            // BEFORE THE PSEUDO-ELEMENT ONLY: a ::part() rule is looked up with its HOST's keys. In
-            // `::part(pre-icon).mine` the class is the part's, and a rule filed under it was never
-            // found, so an icon was not drawn. Only a part rule with no host shows this, as a host's own class is a
-            // key of the host.
-            ordinary.add(rule, subject.simple());
-            if (subject.canBeHost()) ofHost.add(rule);
+            return false;
         }
-        invalidation.add(rule.selector(), rule.scope());
-        sharingTests.add(rule.selector(), rule.scope());
+        // BEFORE THE PSEUDO-ELEMENT ONLY: a ::part() rule is looked up with its HOST's keys. In
+        // `::part(pre-icon).mine` the class is the part's, and a rule filed under it was never
+        // found, so an icon was not drawn. Only a part rule with no host shows this, as a host's own class is a
+        // key of the host.
+        ordinary.add(rule, subject.simple());
+        return true;
+    }
+
+    /**
+     * Which elements a rule under any of these {@code @media} conditions could choose, or null where this sheet has
+     * none. By the keys rules are found by alone: it may say yes to an element no rule goes on to match, and never no
+     * to one a rule does.
+     *
+     * <pre>{@code
+     * Predicate<Styleable> reached = sheet.underMedia(Set.of("(max-width: 800px)"));
+     * if (reached != null && reached.test(element)) engine.markDirty(element);
+     * }</pre>
+     */
+    @Nullable
+    public Predicate<Styleable> underMedia(Collection<String> conditions) {
+        current();
+        Buckets own = new Buckets(), slot = new Buckets();
+        boolean hosts = false;
+        for (StyleRule rule : rules) {
+            String media = rule.media();
+            if (media == null || conditions.stream().noneMatch(media::contains)) continue;
+            if (file(rule, own, slot)) hosts |= rule.selector().subject().canBeHost();
+        }
+        if (own.empty && slot.empty) return null;
+        boolean forHosts = hosts;
+        return element -> {
+            Styleable of = element.generatedFor() != null ? element.generatedFor() : element;
+            Styleable host = of.shadowHost(), behind = element.backdropOf();
+            return !own.candidatesFor(of).isEmpty()
+                    // A ::part() rule is filed under its host's keys
+                    || host != null && !own.candidatesFor(host).isEmpty()
+                    || behind != null && !own.candidatesFor(behind).isEmpty()
+                    || of.slottedInto() != null && !slot.candidatesFor(of).isEmpty()
+                    || forHosts && (host != null || element.ownShadow() != null);
+        };
     }
 
     /**

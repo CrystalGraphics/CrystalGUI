@@ -388,6 +388,15 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     }
 
     /**
+     * What the last frame's enter and leave events went to, or null. For a hook that runs before layout, which must
+     * not ask {@link #hoverTarget}: that would answer from the frame before and keep the answer for this one.
+     */
+    @Nullable
+    public UIElement dispatchedHover() {
+        return lastFrameHover;
+    }
+
+    /**
      * The hover diff, the boundary events, the move and the wheel — once, from this frame's layout.
      *
      * @return whether the hovered element changed, which leaves {@code :hover} and anything an enter or leave
@@ -887,6 +896,11 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private static void emit(UIElement listener, UIElement target, UIEvent event) {
         event.retarget(UIElement.retarget(target, listener));
         listener.events.emitToGroupDom(event);
+        // A scroll is the default of each element on the way out, innermost first, after its own listeners
+        if (event instanceof MouseEvent.Scroll scroll && event.getPhase() != PropagationPhase.CAPTURE
+                && !event.isDefaultPrevented()) {
+            listener.wheelScroll(scroll);
+        }
     }
 
     /** The composed path from the document down to {@code target}, inclusive. */
@@ -961,6 +975,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
 
     private boolean mouseEvent(Mouse.Event event) {
         if (event.button() >= 0 && event.button() < BUTTONS) polledButtons[event.button()] = event.state();
+        if (event.button() >= 0 && event.state()) document.userActivate();
         releaseEndedDrag = false;
         if (event.button() >= 0 && event.button() == forgottenButton) {
             releaseEndedDrag = !event.state();
@@ -1008,7 +1023,10 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         UIElement absorbedBy = modalAbsorbing();
         if (absorbedBy != null) {
             // SWALLOWED, and only a press is worth reporting -- a release has no gesture in it.
-            if (event.state()) document.focus().blockedScopeOf(absorbedBy).pressBlocked(absorbedBy);
+            if (event.state()) {
+                document.focus().blockedScopeOf(absorbedBy).pressBlocked(absorbedBy);
+                absorbedBy.refusedPress();
+            }
             return true;
         }
         UIElement target = hoverTarget();
@@ -1152,6 +1170,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
 
     private boolean keyboardEvent(Keyboard.Event event) {
         if (event.key() >= 0 && event.key() < KEYS) heldKeys[event.key()] = event.pressed();
+        if (event.pressed()) document.userActivate();
         // A shortcut is not keyboard navigation: Ctrl+C after a click leaves the next scripted focus unringed.
         if (event.pressed() && !isChord(modifiers())) document.focus().keyPressed();
         if (!CLAIMS_CHECK || !event.pressed()) return decideKey(event);

@@ -42,6 +42,16 @@ abstract class DocumentThread implements UIDocument.Owner {
         return name;
     }
 
+    /**
+     * Runs {@code work} with this thread's document {@link UIDocument#current()}. Run on the spot from inside another
+     * document, it would else answer for that one, and what it made would send its replies to the other's thread.
+     */
+    final void asCurrent(Runnable work) {
+        try (UIDocument.Running ignored = viewport.document().makeCurrent()) {
+            work.run();
+        }
+    }
+
     /** Runs {@code work} on the document and returns once it has run. */
     abstract void run(Runnable work);
 
@@ -272,19 +282,19 @@ abstract class DocumentThread implements UIDocument.Owner {
         @Override
         public boolean runHeld(Runnable work) {
             if (sequence.runningThread() != Thread.currentThread()) return false;
-            sequence.runNow(work);
+            sequence.runNow(() -> asCurrent(work));
             return true;
         }
 
         @Override
         void run(Runnable work) {
-            sequence.runNow(work);
+            sequence.runNow(() -> asCurrent(work));
         }
 
         @Override
         <T> T ask(Supplier<T> work) {
             Object[] answer = new Object[1];
-            sequence.runNow(() -> answer[0] = work.get());
+            sequence.runNow(() -> asCurrent(() -> answer[0] = work.get()));
             @SuppressWarnings("unchecked") T result = (T) answer[0];
             return result;
         }
@@ -372,13 +382,13 @@ abstract class DocumentThread implements UIDocument.Owner {
 
         @Override
         void run(Runnable work) {
-            sequence.runNow(work);
+            sequence.runNow(() -> asCurrent(work));
         }
 
         @Override
         <T> T ask(Supplier<T> work) {
             Object[] answer = new Object[1];
-            sequence.runNow(() -> answer[0] = work.get());
+            sequence.runNow(() -> asCurrent(() -> answer[0] = work.get()));
             @SuppressWarnings("unchecked") T result = (T) answer[0];
             return result;
         }

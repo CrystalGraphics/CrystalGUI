@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.fs.client.ProjectCopy;
 import com.crystalgui.fs.client.WorkspaceProjects;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.CrystalGuiCore;
@@ -14,6 +15,7 @@ import com.crystalgui.core.search.SearchQuery;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,20 +27,16 @@ import javax.annotation.Nullable;
 /**
  * A {@link TreeDataSource} over an asynchronous {@link WorkspaceClient} — the file tree's model.
  *
- * <h3>Answer from what has arrived; request what has not</h3>
+ * <h3>A view of the project's copy</h3>
  *
- * <p>{@code TreeDataSource} is synchronous because it is a UI contract, and a workspace is not
- * because it is a network round trip. A directory whose listing is still in flight reports <b>no</b>
- * children, which is honest, and resolves itself when the response lands and the view is refreshed. Every
- * remote file browser works this way; the alternative is blocking the render thread on a round trip.</p>
- *
- * <p>{@link #hasChildren} still returns true for such a directory. Reporting it as a leaf would render it
- * without a disclosure arrow, leaving nothing to click to trigger the request it is waiting for.</p>
+ * <p>Every project listed is followed, and the client keeps a {@link ProjectCopy} of each one's whole tree. A folder
+ * is read from that copy the first time it is asked for, so opening one costs no request. Until a project's copy has
+ * arrived its folders answer <b>no</b> children and {@link #hasChildren} true, and {@link #onDidLoadListing} says when
+ * that changes.</p>
  *
  * <h3>Failures are reported, not swallowed</h3>
  *
- * <p>A listing that fails clears its {@code requested} mark so it can be retried — a directory being
- * written to at the wrong moment is a normal, transient failure. A failed {@code projects} call is
+ * <p>A project that cannot be followed shows empty folders until invalidated. A failed {@code projects} call is
  * recorded in {@link #failure()} instead: the first version of that was an empty lambda with a comment
  * claiming the status line covered it, so when the call was being dropped outright the tree was simply
  * empty with no reason given.</p>
@@ -117,6 +115,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     private final Map<String, String> projectNames = new HashMap<>();
     private final Map<CgPath, List<CgPath>> children = new HashMap<>();
     private final Set<CgPath> directories = new HashSet<>();
+    /** Folders waiting for their project's copy. */
     private final Set<CgPath> requested = new HashSet<>();
 
     private volatile boolean dirty;
@@ -178,20 +177,16 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     }
 
     /**
-     * Bumped whenever anything the PROJECT INDEX derives from changes — a directory listing, or a
-     * project's declared source roots.
-     *
-     * <p>An {@code int} rather than a signal because the one consumer is a per-frame pull, and it needs
-     * "has anything changed since I last looked" rather than "what changed". Reading it is a field load;
-     * the alternative it replaced was rebuilding a list of every file in the workspace, every frame,
-     * to find out that nothing had.</p>
-     *
-     * <p>It covers both inputs on purpose. The two arrive on separate round trips, so a counter bumped
-     * only by listings goes stale for a project whose roots land after its files — and the index would
-     * then derive every one of that project's names against the fallback convention, permanently.</p>
+     * Changes whenever anything a list of the workspace's files is derived from does: a file appearing or going, or a
+     * project's source roots. A file's contents changing does not move it. Cheap enough to ask every frame.
      */
     public int indexRevision() {
-        return indexRevision;
+        int revision = indexRevision;
+        for (CgPath root : roots) {
+            ProjectCopy copy = copyOf(root);
+            if (copy != null) revision += copy.shape();
+        }
+        return revision;
     }
 
     private int indexRevision;
@@ -332,6 +327,8 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
             projectsLoaded = true;
             onDidChangeProjects.emit();
             settle(whenProjectsLoad, whenProjectsRefused);
+            // FOLLOWED NOW, so a search finds a file in a project nobody has opened a folder of
+            for (CgPath root : new ArrayList<>(roots)) request(root);
         }).onError(error -> {
             projectsInFlight = false;
             failure = "projects failed: " + error.code();
@@ -349,7 +346,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     /**
      * Where {@code projectId}'s source starts, or the convention when it has not been listed yet.
      *
-     * <p>The fallback matters more than it looks: the crawl and the project listing are separate round
+     * <p>The fallback matters more than it looks: a project's copy and the project listing are separate round
      * trips, so files can be known before their project's roots are. Answering "no roots" in that window
      * would index those files as declaring nothing, and nothing re-derives them afterwards — the index
      * would be permanently short of whatever arrived early.</p>
@@ -398,6 +395,8 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     }
 
     public boolean isDirectory(CgPath path) {
+        // What says so is its parent's listing
+        if (!path.isProjectRoot() && !directories.contains(path)) listed(path.parent());
         return directories.contains(path);
     }
 
@@ -464,8 +463,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     }
 
     public void invalidateAll() {
-        // COPIED before iterating: request() completes synchronously against an in-memory transport, and
-        // its handler writes straight back into `children`.
+        // COPIED before iterating: request() completes at once where the copy is held, and writes into `children`
         for (CgPath directory : new ArrayList<>(children.keySet())) {
             requested.remove(directory);
             request(directory);
@@ -473,116 +471,38 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         dirty = true;
     }
 
-    // ── Indexing the whole workspace (E17) ──────────────────────────────────────────────────────
-
     /**
-     * How many directories one {@link #indexStep} may ask for.
-     *
-     * <p>Small on purpose. The crawl runs from a per-frame tick, and a listing is a round trip, so the
-     * cost of being greedy is paid by the frame the user is looking at rather than by the index. A few
-     * per frame reaches a few hundred directories within a second or two, which is faster than anyone
-     * types the first letter of a file name.</p>
-     */
-    public static final int DEFAULT_INDEX_BUDGET = 4;
-
-    /**
-     * A ceiling on how much of the workspace is walked, so a pathological tree cannot crawl forever.
-     *
-     * <p>Chosen to be far above any project this is meant for and far below "the whole disk". Reaching it
-     * is not an error — the index simply stops growing, and everything already found stays searchable.</p>
-     */
-    public static final int MAX_INDEXED_DIRECTORIES = 4_000;
-
-    private int indexed;
-
-    /**
-     * Directories discovered but not yet asked for.
-     *
-     * <p>A queue fed by arriving listings, rather than a frontier recomputed from the whole cache on every
-     * call. Recomputing was both O(everything known) per frame and <b>wrong</b>: "nothing to ask for right
-     * now" is indistinguishable from "nothing left", so the crawl latched itself off the first time every
-     * known directory happened to be in flight — and never resumed when a folder appeared later, whether
-     * from a deeper listing or from someone creating one.</p>
-     */
-    private final java.util.ArrayDeque<CgPath> indexFrontier = new java.util.ArrayDeque<>();
-
-    /** Enqueued at least once, so a directory is not walked twice. */
-    private final Set<CgPath> indexSeen = new HashSet<>();
-
-    /**
-     * Listings asked for and not yet answered.
-     *
-     * <p>Tracked explicitly rather than inferred from "is it in {@code children} yet", which is the shape
-     * this had and which is wrong for the case that matters: invalidation deliberately KEEPS the stale
-     * listing while the replacement is fetched, so a re-requested directory is in {@code children} and in
-     * flight at the same time. Inferring reported the crawl finished the instant everything outstanding
-     * happened to be a refresh.</p>
-     */
-    private final Set<CgPath> inFlight = new HashSet<>();
-
-    /**
-     * Requests listings for directories not yet fetched — one step of a breadth-first crawl.
-     *
-     * <p><b>It warms the same cache the tree reads.</b> There is no second index to keep in step: a
-     * directory the crawl listed is a directory the tree expands instantly, and a file the user creates
-     * shows up in both because both are the one listing. That is the whole reason this lives here rather
-     * than beside the thing that searches it.</p>
-     *
-     * <p>Listings arrive asynchronously, so a step only <em>asks</em>; what it asked for becomes visible on
-     * some later frame and is crawled further on the frame after that. Call it until it returns false.</p>
-     *
-     * @return whether there is more to ask for
-     */
-    public boolean indexStep(int budget) {
-        // The roots are the only thing not discovered by a listing, so they seed the queue -- and they
-        // arrive asynchronously, which is why this is here rather than in loadProjects.
-        for (CgPath root : roots) enqueueForIndex(root);
-
-        int asked = 0;
-        while (asked < budget && !indexFrontier.isEmpty() && indexed < MAX_INDEXED_DIRECTORIES) {
-            CgPath next = indexFrontier.poll();
-            if (children.containsKey(next)) continue;   // already listed, by the tree or by an earlier step
-            request(next);
-            asked++;
-            indexed++;
-        }
-        // NOTHING QUEUED IS NOT THE SAME AS NOTHING LEFT: everything asked for may still be in flight, and
-        // its children cannot be queued until the listing lands. Reporting "done" here walked exactly two
-        // levels and stopped, which looks like a crawl that works on small projects.
-        return !indexFrontier.isEmpty() || !inFlight.isEmpty();
-    }
-
-    /** Queues a directory for the crawl, once. */
-    private void enqueueForIndex(CgPath directory) {
-        if (children.containsKey(directory) || !indexSeen.add(directory)) return;
-        indexFrontier.add(directory);
-    }
-
-    /**
-     * Every file the index has reached — directories excluded.
-     *
-     * <p>What Go to File searches. Incomplete while the crawl is still running, which is honest: a picker
-     * that showed nothing until a whole workspace had been walked would be unusable on the first press,
-     * and every editor with this feature shows a growing list.</p>
+     * Every file in every project listed, directories excluded — what Go to File searches. A project whose copy has
+     * not arrived yet is not in it. The same list until {@link #indexRevision} moves.
      */
     public List<CgPath> knownFiles() {
-        List<CgPath> files = new ArrayList<>();
-        for (List<CgPath> listing : children.values()) {
-            for (CgPath child : listing) {
-                if (!directories.contains(child)) files.add(child);
+        int revision = indexRevision();
+        if (files != null && filesAt == revision) return files;
+        List<CgPath> found = new ArrayList<>();
+        for (CgPath root : roots) {
+            ProjectCopy copy = copyOf(root);
+            if (copy == null) continue;
+            for (FsMessages.TreeEntry entry : copy.all()) {
+                if (!entry.directory()) found.add(CgPath.of(root.project(), entry.path()));
             }
         }
+        filesAt = revision;
+        files = Collections.unmodifiableList(found);
         return files;
     }
 
-    /** Whether this directory's listing has been fetched — what a reveal needs, to know when to wait. */
+    @Nullable
+    private List<CgPath> files;
+    private int filesAt;
+
+    /** Whether this directory's listing can be read — what a reveal needs, to know when to wait. */
     public boolean isListed(CgPath directory) {
-        return children.containsKey(directory);
+        return listed(directory) != null;
     }
 
-    /** Asks for a directory's listing if it has not been requested. */
+    /** Asks for a directory's listing if it has not arrived. */
     public void ensureListed(CgPath directory) {
-        if (directory != null && !children.containsKey(directory)) request(directory);
+        if (directory != null && listed(directory) == null) request(directory);
     }
 
     /** True once since the last call — a view uses it to decide whether to refresh. */
@@ -599,7 +519,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
 
     @Override
     public List<CgPath> children(CgPath parent) {
-        List<CgPath> known = children.get(parent);
+        List<CgPath> known = listed(parent);
         if (known == null) {
             request(parent);
             return List.of();
@@ -694,7 +614,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
      * so a name would be judged free because the row holding it is currently hidden.</p>
      */
     public List<CgPath> listedChildren(CgPath directory) {
-        List<CgPath> known = children.get(directory);
+        List<CgPath> known = listed(directory);
         return known == null ? List.of() : known;
     }
 
@@ -806,7 +726,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
             StringBuilder label = new StringBuilder(child.name());
             List<CgPath> swallowed = new ArrayList<>(2);
             while (true) {
-                List<CgPath> inner = children.get(end);
+                List<CgPath> inner = listed(end);
                 // A filter must not compress: the one child that survived filtering is not the one child
                 // the directory has, so the row would claim a structure the project does not have.
                 if (inner == null || inner.size() != 1 || !filter.isEmpty()) break;
@@ -953,8 +873,9 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
      * VS Code's {@code ExplorerFindHighlightTree} counts the same way and for the same reason.</p>
      */
     public int descendantMatches(CgPath directory) {
-        List<CgPath> listed = children.get(directory);
-        if (listed == null || parsedFilter == null) return 0;
+        if (parsedFilter == null) return 0;
+        List<CgPath> listed = listed(directory);
+        if (listed == null) return 0;
         int count = 0;
         for (CgPath child : listed) {
             if (isMatch(child)) count++;
@@ -967,7 +888,8 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     private boolean matches(CgPath path) {
         if (parsedFilter == null) return true;
         if (SearchMatcher.match(parsedFilter, path.name(), 0) != null) return true;
-        List<CgPath> listed = children.get(path);
+        if (!directories.contains(path)) return false;
+        List<CgPath> listed = listed(path);
         if (listed == null) return false;
         for (CgPath child : listed) {
             if (matches(child)) return true;
@@ -979,43 +901,65 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     @Override
     public boolean hasChildren(CgPath item) {
         if (!directories.contains(item)) return false;
+        if (item.equals(pendingNewParent())) return true;
         List<CgPath> listed = children.get(item);
-        return listed == null || !listed.isEmpty() || item.equals(pendingNewParent());
+        if (listed != null) return !listed.isEmpty();
+        // Asked of the copy rather than read into a listing, which a closed folder has no use for
+        ProjectCopy copy = copyOf(item);
+        return copy == null || !copy.children(item.path()).isEmpty();
     }
 
-    /** Reads a folder from this client's copy of its project, following the project the first time. */
+    /** The copy {@code path}'s project is in, once it has arrived. */
+    @Nullable
+    private ProjectCopy copyOf(CgPath path) {
+        if (workspace == null) return null;
+        ProjectCopy copy = workspace.copy(path.project());
+        return copy != null && copy.isReady() ? copy : null;
+    }
+
+    /** What is in {@code directory}, read from its project's copy the first time; null until that has arrived. */
+    @Nullable
+    private List<CgPath> listed(CgPath directory) {
+        List<CgPath> known = children.get(directory);
+        if (known != null) return known;
+        ProjectCopy copy = copyOf(directory);
+        return copy == null ? null : read(directory, copy);
+    }
+
+    /** Null where {@code directory} is no folder of the copy. */
+    @Nullable
+    private List<CgPath> read(CgPath directory, ProjectCopy copy) {
+        FsMessages.TreeEntry own = directory.isProjectRoot() ? null : copy.entry(directory.path());
+        if (!directory.isProjectRoot() && (own == null || !own.directory())) {
+            children.remove(directory);
+            return null;
+        }
+        List<CgPath> paths = new ArrayList<>();
+        for (FsMessages.TreeEntry entry : copy.children(directory.path())) {
+            CgPath child = CgPath.of(directory.project(), entry.path());
+            paths.add(child);
+            if (entry.directory()) directories.add(child);
+            else directories.remove(child);
+        }
+        // Once every child is known to be a folder or not: the comparator asks `directories`
+        paths.sort(this::compare);
+        children.put(directory, paths);
+        return paths;
+    }
+
+    /** Reads a folder again and announces it, following the project first if its copy has not arrived. */
     private void request(CgPath directory) {
         if (!requested.add(directory)) return;
-        inFlight.add(directory);
         workspace.follow(directory.project()).then(copy -> {
-            inFlight.remove(directory);
-            FsMessages.TreeEntry own = directory.isProjectRoot() ? null : copy.entry(directory.path());
-            if (!directory.isProjectRoot() && (own == null || !own.directory())) {
-                requested.remove(directory);
-                return;
-            }
-            List<CgPath> paths = new ArrayList<>();
-            for (FsMessages.TreeEntry entry : copy.children(directory.path())) {
-                CgPath child = CgPath.of(directory.project(), entry.path());
-                paths.add(child);
-                if (entry.directory()) directories.add(child);
-                else directories.remove(child);
-            }
-            // Once every child is known to be a folder or not: the comparator asks `directories`
-            paths.sort(this::compare);
-            children.put(directory, paths);
-            indexRevision++;
-            for (CgPath child : paths) {
-                if (directories.contains(child)) enqueueForIndex(child);
-            }
+            requested.remove(directory);
+            if (read(directory, copy) == null) return;
             dirty = true;
             onDidLoadListing.emit(directory);
         }).onError(failed -> {
-            inFlight.remove(directory);
             requested.remove(directory);
             if (!failed.is(FsError.NOT_FOUND)) {
-                children.put(directory, List.of());
-                indexRevision++;
+                // Every listing is re-sorted in place when the order changes, this one too
+                children.put(directory, new ArrayList<>());
                 // A refusal is still an answer: a restore waiting on this folder has to hear it arrived empty
                 onDidLoadListing.emit(directory);
             }

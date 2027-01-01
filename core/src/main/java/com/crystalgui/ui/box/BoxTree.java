@@ -613,6 +613,7 @@ public final class BoxTree {
             box.hostedByPromotion = true;
         }
         // Hosting: natural children first in document order, then overrides in the order declared.
+        pictureChanges++;
         for (Box box : inOrder) box.hosted.clear();
         for (Box box : inOrder) {
             if (box.hostOverride == null && box.naturalHost != null) box.naturalHost.hosted.add(box);
@@ -748,6 +749,7 @@ public final class BoxTree {
         for (Box hostedBox : box.hosted) {
             if (hostedBox.hostOverride != null) wanted.add(hostedBox);
         }
+        pictureChanges++;
         box.hosted.clear();
         box.hosted.addAll(wanted);
         inCssOrder(box);
@@ -1484,6 +1486,8 @@ public final class BoxTree {
             RubyLayout.styled(taffy, box);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
+            // Text in a line is measured by the line's leaf, not its own node
+            if (box.inlineRun != null) inline.changed(taffy, box.inlineRun);
             transformsChanged(box);
             box.reclassify();
         } else if (changedOnly) {
@@ -1934,7 +1938,7 @@ public final class BoxTree {
         composeInkBounds(box);
 
         long inner = Math.max(box.contentRevision, box.hostedRevision);
-        boolean retainable = box.selfRetainable, carriesAll = true;
+        boolean retainable = box.selfRetainable, carriesAll = true, dynamic = box.selfDynamic;
         boolean backdrop = box.selfBackdrop;
         boolean filtered = backdrop(box) && !box.node.computedStyle().get(StylePropertyRegistry.FILTER).isNone();
         boolean blends = false;
@@ -1943,12 +1947,14 @@ public final class BoxTree {
             blends |= child.blends || child.blendsWithin && !child.isolates;
             inner = Math.max(inner, Math.max(child.placeRevision, child.innerRevision));
             retainable &= child.retainable;
+            dynamic |= child.dynamic;
             carriesAll &= child.plain && child.carriesAll;
             // Glass inside a filter sees nothing behind this box
             backdrop |= child.hasBackdrop && !filtered;
         }
         box.innerRevision = inner;
         box.retainable = retainable;
+        box.dynamic = dynamic;
         box.carriesAll = carriesAll && !box.spatial && !box.preserves3d()
                 && box.node.computedStyle().get(StylePropertyRegistry.PERSPECTIVE) <= 0f;
         box.hasBackdrop = backdrop;
@@ -1990,6 +1996,28 @@ public final class BoxTree {
     }
 
     private boolean damageCheck(Box box) {
+        // Any difference at all, a compositor-only one too: what a recorded frame has in it is then out of date
+        boolean differs = differs(box);
+        if (differs) pictureChanges++;
+        return differs;
+    }
+
+    private long pictureChanges;
+
+    /**
+     * A number that rises whenever some box paints differently than it did: size, place, matrix, style, a repaint
+     * asked for, a box added, removed or moved in paint order. Read after {@link #composeIfDirty}.
+     */
+    public long pictureVersion() {
+        return pictureChanges + stackingEpoch;
+    }
+
+    /** Whether some box draws what it cannot say has changed. @see UIElement#paintsDynamically */
+    public boolean paintsDynamically() {
+        return root != null && root.dynamic;
+    }
+
+    private boolean differs(Box box) {
         Matrix4f m = box.localToWorld;
         ComputedStyle style = box.node.computedStyle();
         // WHERE IT SITS IN ITS HOST, apart from where the host is -- a box that stays put on screen while its window
@@ -2031,7 +2059,8 @@ public final class BoxTree {
 
         box.plain = !box.transformed && !box.spatial && !box.sticky && !box.mirrorRoot && box.fixedIn == null;
         // A fixed box is not part of what a scroll above it moves, so nothing replays it as though it were
-        box.selfRetainable = !box.node.paintsDynamically() && box.fixedIn == null;
+        box.selfDynamic = box.node.paintsDynamically();
+        box.selfRetainable = !box.selfDynamic && box.fixedIn == null;
         if (same) return true;
         BoxPainter.localInk(box, inkLocal);
         box.localInkL = inkLocal[0];

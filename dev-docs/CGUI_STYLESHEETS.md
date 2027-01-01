@@ -205,8 +205,8 @@ backdrop-filter: var(--taskbar-glass) fallback(var(--taskbar-bg));
 Take one before and one after, and compare them:
 
 ```bash
-CGUI_STYLE_SNAPSHOT=before ./gradlew :core:test --tests "com.crystalgui.style.StyleSnapshotTest" --rerun
-CGUI_STYLE_SNAPSHOT=after  ./gradlew :core:test --tests "com.crystalgui.style.StyleSnapshotTest" --rerun
+CGUI_STYLE_SNAPSHOT=before python -I tools/quicktest/qt.py StyleSnapshotTest
+CGUI_STYLE_SNAPSHOT=after  python -I tools/quicktest/qt.py StyleSnapshotTest
 python tools/style/compare.py before after
 ```
 

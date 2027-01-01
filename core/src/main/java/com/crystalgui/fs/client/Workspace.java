@@ -376,6 +376,11 @@ public final class Workspace {
         }
 
         @Override
+        public String stamp(Resource resource) {
+            return delegate.stamp(resource);
+        }
+
+        @Override
         @Nullable
         public Watcher watch(Resource resource) {
             return delegate.watch(resource);
@@ -553,6 +558,12 @@ public final class Workspace {
         calls.send(FsMethods.SUBSCRIBE,
                         new FsMessages.SubscribeRequest(copy.project(), copy.epoch(), copy.revision()))
                 .onError(error -> {
+                    // The first read of a large project can outlast a request's deadline, and the server
+                    // still finishes it: ask again rather than leave the project empty
+                    if (error.is(CgProtocolErrors.TIMEOUT) && followed.get(copy.project()) == each) {
+                        subscribe(each);
+                        return;
+                    }
                     // Asked for afresh next time
                     followed.remove(copy.project(), each);
                     each.ready.fail(error);

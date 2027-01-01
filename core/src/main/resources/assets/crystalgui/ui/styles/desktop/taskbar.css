@@ -27,6 +27,8 @@ taskbar {
     align-items: center;
     padding: 6px 16px;
     backdrop-filter: var(--taskbar-glass) fallback(var(--taskbar-bg));
+    /* Every slide is this one: auto-hide, coming on screen and leaving it */
+    transition: transform 360ms spring(0);
 
     /* Out of the flow at once, so the windows get its row while it slides away over them */
     &:state(hiding) {
@@ -41,7 +43,6 @@ taskbar {
         bottom: 0;
         left: 0;
         transform: translateY(0px);
-        transition: transform 360ms spring(0);
     }
 
     /* Springs both ways: from rest, and turned around mid-slide at the speed it had. No bounce, or the bar would lift
@@ -117,6 +118,9 @@ desktop:state(screen-over-game) > taskbar {
     }
 
     &::part(pre-icon) {
+        /* The entries' 36px, grown by the room the drawing keeps for its shadow (60 units to 46) */
+        width: 47px;
+        height: 47px;
         overlay: icon("crystalgui:apps/launcher");
         overlay-size: contain;
         transition: overlay-tint var(--motion-fade-fast);
@@ -139,7 +143,9 @@ desktop:state(screen-over-game) > taskbar {
     flex-direction: row;
     align-items: center;
     gap: 4px;
-    overflow: hidden;
+    overflow: clip;
+    /* The row is only as tall as a button, and one rising into it goes past its place first */
+    overflow-clip-margin: 6px;
 
     /* A dragged button is drawn past the ends of the row */
     &:state(reordering) {
@@ -336,12 +342,13 @@ desktop:state(screen-over-game) > taskbar {
 
 /* ── Coming on screen and leaving it ───────────────────────────────────────────────────────────────────── */
 
-/* The bar slides up on out-quint (sampled, within 0.3% of the curve), fading in over its first 120 ms. Its highlight
-   draws out from the middle from 110 ms. Each button (--taskbar-rise-index, from 0 at Start) rises 35 ms after the one
-   before, and pops on an out-back overshooting to 2.6 */
+/* The slide is auto-hide's, the transition above. Coming on, the highlight draws out from the middle from 110 ms, and
+   each button (--taskbar-rise-index, from 0 at Start) rises 35 ms after the one before, a little past its
+   place and back */
 taskbar:state(entering) {
-    animation: taskbar-slide-in 380ms linear(0, 0.1559, 0.2918, 0.4095, 0.5111, 0.5981, 0.6723, 0.7351, 0.7879, 0.8319, 0.8683, 0.8981, 0.9222, 0.9416, 0.9568, 0.9688, 0.9779, 0.9847, 0.9898, 0.9934, 0.9959, 0.9976, 0.9987, 0.9993, 0.9997, 0.9999, 1, 1, 1, 1, 1) both, taskbar-fade-in 120ms linear both;
-
+    @starting-style {
+        transform: translateY(100%);
+    }
 }
 
 /* Also how a hidden bar is revealed, whose slide is its transition above */
@@ -353,31 +360,16 @@ taskbar:state(entering), taskbar:state(revealing) {
 
     :state(rising) {
         animation-name: taskbar-button-rise, taskbar-fade-in;
-        animation-duration: 320ms, 120ms;
-        animation-timing-function: cubic-bezier(0.333333, 1.866667, 0.666667, 1), linear;
+        animation-duration: 460ms, 120ms;
+        animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1), linear;
         animation-delay: calc(110ms + var(--taskbar-rise-index) * 35ms);
         animation-fill-mode: both;
     }
 }
 
-/* The buttons sink last first, all started within 60 ms, as the highlight pulls back in and the bar slides down, slowly
-   fading at first */
 taskbar:state(leaving-screen) {
-    animation: taskbar-slide-out 220ms cubic-bezier(0.333333, 1, 0.666667, 1) both,
-               taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0.333333) both;
-
-    .taskbar-highlight {
-        animation: taskbar-edge-gather 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both,
-                   taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both;
-    }
-
-    :state(rising) {
-        animation-name: taskbar-button-sink, taskbar-fade-out;
-        animation-duration: 120ms;
-        animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, -0.567193), linear;
-        animation-delay: calc(var(--taskbar-sink-index) * min(20ms, 60ms / var(--taskbar-sink-gaps)));
-        animation-fill-mode: both;
-    }
+    transform: translateY(100%);
+    transition: transform 460ms spring(0);
 }
 
 /* Each button moves as a picture of its own */
@@ -385,43 +377,38 @@ taskbar :state(rising) {
     will-change: transform;
 }
 
-@keyframes taskbar-slide-in {
-    from { transform: translate(0%, 100%); }
-    to { transform: translate(0%, 0%); }
-}
-
-@keyframes taskbar-slide-out {
-    from { transform: translate(0%, 0%); }
-    to { transform: translate(0%, 100%); }
-}
-
 @keyframes taskbar-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
 }
 
-@keyframes taskbar-fade-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
-}
-
-/* Not from zero: a box scaled to nothing has no picture to grow back from */
 @keyframes taskbar-edge-draw {
     from { transform: scale(0.02, 1); }
     to { transform: scale(1, 1); }
 }
 
-@keyframes taskbar-edge-gather {
-    from { transform: scale(1, 1); }
-    to { transform: scale(0.02, 1); }
-}
-
 @keyframes taskbar-button-rise {
-    from { transform: translate(0px, 12px) scale(0.6, 0.6); }
+    from { transform: translate(0px, 24px) scale(0.6, 0.6); }
     to { transform: translate(0px, 0px) scale(1, 1); }
 }
 
-@keyframes taskbar-button-sink {
-    from { transform: translate(0px, 0px) scale(1, 1); }
-    to { transform: translate(0px, 12px) scale(0.6, 0.6); }
+/* An entry that plays: its speaker, pressed to mute without raising the window */
+taskbar button::part(sound) {
+    width: 16px;
+    height: 16px;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    margin-left: 4px;
+    padding: 0;
+    align-items: normal;
+    justify-content: normal;
+    border-radius: 3px;
+    background: transparent;
+    overlay: icon("crystalgui:actions/volume");
+    cursor: pointer;
+}
+
+taskbar button:state(muted)::part(sound) {
+    overlay: icon("crystalgui:actions/muted");
 }

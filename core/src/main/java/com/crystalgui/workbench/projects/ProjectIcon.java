@@ -5,6 +5,9 @@ import com.crystalgui.fs.client.Project;
 import com.crystalgui.fs.project.ProjectFolders;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
@@ -24,6 +27,9 @@ public final class ProjectIcon extends UIElement {
 
     /** Set on one that draws the project's own picture. */
     public static final String DRAWN_STATE = "drawn";
+
+    /** Set once that picture is on screen: until then, its initials. */
+    public static final String SHOWN_STATE = "shown";
 
     /** On each of the two pictures of a project with one for dark themes. */
     public static final String LIGHT_CLASS = "project-icon-light", DARK_CLASS = "project-icon-dark";
@@ -94,14 +100,31 @@ public final class ProjectIcon extends UIElement {
     }
 
     void draw(String address, @Nullable String theme) {
-        if (!hasState(DRAWN_STATE)) {
-            removeAll();
-            setState(DRAWN_STATE, true);
-        }
-        UIImage picture = new UIImage(address);
+        setState(DRAWN_STATE, true);
+        UIImage picture = new Picture(address);
         picture.setHitTest(false);
         if (theme != null) picture.addClass(theme);
         append(picture);
+    }
+
+    // Says when it has first drawn whole, which is after its file is decoded
+    private final class Picture extends UIImage {
+
+        private boolean told;
+
+        Picture(String address) {
+            super(address);
+        }
+
+        @Override
+        public void paintContent(CgUiPaintContext ctx, Box box) {
+            long loading = ctx.canvas().incompleteDraws();
+            super.paintContent(ctx, box);
+            if (told || box.contentBoxWidth() <= 0 || ctx.canvas().incompleteDraws() != loading) return;
+            told = true;
+            UIDocument document = document();
+            if (document != null) document.later(() -> ProjectIcon.this.setState(SHOWN_STATE, true));
+        }
     }
 
     /** The first letters of the first two words, a word ending at a space, a hyphen or an underscore. */

@@ -17,7 +17,7 @@ public class FontFaceResolutionTest {
 
     private static final String SHEET = "test:font-faces";
     private static final String DUO = """
-            @font-face { font-family: Duo; src: url("crystalgui:ui/fonts/IBMPlexSans.ttf"); }
+            @font-face { font-family: Duo; src: url("crystalgui:ui/fonts/Roboto.ttf"); }
             @font-face { font-family: Duo; src: url("crystalgraphics:ui/fonts/Minecraft.otf"); font-weight: 700; }
             """;
 
@@ -39,10 +39,10 @@ public class FontFaceResolutionTest {
         assertTrue(primary(bold).endsWith("Minecraft.otf"));
         assertFalse("the bold file is bold: nothing synthesised", bold.syntheticBold());
         assertTrue("600 looks heavier first", primary(group.resolve(600f, false, 0f)).endsWith("Minecraft.otf"));
-        assertTrue(primary(group.resolve(400f, false, 0f)).endsWith("IBMPlexSans.ttf"));
+        assertTrue(primary(group.resolve(400f, false, 0f)).endsWith("Roboto.ttf"));
         assertTrue("no italic face: the upright one leans", group.resolve(400f, true, 0f).syntheticSkew() > 0f);
         assertTrue("a plain family is the regular face",
-                FontFamilyCache.resolve(List.of("Duo"), 16).getPrimaryFont().getLogicalName().endsWith("IBMPlexSans.ttf"));
+                FontFamilyCache.resolve(List.of("Duo"), 16).getPrimaryFont().getLogicalName().endsWith("Roboto.ttf"));
     }
 
     @Test
@@ -50,7 +50,7 @@ public class FontFaceResolutionTest {
         StyleSheet.parse(DUO, SHEET);
         CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("duo", "JetBrains Mono"), 16);
         CgFontFamilyGroup.Resolved regular = group.resolve(400f, false, 0f);
-        assertTrue(primary(regular).endsWith("IBMPlexSans.ttf"));
+        assertTrue(primary(regular).endsWith("Roboto.ttf"));
         assertTrue(regular.family().getFallbackSources().stream()
                 .anyMatch(source -> source.getFont().getLogicalName().endsWith("JetBrainsMono.ttf")));
     }
@@ -70,10 +70,10 @@ public class FontFaceResolutionTest {
         int before = FontFamilyCache.generation();
         assertTrue(primary(FontFamilyCache.resolveGroup(List.of("Duo"), 16).resolve(700f, false, 0f)).endsWith("Minecraft.otf"));
 
-        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); }", SHEET);
+        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:ui/fonts/Roboto.ttf\"); }", SHEET);
         assertNotEquals("the caches drop the old faces", before, FontFamilyCache.generation());
         CgFontFamilyGroup.Resolved bold = FontFamilyCache.resolveGroup(List.of("Duo"), 16).resolve(700f, false, 0f);
-        assertTrue(primary(bold).endsWith("IBMPlexSans.ttf"));
+        assertTrue(primary(bold).endsWith("Roboto.ttf"));
         assertTrue("a face declared normal is synthesised bold, as Blink does, though the file is variable",
                 bold.syntheticBold());
     }
@@ -81,12 +81,12 @@ public class FontFaceResolutionTest {
     @Test
     public void fontStretchChoosesTheFaceBeforeAnythingElse() {
         StyleSheet.parse("""
-                @font-face { font-family: Duo; src: url("crystalgui:ui/fonts/IBMPlexSans.ttf"); font-stretch: condensed; }
+                @font-face { font-family: Duo; src: url("crystalgui:ui/fonts/Roboto.ttf"); font-stretch: condensed; }
                 @font-face { font-family: Duo; src: url("crystalgraphics:ui/fonts/Minecraft.otf"); font-stretch: expanded; }
                 """, SHEET);
         for (float[] asked : new float[][]{{0.5f, 0}, {1f, 0}, {1.25f, 1}, {2f, 1}}) {
             String file = primary(FontFamilyCache.resolveGroup(List.of("Duo"), 16, asked[0]).resolve(400f, false, 0f));
-            assertTrue(asked[0] + " drew " + file, file.endsWith(asked[1] == 0 ? "IBMPlexSans.ttf" : "Minecraft.otf"));
+            assertTrue(asked[0] + " drew " + file, file.endsWith(asked[1] == 0 ? "Roboto.ttf" : "Minecraft.otf"));
         }
     }
 
@@ -104,7 +104,7 @@ public class FontFaceResolutionTest {
     @Test
     public void theShippedFamiliesDrawRealItalicsAndWeights() {
         assertFalse(StyleSheet.DEFAULT.getRules().isEmpty());
-        for (String[] family : new String[][]{{"IBM Plex Sans", "IBMPlexSans"}, {"JetBrains Mono", "JetBrainsMono"}}) {
+        for (String[] family : new String[][]{{"Roboto", "Roboto"}, {"JetBrains Mono", "JetBrainsMono"}}) {
             CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of(family[0]), 16);
             CgFontFamilyGroup.Resolved italic = group.resolve(400f, true, 0f);
             assertTrue(primary(italic).endsWith(family[1] + "-Italic.ttf"));
@@ -133,7 +133,7 @@ public class FontFaceResolutionTest {
 
     @Test
     public void aDeclaredRangeSetsAVariableFacesWeight() {
-        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); font-weight: 100 700; }",
+        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:ui/fonts/Roboto.ttf\"); font-weight: 100 700; }",
                 SHEET);
         CgFontFamilyGroup.Resolved semibold = FontFamilyCache.resolveGroup(List.of("Duo"), 16).resolve(600f, false, 0f);
         assertFalse(semibold.syntheticBold());

@@ -29,7 +29,9 @@
 @import "widgets/text-field.css" layer(widgets);
 @import "widgets/tooltip.css" layer(widgets);
 @import "widgets/link-bubble.css" layer(widgets);
+@import "widgets/link-card.css" layer(widgets);
 @import "widgets/dialog.css" layer(widgets);
+@import "widgets/confirmation.css" layer(widgets);
 @import "widgets/popover.css" layer(widgets);
 @import "widgets/menu.css" layer(widgets);
 @import "widgets/dropdown.css" layer(widgets);
@@ -49,6 +51,7 @@
 @import "widgets/image-picker.css" layer(widgets);
 @import "widgets/media-bar.css" layer(widgets);
 @import "widgets/media.css" layer(widgets);
+@import "widgets/media-start.css" layer(widgets);
 @import "widgets/progress-bar.css" layer(widgets);
 @import "widgets/chart.css" layer(widgets);
 

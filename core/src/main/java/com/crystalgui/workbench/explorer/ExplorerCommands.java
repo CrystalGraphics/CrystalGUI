@@ -456,7 +456,7 @@ public final class ExplorerCommands {
             tree.beginNew(parent, false, onName);
             return;
         }
-        InputDialog.ask(UIElement.sourceOf(context), "New File", "Name", "", onName);
+        InputDialog.ask(UIElement.sourceOf(context), "New File", "Name", "", "Create", onName);
     }
 
     /** A row for a kind nothing registered a command for. @see #contributeCatalogue */
@@ -493,7 +493,7 @@ public final class ExplorerCommands {
             tree.beginNew(parent, true, create);
             return;
         }
-        InputDialog.ask(UIElement.sourceOf(context), "New Package", "Name", "", create);
+        InputDialog.ask(UIElement.sourceOf(context), "New Package", "Name", "", "Create", create);
     }
 
     private static void makeDirectories(Workbench workbench, CgPath parent, String[] segments, int at) {
@@ -645,7 +645,7 @@ public final class ExplorerCommands {
             tree.beginNew(parent, folder, name -> createEntry(workbench, parent.resolve(name), folder));
             return;
         }
-        InputDialog.ask(UIElement.sourceOf(context), folder ? "New Folder" : "New File", "Name", "", name ->
+        InputDialog.ask(UIElement.sourceOf(context), folder ? "New Folder" : "New File", "Name", "", "Create", name ->
                 createEntry(workbench, parent.resolve(name), folder));
     }
 

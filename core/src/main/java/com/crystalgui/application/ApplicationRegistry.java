@@ -749,6 +749,13 @@ public final class ApplicationRegistry {
         forget(application);
     }
 
+    /** Tells {@code application} the user closed its window on its own. @see Application#dismissed */
+    public void dismiss(Application application) {
+        ApplicationDocument document = documentsOf.get(application);
+        if (document == null) application.dismissed();
+        else document.execute(application::dismissed);
+    }
+
     // ── The life of an instance ─────────────────────────────────────────────────────────────────────────────────
 
     /** Where an instance is in its life, the same in every host. */

@@ -147,6 +147,17 @@ public class ExplorerFilesTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void severalFilesAreAllAdded() throws IOException {
+        Path outside = Files.createTempDirectory("cgui-explorer-test");
+        List<Path> picked = List.of(outside.resolve("one.txt"), outside.resolve("two.txt"), outside.resolve("three.txt"));
+        for (Path file : picked) Files.write(file, "text".getBytes(StandardCharsets.UTF_8));
+        pumpUntil(() -> !workbench.projects().children(CgPath.of(PROJECT, "")).isEmpty());
+
+        ProjectImport.files(workbench, picked, CgPath.of(PROJECT, "in"), added -> { });
+        pumpUntil(() -> exists("in/one.txt") && exists("in/two.txt") && exists("in/three.txt"));
+    }
+
+    @Test
     public void aPasteCopiesFoldersInUnderFreeNames() throws IOException {
         Path outside = Files.createTempDirectory("cgui-explorer-test");
         Path folder = Files.createDirectories(outside.resolve("src"));

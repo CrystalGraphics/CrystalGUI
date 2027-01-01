@@ -142,6 +142,20 @@ public class TextFieldTest extends UiDocumentTestBase {
      * so buttons get keyboard activation for free — a text field has to opt out, or every space
      * typed would fire its press handlers at the physical cursor position.
      */
+    /** Rename selects a file's stem: Right then puts the caret before the dot, not past it. */
+    @Test
+    public void anArrowDropsASelectionToItsEnd() {
+        field.setText("image.png");
+        field.setSelection(0, 5);
+        key(CgKeyCodes.KEY_RIGHT);
+        assertEquals(5, field.getSelectionStart());
+        assertEquals(5, field.getSelectionEnd());
+        field.setSelection(5, 2);
+        key(CgKeyCodes.KEY_LEFT);
+        assertEquals(2, field.getSelectionStart());
+        assertEquals(2, field.getSelectionEnd());
+    }
+
     @Test
     public void spaceDoesNotSynthesiseAClickOnATextField() {
         int[] presses = {0};
@@ -1110,5 +1124,36 @@ public class TextFieldTest extends UiDocumentTestBase {
         modifiers = CgModifiers.SHIFT;
         key(keyCode);
         modifiers = 0;
+    }
+
+    /** {@code Mod+Z} takes back what was typed, a word at a time; a value set from outside is not typing. */
+    @Test
+    public void typingIsUndoneAWordAtATime() {
+        field.setText("a");
+        type("bc de");
+        assertEquals("abc de", field.getText());
+        ctrl(CgKeyCodes.KEY_Z);
+        assertEquals("abc", field.getText());
+        ctrl(CgKeyCodes.KEY_Z);
+        assertEquals("a", field.getText());
+        assertFalse("nothing typed is left", field.claimsKey(CgKeyCodes.KEY_Z, (char) 0, CgModifiers.CTRL));
+        ctrl(CgKeyCodes.KEY_Y);
+        assertEquals("abc", field.getText());
+        field.setText("z");
+        assertFalse("set from outside", field.claimsKey(CgKeyCodes.KEY_Z, (char) 0, CgModifiers.CTRL));
+    }
+
+    /** A selection typed over comes back selected. */
+    @Test
+    public void undoRestoresWhatWasTypedOver() {
+        field.setText("Orrery.java");
+        field.setSelection(0, 6);
+        type("Sun");
+        assertEquals("Sun.java", field.getText());
+        ctrl(CgKeyCodes.KEY_Z);
+        ctrl(CgKeyCodes.KEY_Z);
+        assertEquals("Orrery.java", field.getText());
+        assertEquals(0, field.getSelectionStart());
+        assertEquals(6, field.getSelectionEnd());
     }
 }

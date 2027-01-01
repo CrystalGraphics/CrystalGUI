@@ -30,6 +30,9 @@ public enum WindowState {
      * subtree matching selectors and keeps every ticker firing, which is precisely the
      * <i>hidden editor that keeps compiling</i> failure.</p>
      *
+     * <p>The one exception: while something shows its picture, such as a taskbar preview, the desktop attaches it
+     * to a stage that paints it into that picture alone, still {@code HIDDEN} and taking no input.</p>
+     *
      * <p>The window object survives, and so does everything it holds: an editor's rope, its undo stack,
      * its analysis. That is the point, and it is also why retention is <b>bounded</b> — see
      * {@link WindowRegistry}.</p>
