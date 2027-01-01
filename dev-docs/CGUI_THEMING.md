@@ -261,6 +261,11 @@ Islands Dark's own colours.
 | `--breadcrumb-hover-bg` | `rgb(from var(--fg) r g b / 16%)` | base.css |
 | `--breadcrumb-link-fg` | `var(--link)` | base.css |
 | `--breadcrumb-sep-fg` | `var(--fg-hint)` | base.css |
+| `--browse-current-bg` | `rgb(from var(--fg) r g b / 13%)` | base.css |
+| `--browse-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
+| `--browse-pressed-bg` | `rgb(from var(--fg) r g b / 5%)` | base.css |
+| `--browse-radius` | `var(--radius-control)` | base.css |
+| `--browse-running` | `var(--accent)` | base.css |
 | `--builder-guide` | `var(--error)` | base.css |
 | `--builder-handle-bg` | `var(--fg-on-accent)` | base.css |
 | `--builder-hover` | `var(--accent-hover)` | base.css |
@@ -338,7 +343,8 @@ Islands Dark's own colours.
 | `--confirmation-field-glass-tint` | `light-dark(color-mix(in srgb, rgb(from var(--surface-base) r g b / 80%) 92%, rgb(0 0 0 / 80%)), color-mix(in srgb, rgb(from var(--surface-base) r g b / 80%) 45%, rgb(0 0 0 / 80%)))` | base.css |
 | `--confirmation-field-placeholder` | `rgb(from var(--confirmation-field-fg) r g b / 50%)` | base.css |
 | `--confirmation-focus-ring` | `rgb(from var(--fg) r g b / 60%)` | base.css |
-| `--confirmation-glass` | `blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint)) fallback(var(--surface-base))` | base.css |
+| `--confirmation-glass` | `var(--confirmation-glass-filter) fallback(var(--surface-base))` | base.css |
+| `--confirmation-glass-filter` | `blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint))` | base.css |
 | `--confirmation-glass-tint` | `rgb(from var(--surface-base) r g b / 78%)` | base.css |
 | `--confirmation-location-fg` | `rgb(from var(--fg) r g b / 60%)` | base.css |
 | `--confirmation-shadow` | `var(--menu-shadow)` | base.css |
@@ -648,16 +654,9 @@ Islands Dark's own colours.
 | `--launcher-heading-fg` | `var(--fg)` | base.css |
 | `--launcher-hint-fg` | `var(--fg-secondary)` | base.css |
 | `--launcher-radius` | `var(--radius-panel)` | base.css |
-| `--launcher-running` | `var(--accent)` | base.css |
-| `--launcher-search-bg` | `light-dark(#FFFFFFB3, #00000059)` | base.css |
-| `--launcher-search-border` | `rgb(from var(--fg) r g b / 12%)` | base.css |
 | `--launcher-search-focus-line` | `var(--accent)` | base.css |
-| `--launcher-search-radius` | `var(--radius-pill)` | base.css |
 | `--launcher-shadow` | `0 8px 56px light-dark(#00000052, #000000E6), 0 2px 16px light-dark(#0000002E, #00000099)` | base.css |
-| `--launcher-tile-current-bg` | `rgb(from var(--fg) r g b / 13%)` | base.css |
-| `--launcher-tile-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
-| `--launcher-tile-pressed-bg` | `rgb(from var(--fg) r g b / 5%)` | base.css |
-| `--launcher-tile-radius` | `var(--radius-control)` | base.css |
+| `--launcher-well-bg` | `light-dark(#FFFFFFB3, #00000059)` | base.css |
 | `--link` | `#4A88C7` | crystal-dark.css |
 | `--link-card-bg` | `rgb(from var(--fg) r g b / 6%)` | base.css |
 | `--link-card-glow` | `blur(44px) brightness(0.48) saturate(1.5)` | base.css |
@@ -953,6 +952,9 @@ Islands Dark's own colours.
 | `--search-field-option-on-fg` | `var(--fg-on-accent)` | base.css |
 | `--search-field-option-on-hover-bg` | `var(--accent-hover)` | base.css |
 | `--search-match-fg` | `var(--modified)` | base.css |
+| `--search-pill-border` | `rgb(from var(--fg) r g b / 12%)` | base.css |
+| `--search-pill-hint-fg` | `var(--fg-secondary)` | base.css |
+| `--search-pill-radius` | `var(--radius-pill)` | base.css |
 | `--selection-bg` | `#04395E` | crystal-dark.css |
 | `--selection-inactive-bg` | `#46484B` | crystal-dark.css |
 | `--shadow-popup` | `0 15px 30px #0000003D` | base.css |
@@ -1189,6 +1191,7 @@ Islands Dark's own colours.
 | `--tree-twisty-hover-fg` | `var(--fg)` | base.css |
 | `--warning` | `#CCA700` | crystal-dark.css |
 | `--warning-icon` | `#FFAF0F` | base.css |
+| `--welcome-line` | `rgb(from var(--fg) r g b / 10%)` | base.css |
 | `--window-bg` | `var(--surface-panel)` | base.css |
 | `--window-close-hover-bg` | `var(--error)` | base.css |
 | `--window-close-hover-fg` | `var(--fg-on-accent)` | base.css |

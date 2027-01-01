@@ -1,0 +1,24 @@
+/* The window an editor opens with no project: a picker passed through, so one size, and glass all over.
+ *
+ *   window.projects-window        its page is apps/projects.css
+ *     .window-maximize            not there
+ *
+ * After window.css, whose rules these change.
+ */
+
+window.projects-window {
+    /* The dialogs' glass, across the whole window */
+    --window-glass: var(--confirmation-glass-filter);
+    --window-glass-tint: transparent;
+    /* Both ways, over whatever size the player's session remembers */
+    min-width: min(696px, 100%);
+    max-width: min(696px, 100%);
+    /* Three rows of tiles */
+    min-height: min(680px, 100%);
+    max-height: min(680px, 100%);
+    resize: none;
+
+    .window-maximize {
+        display: none;
+    }
+}

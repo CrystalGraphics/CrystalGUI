@@ -471,6 +471,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
                 left = canvas.snapX(left);
                 top = canvas.snapY(top);
             }
+            if (!caption) paintPanes(ctx, left, top);
             picture.drawPicture(ctx, left, top, shownWidth, shownHeight);
             paintGutter(ctx, box.width(), box.height(), shownWidth, shownHeight, 1f / s);
             if (!caption && !lookTaken && frame != null && frame.isClosing() && frame.isApplicationMain()
@@ -481,6 +482,16 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         }
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
         if (!caption) paintVeil(ctx, box.width(), box.height());
+    }
+
+    /** The page's glass that reads past this window's, under its picture. */
+    private void paintPanes(CgUiPaintContext ctx, float left, float top) {
+        float units = units();
+        for (ClientRoot.Pane pane : client.panes()) {
+            ctx.canvas().box(left + pane.x() / units, top + pane.y() / units, pane.width() / units, pane.height() / units)
+                    .radius(Math.min(pane.radius(), pane.height() / 2f) / units)
+                    .backdropFilter(pane.filter()).draw();
+        }
     }
 
     /**

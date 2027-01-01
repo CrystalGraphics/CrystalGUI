@@ -1,22 +1,24 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
-import com.crystalgui.core.command.Commands;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
-import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.composite.BrowseTile;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
 /**
- * One project as a row to press: its icon and name, and a mark such as <em>Open</em>. A right press offers
- * what can be done with it, for a {@link ProjectWindows} above the row.
+ * One project to press, as a tile or a row: its icon and name, the line under an open one, and as a row where it is.
+ * A right press offers what can be done with it, for a {@link ProjectWindows} above it.
  */
-final class ProjectRow extends Button implements DataProvider {
+final class ProjectRow extends BrowseTile implements DataProvider {
 
     static final String CLASS = "project-row";
+    static final String NAME_CLASS = "project-name";
+    static final String MARK_CLASS = "project-mark";
 
     static final MenuId MENU = MenuId.of("project/row");
 
@@ -25,20 +27,29 @@ final class ProjectRow extends Button implements DataProvider {
 
     private final FsMessages.ProjectEntry entry;
 
-    ProjectRow(WorkspaceClient workspace, FsMessages.ProjectEntry entry, String mark) {
-        super("");
+    ProjectRow(WorkspaceClient workspace, FsMessages.ProjectEntry entry, Shape shape, boolean open) {
+        super(shape);
         this.entry = entry;
         addClass(CLASS);
-        append(ProjectIcon.of(workspace, entry));
-        UIText name = new UIText(entry.displayName());
-        name.addClass("project-name");
-        append(name);
-        if (!mark.isEmpty()) {
-            UIText marked = new UIText(mark);
-            marked.addClass("project-mark");
-            append(marked);
+        appendToFace(ProjectIcon.of(workspace, entry));
+        setName(entry.displayName());
+        nameText().addClass(NAME_CLASS);
+        setRunning(open);
+        if (shape == Shape.ROW) {
+            // Empty for a project on another computer
+            if (!entry.folder().isEmpty()) setDetail(entry.folder());
+            if (open) {
+                UIText marked = new UIText("Open");
+                marked.addClass(MARK_CLASS);
+                marked.setHitTest(false);
+                append(marked);
+            }
         }
         ContextMenu.attach(this, Commands.process(), pressed -> ContextMenu.of(MENU));
+    }
+
+    FsMessages.ProjectEntry entry() {
+        return entry;
     }
 
     @Override

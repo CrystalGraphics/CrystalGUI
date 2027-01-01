@@ -1,7 +1,7 @@
 /* Launcher: what Start opens, where players find, pin and group their apps.
  *
  *   launcher                          :state(searching | dragging | group-open)
- *     searchfield
+ *     searchfield.search-pill         widgets/search-field.css
  *     .launcher-page                  what scrolls under it
  *       .launcher-pinned
  *         .launcher-heading
@@ -9,7 +9,7 @@
  *         .launcher-hint              what it says with none
  *       .launcher-all-head
  *         .launcher-heading
- *         .launcher-view              the dropdown that picks one of the next two
+ *         .launcher-view              the view choice that picks one of the next two
  *       .launcher-folders             every app, in folders
  *         .launcher-folder          :state(joining) while an app is held over it
  *           .launcher-folder-box      up to four .launcher-app
@@ -25,13 +25,13 @@
  *         .launcher-group-empty     what it says with none
  *     .launcher-ghost                 what is being dragged
  *
- *   .launcher-tile, .launcher-row     an app or a group: a big icon over its name, or a small one beside it
+ *   .launcher-tile, .launcher-row     an app or a group, a .browse-tile or .browse-row (widgets/browse.css)
  *   .launcher-app                     an app in a folder, or the rest of the folder: a big icon alone
  *                                     :state(group | running | current | held | joining)
  *     .launcher-tile-face
  *       .window-icon
  *       .launcher-group-icons         up to four of a group's
- *       .launcher-tile-mark           the line under a running app's, as the taskbar's
+ *       .launcher-tile-mark           the line under a running app's
  *     .launcher-tile-name
  *
  * A theme sets --launcher-*.
@@ -70,25 +70,7 @@ launcher {
     }
 
     > searchfield {
-        height: 44px;
-        flex-shrink: 0;
-        gap: 12px;
         margin-bottom: 4px;
-        padding-inline: 16px;
-        border-radius: var(--launcher-search-radius);
-        /* It has the keyboard all the time, so a ring would say nothing */
-        outline-color: var(--launcher-search-border);
-        background: var(--launcher-search-bg);
-
-        &::part(icon) {
-            margin: 0;
-            overlay: icon("crystalgui:apps/search");
-        }
-
-        &::part(clear),
-        &::part(field)::placeholder {
-            color: var(--launcher-hint-fg);
-        }
     }
 }
 
@@ -136,54 +118,6 @@ launcher {
     }
 }
 
-.launcher-view {
-    --dropdown-option-size: var(--font-size-small);
-    --dropdown-tick: flex;
-    height: 28px;
-    gap: 4px;
-    padding: 0 6px 0 10px;
-    border: none;
-    border-radius: var(--launcher-tile-radius);
-    background: none;
-    color: var(--launcher-fg);
-    font-size: var(--font-size-small);
-
-    &::part(label)::before {
-        content: "View: ";
-    }
-
-    /* While its list is open too, since the focus is on a row of it */
-    &:hover,
-    &:focus-within {
-        background: var(--launcher-tile-hover-bg);
-    }
-
-    &:active {
-        background: var(--launcher-tile-pressed-bg);
-    }
-
-    /* It has no border to colour */
-    &:focus-visible {
-        outline: var(--border-width) solid var(--accent);
-    }
-
-    /* As the launcher's menus */
-    &::part(menu) {
-        padding: 4px;
-        border-radius: var(--menu-radius);
-    }
-
-    &::part(option) {
-        min-height: 32px;
-        padding: 2px 20px 2px 6px;
-        border-radius: var(--radius-small);
-    }
-
-    &::part(option):focus {
-        background: var(--menu-item-focus-bg);
-    }
-}
-
 /* Back while a search's app is dragged, so there is somewhere to pin it */
 .launcher-pinned {
     launcher:state(searching):not(:state(dragging)) & {
@@ -201,8 +135,8 @@ launcher {
 
 .launcher-hint {
     padding: 28px 12px;
-    border-radius: var(--launcher-tile-radius);
-    background: var(--launcher-search-bg);
+    border-radius: var(--browse-radius);
+    background: var(--launcher-well-bg);
     color: var(--launcher-hint-fg);
     text-align: center;
 }
@@ -309,26 +243,6 @@ launcher {
 .launcher-tile,
 .launcher-app,
 .launcher-row {
-    min-width: 0;
-    box-sizing: border-box;
-    display: block;
-    border-radius: var(--launcher-tile-radius);
-    background: none;
-    color: inherit;
-    transition: background-color var(--motion-fade-fast);
-
-    &:hover {
-        background: var(--launcher-tile-hover-bg);
-    }
-
-    &:active {
-        background: var(--launcher-tile-pressed-bg);
-    }
-
-    &:state(current) {
-        background: var(--launcher-tile-current-bg);
-    }
-
     /* Its place, while it is under the pointer */
     &:state(held) {
         opacity: 0;
@@ -337,17 +251,6 @@ launcher {
     /* What is dragged past others is over them, and they answer the drag instead */
     launcher:state(dragging) & {
         background: none;
-    }
-}
-
-/* Its width, and the middle of its icon, are Launcher.TILE_WIDTH and TILE_ICON_MIDDLE */
-.launcher-tile {
-    height: auto;
-    padding: 8px 4px 10px;
-
-    &::part(button-content) {
-        align-items: center;
-        gap: 4px;
     }
 }
 
@@ -362,17 +265,8 @@ launcher {
     }
 }
 
+/* Its width, and the middle of its icon, are Launcher.TILE_WIDTH and TILE_ICON_MIDDLE: .browse-tile has the padding */
 .launcher-row {
-    height: 48px;
-    padding: 0 12px;
-
-    &::part(button-content) {
-        height: 100%;
-        flex-direction: row;
-        align-items: center;
-        gap: 12px;
-    }
-
     /* The best match, which Enter opens */
     launcher:state(searching) &:first-child {
         height: 72px;
@@ -380,12 +274,6 @@ launcher {
 }
 
 .launcher-tile-face {
-    position: relative;
-    flex-shrink: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
     > .window-icon {
         box-sizing: border-box;
         border-radius: var(--window-icon-radius);
@@ -429,47 +317,9 @@ launcher {
 }
 
 .launcher-tile-name {
-    max-width: 100%;
-    color: inherit;
-
-    .launcher-tile & {
-        white-space: normal;
-        line-clamp: 2;
-        text-align: center;
-        font-size: var(--font-size-small);
-    }
-
-    .launcher-row & {
-        width: 0;
-        flex-grow: 1;
-        font-size: var(--font-size-label);
-    }
-
     launcher:state(searching) .launcher-row:first-child & {
         font-size: var(--font-size-title);
         font-weight: 600;
-    }
-}
-
-.launcher-tile-mark {
-    position: absolute;
-    bottom: -2px;
-    left: 50%;
-    width: 16px;
-    height: 3px;
-    border-radius: var(--radius-pill);
-    background: var(--launcher-running);
-    translate: -50% 0;
-    scale: 0 1;
-    transition: scale var(--motion-move-fast);
-
-    .launcher-row & {
-        bottom: -5px;
-        width: 12px;
-    }
-
-    :state(running) & {
-        scale: 1;
     }
 }
 
@@ -603,14 +453,14 @@ launcher {
 
     &:hover,
     &:focus {
-        background: var(--launcher-search-bg);
+        background: var(--launcher-well-bg);
     }
 
     /* The search box's line, and not a ring round a heading */
     &:focus {
         outline: none;
         background: linear-gradient(var(--launcher-search-focus-line), var(--launcher-search-focus-line)) bottom / 100% 2px no-repeat,
-                    var(--launcher-search-bg);
+                    var(--launcher-well-bg);
     }
 }
 

@@ -2,16 +2,18 @@
  * Projects: choosing one and making one.
  *
  *   .welcome-view               the view, centring its column
- *     .welcome-column           the title, the search and the list
- *       .welcome-head           "Projects" and New Project
- *       .welcome-list
- *         .project-row
+ *     .welcome-column
+ *       searchfield.search-pill  widgets/search-field.css
+ *       .welcome-head           "Projects" and the view choice
+ *       .welcome-list           .welcome-grid, .welcome-rows or .welcome-found, and .welcome-nothing
+ *         .project-row          a .browse-tile or .browse-row (widgets/browse.css)
+ *       .welcome-foot           Open Folder and New Project, a dialog's answers
  *     .welcome-empty            in the column's place with no project
+ *                               The window it is in: desktop/projects-window.css
  *   .project-icon               initials on .project-color-0 to -7, and the project's own picture, :state(drawn), over them;
  *                               :state(shown) once it is on screen
  *   menu.projects-popup         the title bar widget's: New Project, then .menu-heading over each group
  *     menuitem.project-item     .project-icon, .project-name
- *   .project-row                a button: .project-icon, .project-name, .project-mark
  *   .confirmation-subject       a project's tile in a confirmation (widgets/confirmation.css)
  *   dialog.new-project          floating glass; :state(covered) under the picture window
  *     .new-project-form
@@ -33,19 +35,19 @@
     width: 100%;
     height: 100%;
     align-items: center;
-    padding: 40px 16px 0;
-    background: var(--surface-base);
     color: var(--fg);
 }
 
 .welcome-column {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 760px;
+    max-width: 696px;
     height: 0;
     flex-grow: 1;
-    gap: 16px;
+    gap: 4px;
+    padding: 16px 24px;
 }
 
 .welcome-head {
@@ -53,35 +55,13 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    margin-block: 16px 8px;
 }
 
 .welcome-title {
-    padding-bottom: 2px;
-    font-size: var(--font-size-heading);
+    padding-inline: 12px;
+    font-size: var(--font-size-label);
     font-weight: 600;
-}
-
-button.welcome-new {
-    padding: 8px 20px;
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--fg-on-accent);
-}
-
-.welcome-buttons {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-}
-
-button.welcome-open {
-    padding: 8px 20px;
-}
-
-/* The one field on the screen, sized to the button above it */
-.welcome-column > textfield {
-    min-height: 24px;
-    padding-left: 8px;
 }
 
 .welcome-list {
@@ -90,39 +70,118 @@ button.welcome-open {
     flex-grow: 1;
 }
 
+.welcome-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px 4px;
+    align-items: start;
+}
+
+.welcome-rows,
+.welcome-found {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 2px;
+}
+
+.welcome-found {
+    padding-top: 12px;
+}
+
+.welcome-nothing {
+    width: 100%;
+    padding: 32px 12px;
+    color: var(--fg-secondary);
+    text-align: center;
+}
+
+/* The foot's two answers are a dialog's (widgets/confirmation.css). Its line runs the window's width, and the buttons
+   have as much under them, by the column's padding, as over */
+.welcome-column > .welcome-foot {
+    box-sizing: border-box;
+    width: auto;
+    align-self: stretch;
+    margin: 0 -24px;
+    padding: 16px 24px 0;
+    border-top: var(--border-width) solid var(--welcome-line);
+}
+
 button.project-row {
     width: 100%;
-    padding: 10px 14px;
-    border-color: transparent;
-    background: transparent;
     text-align: left;
 
-    &::part(button-content) {
-        display: flex;
-        width: 100%;
-        flex-direction: row;
-        align-items: center;
-        gap: 16px;
+    .project-icon {
+        transition: --project-from var(--motion-fade), --project-to var(--motion-fade), scale var(--motion-move-fast);
     }
 
-    &:hover {
-        background: var(--hover-bg);
+    &:active .project-icon {
+        scale: 0.88;
     }
 
-    &:focus-visible {
-        background: var(--accent-soft);
+    &.browse-tile {
+        padding: 12px 4px;
+        text-align: center;
+
+        &::part(button-content) {
+            gap: 8px;
+        }
+
+        .browse-face {
+            width: 80px;
+            height: 80px;
+        }
+
+        .project-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 25%;
+
+            /* A letter drawn as the picture */
+            & text {
+                font-size: 32px;
+            }
+        }
+
+        /* One line, so a long name doesn't make its whole row of tiles taller */
+        .project-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    &.browse-row {
+        height: 56px;
+
+        /* The best match, which Enter opens */
+        .welcome-found > &:first-child {
+            height: 72px;
+
+            .project-icon {
+                width: 52px;
+                height: 52px;
+            }
+
+            .project-name {
+                font-size: var(--font-size-title);
+                font-weight: 600;
+            }
+        }
     }
 }
 
+/* The popup's rows, which are narrow */
 .project-name {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.project-row .project-name {
-    width: 0;
-    flex-grow: 1;
+.welcome-none {
+    font-size: var(--font-size-heading);
+    font-weight: 600;
 }
 
 .welcome-note {
@@ -146,6 +205,11 @@ button.project-row {
     align-items: center;
     justify-content: center;
     gap: 20px;
+
+    /* A dialog's answers hug its right edge; here there is nothing to line up with */
+    .confirmation-actions {
+        justify-content: center;
+    }
 }
 
 /* Registered, so an icon fades from one colour to the next */

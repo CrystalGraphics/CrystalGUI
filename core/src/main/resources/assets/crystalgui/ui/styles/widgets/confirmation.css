@@ -13,6 +13,8 @@
  *   .confirmation-subject        a header: the thing asked about, its picture and .confirmation-subject-words
  *     .confirmation-subject-name, .confirmation-subject-where
  *
+ * The projects window (apps/projects.css) takes its foot's two buttons from here.
+ *
  * A theme sets --confirmation-*.
  */
 

@@ -23,6 +23,7 @@ import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.core.data.ReadOnlyVec2f;
+import com.crystalgui.core.image.ImageRules;
 import com.crystalgui.core.dispose.Disposer;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
@@ -433,8 +434,8 @@ public class ProjectsTest {
         press(".new-project-create");
         frames(20);
         BufferedImage icon = ImageIO.read(projects.resolve("alpha/.crystal/icon.png").toFile());
-        assertEquals(512, icon.getWidth());
-        assertEquals(512, icon.getHeight());
+        assertEquals(ImageRules.ICON.maxSide(), icon.getWidth());
+        assertEquals(ImageRules.ICON.maxSide(), icon.getHeight());
         assertEquals(List.of("alpha"), shown());
     }
 

@@ -173,6 +173,8 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         everyTheme("widgets", this::widgets);
         document.removeAll();
         Desktop desktop = Desktop.of(document);
+        everyTheme("projects", () -> launchWelcome(desktop));
+        closeAll(desktop);
         for (ApplicationKind kind : List.of(Crystal.KIND, VfxLab.KIND, CueSelector.KIND, FrameProfiler.KIND,
                 AppInspector.KIND, MachineExample.KIND, ScreenExample.KIND, InventoryScreen.KIND)) {
             everyTheme("app-" + kind.id().replace(':', '-'), () -> launch(desktop, kind));
@@ -227,12 +229,19 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
 
     private void launch(Desktop desktop, ApplicationKind kind) {
         desktop.applications().install(kind);
-        Application launched = desktop.applications().launch(kind, workspace, new CgInMemoryConfigStorage());
+        // The editor with no project is the projects window, snapshotted as itself
+        List<Resource> open = kind == Crystal.KIND ? List.of(Resource.of(CgPath.ofProject(PROJECT))) : List.of();
+        Application launched = desktop.applications().launch(kind, workspace, new CgInMemoryConfigStorage(), null, open);
         if (launched instanceof WorkbenchApplication editor) {
             for (String file : List.of("Main.java", "notes.md", "panel.css")) {
                 editor.workbench().open(Resource.of(CgPath.of(PROJECT, file)));
             }
         }
+    }
+
+    private void launchWelcome(Desktop desktop) {
+        desktop.applications().install(Crystal.KIND);
+        desktop.applications().launch(Crystal.KIND, workspace, new CgInMemoryConfigStorage());
     }
 
     private void closeAll(Desktop desktop) {
@@ -244,7 +253,9 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
 
     /** The editor's other documents and every tool window, then what opens over the desktop. */
     private void editor(Desktop desktop) throws IOException {
-        Workbench workbench = ((WorkbenchApplication) desktop.applications().running().get(0)).workbench();
+        Workbench workbench = desktop.applications().running().stream()
+                .filter(WorkbenchApplication.class::isInstance).map(WorkbenchApplication.class::cast)
+                .findFirst().orElseThrow().workbench();
         for (String file : List.of("card.cgui", "test.shadergraph")) {
             workbench.open(Resource.of(CgPath.of(PROJECT, file)));
             settle();

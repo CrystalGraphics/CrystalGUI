@@ -1,6 +1,5 @@
 package com.crystalgui.desktop.launcher;
 
-import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRegistry;
@@ -18,16 +17,17 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.service.Input;
+import com.crystalgui.widget.composite.NameMatch;
 import com.crystalgui.widget.composite.SearchField;
+import com.crystalgui.widget.composite.TileCursor;
+import com.crystalgui.widget.composite.ViewChoice;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.Dropdown;
 import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
-import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -95,7 +95,7 @@ public class Launcher extends Popover {
     private final UIText hint = new UIText("Nothing is pinned. Drag an app here, or right-click it.");
     private final UIText allHeading = new UIText("All apps");
     private final UIElement folders = new UIElement();
-    private final Dropdown viewChoice = new Dropdown();
+    private final Dropdown viewChoice = ViewChoice.create(Arrays.stream(LauncherView.values()).map(LauncherView::label).toList());
     private final UIElement letters = new UIElement();
     /** What a search finds. */
     private final UIElement apps = new UIElement();
@@ -112,8 +112,9 @@ public class Launcher extends Popover {
     /** The view {@link #fillAll} last showed. */
     private LauncherView view = LauncherView.CATEGORY;
     private final List<ApplicationKind> shown = new ArrayList<>();
-    @Nullable
-    private LauncherTile current;
+    private final TileCursor<LauncherTile> cursor = new TileCursor<>(tile -> {
+        for (LauncherFolder folder : folderList.values()) folder.highlight(tile);
+    });
     /** How many applications ran when last looked, to tell one starting from the list merely changing. */
     private int running;
 
@@ -147,17 +148,13 @@ public class Launcher extends Popover {
         setCrossAlign(AnchoredPlacement.CrossAlign.CENTER);
         fitsRoom(true);
 
+        search.addClass("search-pill");
         search.setPlaceholder("Search apps");
         // A drag or an open group's name takes the keyboard for a moment
         search.field().setPlaceholderShownUnfocused(true);
         search.onQueryChanged.connect(this::refilter);
         search.field().onSubmit.connect(query -> openCurrent());
-        search.field().claimKeys((key, typed, modifiers) -> modifiers == 0 && moves(key));
-        search.field().onKeyDown.connect(event -> {
-            if (!moves(event.getKeyCode()) || !moveCurrent(event.getKeyCode())) return;
-            event.stopPropagation();
-            event.preventDefault();
-        });
+        cursor.drive(search.field(), this::moveCurrent);
         append(search);
 
         page.addClass(PAGE_CLASS);
@@ -171,11 +168,6 @@ public class Launcher extends Popover {
         allHead.addClass(ALL_HEAD_CLASS);
         allHead.append(heading(allHeading));
         viewChoice.addClass(VIEW_CLASS);
-        // As a tile: a press leaves the keyboard searching, and Tab still comes here
-        viewChoice.setFocusPolicy(FocusPolicy.FOCUSABLE);
-        viewChoice.getMenu().setPreferredSide(AnchoredPlacement.Side.BOTTOM, 4f);
-        viewChoice.getMenu().setCrossAlign(AnchoredPlacement.CrossAlign.CENTER);
-        for (LauncherView each : LauncherView.values()) viewChoice.addOption(each.label());
         viewChoice.select(view.ordinal());
         viewChoice.attachSelectionListener(chosen -> folders().show(LauncherView.values()[chosen]));
         allHead.append(viewChoice);
@@ -292,7 +284,7 @@ public class Launcher extends Popover {
     }
 
     private void openGroup(LauncherTile tile, boolean naming) {
-        setCurrent(null);
+        cursor.set(null);
         groupPanel.open(tile, naming);
         setState(GROUP_OPEN_STATE, groupPanel.isOpen());
     }
@@ -304,7 +296,7 @@ public class Launcher extends Popover {
     public void openFolder(String name, boolean naming) {
         if (hasState(SEARCHING_STATE)) search("");
         if (view != LauncherView.CATEGORY || !folderList.containsKey(name)) return;
-        setCurrent(null);
+        cursor.set(null);
         groupPanel.openFolder(name, naming);
         setState(GROUP_OPEN_STATE, groupPanel.isOpen());
     }
@@ -460,7 +452,7 @@ public class Launcher extends Popover {
         search.setNotFound(nothing && searching);
         page.setScroll(0f, 0f);
         // What Enter opens is always the one that looks chosen
-        setCurrent(searching && !nothing ? rows.get(shown.get(0).id()) : null);
+        cursor.set(searching && !nothing ? rows.get(shown.get(0).id()) : null);
     }
 
     /** CrystalGUI's folders, in this order. After them come the ones applications name, by name, and then {@link #LAST_FOLDERS}. */
@@ -476,7 +468,7 @@ public class Launcher extends Popover {
         letters.setDisplayed(!inFolders);
         if (switched) {
             groupPanel.hide();
-            setCurrent(null);
+            cursor.set(null);
             lettered.clear();
         }
         if (inFolders) fillFolders();
@@ -488,8 +480,7 @@ public class Launcher extends Popover {
     private void glideToNewHeight(UIElement filled) {
         page.animate(Arrays.asList(Keyframe.at(0).set("height", page.box().height() + "px"),
                 Keyframe.at(1).set("height", "calc-size(auto, size)")), EffectTiming.of(this, "--motion-move", "300ms ease-out"));
-        filled.animate(Arrays.asList(Keyframe.at(0).set("opacity", "0").set("translate", "0 8px"),
-                Keyframe.at(1).set("opacity", "1").set("translate", "0 0")), EffectTiming.of(this, "--motion-fade", "250ms ease-out"));
+        ViewChoice.arrive(filled);
     }
 
     /** What an application is under from A to Z. Everything that isn't a letter comes first, together. */
@@ -568,18 +559,15 @@ public class Launcher extends Popover {
      * as "profiler" has to find "Frame Profiler".
      */
     private static int rank(ApplicationKind kind, String query) {
-        if (query.isEmpty()) return 0;
-        String name = kind.displayName().toLowerCase(Locale.ROOT);
-        if (name.startsWith(query)) return 0;
-        if (name.contains(" " + query)) return 1;
-        if (name.contains(query)) return 2;
+        int byName = NameMatch.rank(kind.displayName(), query);
+        if (byName < NameMatch.NONE) return byName;
         for (String keyword : kind.keywordList()) {
-            if (keyword.toLowerCase(Locale.ROOT).contains(query)) return 3;
+            if (keyword.toLowerCase(Locale.ROOT).contains(query)) return NameMatch.NONE;
         }
-        return kind.id().toLowerCase(Locale.ROOT).contains(query) ? 4 : NO_MATCH;
+        return kind.id().toLowerCase(Locale.ROOT).contains(query) ? NameMatch.NONE + 1 : NO_MATCH;
     }
 
-    private static final int NO_MATCH = 5;
+    private static final int NO_MATCH = NameMatch.NONE + 2;
 
     // ── A tile's click, menu and drag ───────────────────────────────────────────────────────────────
 
@@ -613,23 +601,7 @@ public class Launcher extends Popover {
     // ── The keyboard ────────────────────────────────────────────────────────────────────────────────
 
     private void openCurrent() {
-        if (current != null) open(current);
-    }
-
-    private void setCurrent(@Nullable LauncherTile tile) {
-        if (current == tile) return;
-        if (current != null) current.setState(LauncherTile.CURRENT_STATE, false);
-        current = tile;
-        for (LauncherFolder folder : folderList.values()) folder.highlight(tile);
-        if (tile == null) return;
-        tile.setState(LauncherTile.CURRENT_STATE, true);
-        if (tile.box() != null) tile.box().scrollIntoView();
-    }
-
-    /** Left and Right are the text's once there is some. */
-    private boolean moves(int key) {
-        return key == CgKeyCodes.KEY_DOWN || key == CgKeyCodes.KEY_UP
-                || (key == CgKeyCodes.KEY_LEFT || key == CgKeyCodes.KEY_RIGHT) && search.getText().isEmpty();
+        if (cursor.current() != null) open(cursor.current());
     }
 
     /** Highlights the nearest tile that way. @return whether it moved, or took the highlight off at the top */
@@ -644,37 +616,6 @@ public class Launcher extends Popover {
             }
             for (UIElement row : apps.children()) all.add((LauncherTile) row);
         }
-        Box space = document() == null ? null : document().box();
-        if (all.isEmpty() || space == null) return false;
-        if (current == null || current.box() == null || !all.contains(current)) {
-            setCurrent(key == CgKeyCodes.KEY_UP ? all.get(all.size() - 1) : all.get(0));
-            return true;
-        }
-        Vector2f from = new Vector2f(Box.centreIn(current.box(), space));
-        LauncherTile best = null;
-        float nearest = Float.MAX_VALUE;
-        for (LauncherTile tile : all) {
-            if (tile == current || tile.box() == null) continue;
-            Vector2f to = Box.centreIn(tile.box(), space);
-            float dx = to.x - from.x, dy = to.y - from.y;
-            float along = switch (key) {
-                case CgKeyCodes.KEY_DOWN -> dy;
-                case CgKeyCodes.KEY_UP -> -dy;
-                case CgKeyCodes.KEY_RIGHT -> dx;
-                default -> -dx;
-            };
-            boolean vertical = key == CgKeyCodes.KEY_DOWN || key == CgKeyCodes.KEY_UP;
-            float across = Math.abs(vertical ? dx : dy);
-            if (along < 4f || !vertical && across > 8f) continue;
-            // The next line first, then the closest on it
-            float distance = vertical ? along * 4f + across : along;
-            if (distance < nearest) {
-                nearest = distance;
-                best = tile;
-            }
-        }
-        if (best != null) setCurrent(best);
-        else if (key == CgKeyCodes.KEY_UP && !hasState(SEARCHING_STATE)) setCurrent(null);
-        return true;
+        return cursor.move(key, all, !hasState(SEARCHING_STATE));
     }
 }

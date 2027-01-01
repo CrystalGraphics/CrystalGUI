@@ -27,6 +27,7 @@ public final class RecentProjects {
     private static final String RECORD = "recent-projects.txt";
     private static final String OPEN = "open-projects.txt";
     private static final String OFF = "reopen-off.txt";
+    private static final String VIEW = "projects-view.txt";
     private static final int KEPT = 50;
 
     private final CgConfigStorage store;
@@ -89,6 +90,16 @@ public final class RecentProjects {
     /** Whether {@link #toReopen} answers anything: the <em>Reopen projects on startup</em> setting, as last seen. */
     public void reopening(boolean on) {
         store.write(OFF, String.valueOf(!on));
+    }
+
+    /** How the projects window last showed them, or empty before one was chosen. */
+    public String view() {
+        List<String> saved = read(VIEW);
+        return saved.isEmpty() ? "" : saved.get(0);
+    }
+
+    public void view(String view) {
+        write(VIEW, List.of(view));
     }
 
     private List<String> read(String record) {

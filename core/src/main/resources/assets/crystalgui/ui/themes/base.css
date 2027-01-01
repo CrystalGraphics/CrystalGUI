@@ -218,6 +218,8 @@ theme {
     --tooltip-shadow: none;
 
     /* New Project: its cards and grouped list, lifted off the glass */
+    /* Between the projects and the window's two buttons */
+    --welcome-line: rgb(from var(--fg) r g b / 10%);
     --new-project-card-bg: light-dark(#FFFFFF8C, rgb(from var(--fg) r g b / 6%));
     --new-project-card-hover-bg: light-dark(#FFFFFFD9, rgb(from var(--fg) r g b / 11%));
     --new-project-card-on-bg: rgb(from var(--accent) r g b / 18%);
@@ -265,7 +267,9 @@ theme {
     /* Confirmations */
     --confirmation-bg: var(--menu-bg);
     /* Darker than a menu's: a card's small text has to read over a white picture */
-    --confirmation-glass: blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint)) fallback(var(--surface-base));
+    --confirmation-glass: var(--confirmation-glass-filter) fallback(var(--surface-base));
+    /* Without the fallback, for a surface that gives its own: the projects window */
+    --confirmation-glass-filter: blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint));
     --confirmation-glass-tint: rgb(from var(--surface-base) r g b / 78%);
     --confirmation-shadow: var(--menu-shadow);
     --confirmation-fg: var(--fg);
@@ -946,6 +950,16 @@ theme {
     --flyout-radius: var(--radius-panel);
     --jump-list-disabled-fg: rgb(from var(--fg) r g b / 36%);
 
+    /* Things to open, as tiles or rows: the launcher's and the projects window's */
+    --search-pill-radius: var(--radius-pill);
+    --search-pill-border: rgb(from var(--fg) r g b / 12%);
+    --search-pill-hint-fg: var(--fg-secondary);
+    --browse-radius: var(--radius-control);
+    --browse-hover-bg: rgb(from var(--fg) r g b / 8%);
+    --browse-pressed-bg: rgb(from var(--fg) r g b / 5%);
+    --browse-current-bg: rgb(from var(--fg) r g b / 13%);
+    --browse-running: var(--accent);
+
     /* The launcher. The taskbar's glass, blurred and tinted until none of the game's shapes show between the icons */
     --launcher-glass: blur(40px) saturate(1.25) luminosity(0.3) tint(var(--launcher-glass-tint)) noise(0.02);
     --launcher-glass-tint: rgb(from var(--launcher-bg) r g b / 50%);
@@ -954,18 +968,12 @@ theme {
     --launcher-radius: var(--radius-panel);
     /* Wide and soft all round, over a tight one that seats the edge; the taskbar paints over what reaches it */
     --launcher-shadow: 0 8px 56px light-dark(#00000052, #000000E6), 0 2px 16px light-dark(#0000002E, #00000099);
+    /* The hint with nothing pinned, and a group's name while it is edited */
+    --launcher-well-bg: light-dark(#FFFFFFB3, #00000059);
     --launcher-fg: var(--fg);
     --launcher-heading-fg: var(--fg);
     --launcher-hint-fg: var(--fg-secondary);
-    --launcher-search-bg: light-dark(#FFFFFFB3, #00000059);
-    --launcher-search-radius: var(--radius-pill);
-    --launcher-search-border: rgb(from var(--fg) r g b / 12%);
     --launcher-search-focus-line: var(--accent);
-    --launcher-tile-radius: var(--radius-control);
-    --launcher-tile-hover-bg: rgb(from var(--fg) r g b / 8%);
-    --launcher-tile-pressed-bg: rgb(from var(--fg) r g b / 5%);
-    --launcher-tile-current-bg: rgb(from var(--fg) r g b / 13%);
-    --launcher-running: var(--accent);
     --launcher-dragged-shadow: 0 8px 12px #00000059;
     --launcher-folder-bg: rgb(from var(--fg) r g b / 8%);
     --launcher-folder-hover-bg: rgb(from var(--fg) r g b / 13%);

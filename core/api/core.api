@@ -6443,6 +6443,7 @@ com/crystalgui/desktop/app/ClientRoot
   implements com/crystalgui/render/Surface$Owner
   method public <init> ()V
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
+  method public drawBehind (Lcom/crystalgui/ui/dom/UIElement;)V
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public keepsSurface ()Z
   method public onChanged (Ljava/lang/Runnable;)V
@@ -6455,6 +6456,7 @@ com/crystalgui/desktop/app/ClientRoot
   method public setContent (Lcom/crystalgui/ui/dom/UIElement;)V
   method public shownAsPicture ()Z
   method public surface (Lcom/crystalgui/render/Surface;)V
+  method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/ClientRoot;
 com/crystalgui/desktop/app/DesktopApplicationHost
   access public,final
   extends java/lang/Object
@@ -24037,6 +24039,35 @@ com/crystalgui/widget/composite/ActionButton
   method public,static command (Ljava/lang/String;)Lcom/crystalgui/widget/composite/ActionButton;
   method public,static menu (Ljava/lang/String;Lcom/crystalgui/core/command/MenuId;)Lcom/crystalgui/widget/composite/ActionButton;
   method public,static menu (Ljava/lang/String;Ljava/util/function/Supplier;)Lcom/crystalgui/widget/composite/ActionButton;
+com/crystalgui/widget/composite/BrowseTile
+  access public
+  extends com/crystalgui/widget/control/Button
+  field public,static,final CLASS Ljava/lang/String;
+  field public,static,final CURRENT_STATE Ljava/lang/String;
+  field public,static,final DETAIL_CLASS Ljava/lang/String;
+  field public,static,final FACE_CLASS Ljava/lang/String;
+  field public,static,final MARK_CLASS Ljava/lang/String;
+  field public,static,final NAME_CLASS Ljava/lang/String;
+  field public,static,final ROW_SHAPE_CLASS Ljava/lang/String;
+  field public,static,final RUNNING_STATE Ljava/lang/String;
+  field public,static,final TILE_SHAPE_CLASS Ljava/lang/String;
+  field public,static,final WORDS_CLASS Ljava/lang/String;
+  method protected <init> (Lcom/crystalgui/widget/composite/BrowseTile$Shape;)V
+  method protected,final appendToFace (Lcom/crystalgui/ui/dom/UIElement;)V
+  method protected,final mark ()Lcom/crystalgui/ui/dom/UIElement;
+  method protected,final nameText ()Lcom/crystalgui/widget/text/UIText;
+  method public face ()Lcom/crystalgui/ui/dom/UIElement;
+  method public setDetail (Ljava/lang/String;)V
+  method public setName (Ljava/lang/String;)V
+  method public setRunning (Z)V
+com/crystalgui/widget/composite/BrowseTile$Shape
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ICON Lcom/crystalgui/widget/composite/BrowseTile$Shape;
+  field public,static,final ROW Lcom/crystalgui/widget/composite/BrowseTile$Shape;
+  field public,static,final TILE Lcom/crystalgui/widget/composite/BrowseTile$Shape;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/composite/BrowseTile$Shape;
+  method public,static values ()[Lcom/crystalgui/widget/composite/BrowseTile$Shape;
 com/crystalgui/widget/composite/ColorField
   access public,final
   extends java/lang/Object
@@ -24136,6 +24167,11 @@ com/crystalgui/widget/composite/CreateMenu
   method public treeView ()Lcom/crystalgui/widget/collection/tree/TreeView;
   method public visibleEntries ()Ljava/util/List;
   method public visibleOffers ()Ljava/util/List;
+com/crystalgui/widget/composite/NameMatch
+  access public,final
+  extends java/lang/Object
+  field public,static,final NONE I
+  method public,static rank (Ljava/lang/String;Ljava/lang/String;)I
 com/crystalgui/widget/composite/RadarChart
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -24277,6 +24313,21 @@ com/crystalgui/widget/composite/SearchTree$Rows
   method public,abstract label (Ljava/lang/Object;)Ljava/lang/String;
   method public,abstract payload (Ljava/lang/Object;)Ljava/lang/Object;
   method public,abstract roots (Ljava/lang/String;)Ljava/util/List;
+com/crystalgui/widget/composite/TileCursor
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public <init> (Ljava/util/function/Consumer;)V
+  method public current ()Lcom/crystalgui/ui/dom/UIElement;
+  method public drive (Lcom/crystalgui/widget/control/TextField;Ljava/util/function/IntPredicate;)V
+  method public move (ILjava/util/List;Z)Z
+  method public set (Lcom/crystalgui/ui/dom/UIElement;)V
+com/crystalgui/widget/composite/ViewChoice
+  access public,final
+  extends java/lang/Object
+  field public,static,final CLASS Ljava/lang/String;
+  method public,static arrive (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public,static create (Ljava/util/List;)Lcom/crystalgui/widget/overlay/Dropdown;
 com/crystalgui/widget/composite/emoji/EmojiCommands
   access public,final
   extends java/lang/Object
@@ -31026,9 +31077,12 @@ com/crystalgui/workbench/projects/RecentProjects
   method public reopening (Z)V
   method public showing (Ljava/util/Collection;)V
   method public toReopen ()Ljava/util/List;
+  method public view ()Ljava/lang/String;
+  method public view (Ljava/lang/String;)V
 com/crystalgui/workbench/projects/WelcomeApplication
   access public,final
   extends java/lang/Object
+  field public,static,final WINDOW_CLASS Ljava/lang/String;
   implements com/crystalgui/application/Application
   method public <init> (Lcom/crystalgui/application/AppContext;)V
   method public claims (Lcom/crystalgui/fs/Resource;)Z
@@ -31044,6 +31098,7 @@ com/crystalgui/workbench/projects/WelcomeView
   field public,static,final ROW_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method public <init> (Ljava/util/function/Consumer;Ljava/lang/Runnable;)V
+  method public focusSearch ()V
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public show (Ljava/util/List;Ljava/util/function/Predicate;)V
 com/crystalgui/workbench/region/DockRegion

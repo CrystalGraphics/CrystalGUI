@@ -116,7 +116,7 @@ public final class ProjectWindows {
         });
     }
 
-    private RecentProjects recent() {
+    RecentProjects recent() {
         return new RecentProjects(context.runtime().workspaceStore(WorkbenchApplication.identityFor(workspace)));
     }
 

@@ -6,6 +6,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import org.joml.Vector2f;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgui.core.data.DataKey;
@@ -18,6 +21,7 @@ import com.crystalgui.render.Surface;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -224,6 +228,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
                     }
                     findSpill();
                     findGlass();
+                    findPanes();
                 });
             });
         }
@@ -251,6 +256,24 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
             }
             glass = found;
             gutter = from == null ? 0 : from.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
+        }
+
+        private void findPanes() {
+            if (lifted.isEmpty()) return;
+            List<Pane> found = new ArrayList<>(lifted.size());
+            for (UIElement each : lifted) {
+                Box box = each.box();
+                CgBackdropFilter filter = box == null ? CgBackdropFilter.NONE
+                        : each.computedStyle().get(StylePropertyRegistry.BACKDROP_FILTER);
+                each.setBackdropBehind(filter != CgBackdropFilter.NONE);
+                if (box == null || filter == CgBackdropFilter.NONE) continue;
+                Vector2f at = Box.originIn(box, ClientRoot.this.box());
+                float radius = each.computedStyle().get(BorderRadiusProperties.TOP_LEFT_X).resolve(box.width());
+                found.add(new Pane(at.x, at.y, box.width(), box.height(), filter, radius));
+            }
+            if (found.equals(panes)) return;
+            panes = found;
+            ClientRoot.this.repaint();
         }
 
         /**
@@ -408,6 +431,45 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
      */
     void front(boolean on) {
         setState(FRONT_STATE, on);
+    }
+
+    /** Glass of the page's that the window draws: where it is in the client's pixels. */
+    record Pane(float x, float y, float width, float height, CgBackdropFilter filter, float radius) {
+    }
+
+    private final List<UIElement> lifted = new ArrayList<>(1);
+    private volatile List<Pane> panes = List.of();
+
+    /** The client {@code element} is in, or null where nothing shows it through a surface. */
+    @Nullable
+    public static ClientRoot of(UIElement element) {
+        for (UIElement node = element; node != null; node = node.composedParent()) {
+            if (node instanceof ClientRoot client) return client;
+        }
+        return null;
+    }
+
+    /**
+     * Has the window draw {@code element}'s {@code backdrop-filter}, behind the page: for glass that reads what is past
+     * the window's own, with {@code through()}. The page is a picture of its own, with nothing of the window in it.
+     *
+     * <pre>{@code
+     * onConnected(() -> {
+     *     ClientRoot client = ClientRoot.of(search);
+     *     if (client != null) client.drawBehind(search);
+     * });
+     * }</pre>
+     *
+     * <p>Only for an element with nothing of the page's under it but its own background, and one that doesn't scroll
+     * out of sight: what the window draws is not clipped by the page.</p>
+     */
+    public void drawBehind(UIElement element) {
+        if (!lifted.contains(element)) lifted.add(element);
+    }
+
+    /** What {@link #drawBehind} named, as last laid out. Any thread. */
+    List<Pane> panes() {
+        return panes;
     }
 
     /** The page whose {@link #glass} this is; null for none. The application's thread. */
