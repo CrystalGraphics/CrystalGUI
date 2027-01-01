@@ -105,7 +105,7 @@
                 var(--editor-window-glow-pink)),
             var(--workbench-bg);
         backdrop-filter: none;
-        transition: background-color var(--motion-fade);
+        transition: var(--window-transition), background-color var(--motion-fade);
 
         > .window-title-bar,
         > .window-content {

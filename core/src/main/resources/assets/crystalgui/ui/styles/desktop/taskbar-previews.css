@@ -246,8 +246,10 @@ menu.jump-list {
 /* ── Peek ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .desktop-windows > window {
-    /* A window's one transition, the peek's fade and its focus shadow: a second rule's would replace this one */
-    transition: opacity var(--peek-fade), box-shadow var(--motion-fade-fast);
+    /* What every window eases: the peek's fade and its focus shadow. A rule with a transition of its own on a
+       window replaces this one, so it names this too */
+    --window-transition: opacity var(--peek-fade), box-shadow var(--motion-fade);
+    transition: var(--window-transition);
 
     &:state(peeked-away) {
         opacity: 0;
