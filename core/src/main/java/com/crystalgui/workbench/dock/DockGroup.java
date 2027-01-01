@@ -205,7 +205,10 @@ public class DockGroup extends UIElement {
             }
         });
 
-        onConnected(() -> document().scheduler().every(this, delta -> showEditorActions()));
+        onConnected(() -> document().scheduler().every(this, delta -> {
+            showEditorActions();
+            showSounds();
+        }));
         sync();
     }
 
@@ -350,6 +353,24 @@ public class DockGroup extends UIElement {
     @Nullable
     private EditorActionsContributor actionsOf;
 
+    /* A speaker on each tab that is playing, struck through where its speaker muted it */
+    private void showSounds() {
+        tabByPanel.forEach((panel, tab) -> {
+            boolean muted = hushed.contains(panel);
+            // What arrived since the speaker was pressed is hushed with the rest
+            if (muted) UIMedia.hush(tab.content(), true);
+            tab.setSound(!UIMedia.audibleIn(tab.content()) ? Tab.Sound.NONE : muted ? Tab.Sound.MUTED : Tab.Sound.PLAYING);
+        });
+    }
+
+    private void toggleSound(DockPanelRef panel) {
+        Tab tab = tabByPanel.get(panel);
+        if (tab == null) return;
+        boolean muted = !hushed.remove(panel) && hushed.add(panel);
+        UIMedia.hush(tab.content(), muted);
+        showSounds();
+    }
+
     /** Each frame, since a file's view arrives some frames after its tab. */
     private void showEditorActions() {
         Tab active = tabByPanel.get(leaf.activePanel());
@@ -420,6 +441,7 @@ public class DockGroup extends UIElement {
                 tab.setClosable(true);
                 tab.onCloseRequested.connect(() -> area.closePanel(leaf, panel));
             }
+            tab.onSoundPressed.connect(() -> toggleSound(panel));
             // ITS OWN MENU, on the tab rather than the group: a listener outside the strip would see the press
             // retargeted to the tab view and could not tell which tab it was. @see DockTab
             ContextMenu.attach(tab, Commands.process(), pressed -> ContextMenu.of(MenuId.EDITOR_TAB_CONTEXT));
@@ -650,6 +672,8 @@ public class DockGroup extends UIElement {
     private final Map<String, DockPane> panes = new LinkedHashMap<>();
     /** Panes kept by a tab that was heard when left, until it is shown again or closed. */
     private final Map<DockPanelRef, DockPane> parked = new LinkedHashMap<>();
+    /** Tabs whose speaker was pressed. */
+    private final Set<DockPanelRef> hushed = new LinkedHashSet<>();
 
     /** What each pane is currently pointed at, so a re-activation is not mistaken for a retarget. */
     private final Map<String, DockInput> paneInputs = new LinkedHashMap<>();

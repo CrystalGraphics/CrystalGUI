@@ -94,6 +94,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private boolean resume;
     /** How long it has stood paused: one long enough gives its decoders back. */
     private float idle;
+    /** Silenced from outside, as a tab's speaker does: it plays on, and its own controls say what they did. */
+    private boolean hushed;
     /** Heard as of the last frame. */
     private boolean heard;
 
@@ -561,6 +563,19 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return false;
     }
 
+    /**
+     * Mutes every video and sound under {@code root} without touching their own mute buttons, or lets them be heard
+     * again: a tab's speaker. One still playing counts as {@link #audibleIn} while hushed.
+     *
+     * <pre>{@code
+     * UIMedia.hush(tab.content(), true);
+     * }</pre>
+     */
+    public static void hush(UIElement root, boolean on) {
+        if (root instanceof UIMedia media) media.hushed = on;
+        for (UIElement child : root.composedChildren()) hush(child, on);
+    }
+
     private void controlled() {
         if (player == null) return;
         boolean now = audible();
@@ -579,6 +594,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         idle = player == null || playing() || player.seeking() ? 0f : idle + seconds;
         // Chromium's: a player paused for a while, seen or not, gives back what it can make again
         if (idle > IDLE_SECONDS) player.suspend();
+        if (player != null && player.muted() != (isMuted() || hushed)) player.muted(isMuted() || hushed);
         if (box() == null) {
             // Out of sight, as a background tab: what can be heard plays on, the rest waits to be seen
             if (playing() && !heardAloud()) {
@@ -599,7 +615,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         float level = volume();
         if (now.volume() != level) now.volume(level);
         MediaChoice.settle(false);
-        if (now.muted() != isMuted()) now.muted(isMuted());
+        if (now.muted() != (isMuted() || hushed)) now.muted(isMuted() || hushed);
         setState(PLAYING_STATE, playing());
         setState(PAUSED_STATE, !playing());
         String wrong = now.error() == null ? null : "This can't be played: " + now.error().message();

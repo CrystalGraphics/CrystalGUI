@@ -803,7 +803,9 @@ its identity.
 
 VS Code's `EditorPane`, IntelliJ's `FileEditor`: `setInput` / `clearInput` / `onVisible` / `onHidden`, with
 `writeViewState` / `readViewState` keyed by the framework. **A pane holds no per-input state except view state**: two
-tabs of one type in one group share the instance. `DockPaneProvider.accepts` + `priority()` choose between two
+tabs of one type in one group share the instance, **except a tab heard when left** (`UIMedia.audibleIn`), which keeps
+its pane until it is shown again or closed, while the next tab gets another. Its tab wears a speaker
+(`Tab.setSound`), pressed to mute what is in it (`UIMedia.hush`). `DockPaneProvider.accepts` + `priority()` choose between two
 providers for one input, whatever the registration order.
 
 ### How it is wired

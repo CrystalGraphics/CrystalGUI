@@ -95,6 +95,20 @@ public class MediaViewStateTest {
         }
     }
 
+    /** A tab's speaker mutes what is under it and leaves each player's own button alone. */
+    @Test
+    public void hushedItPlaysOnSilently() throws InterruptedException {
+        UIVideo video = playing();
+        UIMedia.hush(document, true);
+        seconds(2);
+        assertTrue(video.playing() && video.playerIfOpen().muted());
+        assertTrue("still a tab that plays", UIMedia.audibleIn(document));
+        assertFalse(video.isMuted());
+        UIMedia.hush(document, false);
+        seconds(2);
+        assertFalse(video.playerIfOpen().muted());
+    }
+
     @Test
     public void aVideoHeardOutOfSightPlaysOn() throws InterruptedException {
         UIVideo video = playing();

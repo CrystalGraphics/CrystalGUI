@@ -2,6 +2,7 @@ package com.crystalgui.workbench.dock;
 
 import com.crystalgraphics.job.CgJobLoop;
 import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.widget.layout.Tab;
 import com.crystalgui.widget.media.UIAudio;
 import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.fs.CgPath;
@@ -220,6 +221,16 @@ public class DockPaneLifecycleTest extends UiDocumentTestBase {
         assertEquals("a pane of its own for the other tab", 2, created.size());
         assertTrue("the heard view stays attached", first.view.isConnected());
         assertTrue("and plays on", audio.playing());
+
+        Tab tab = area.groupFor(leaf).tabFor(alpha);
+        assertEquals("its tab says so", Tab.Sound.PLAYING, tab.getSound());
+        tab.onSoundPressed.emit();
+        frame();
+        assertEquals(Tab.Sound.MUTED, tab.getSound());
+        assertTrue("muted, it plays on", audio.playing());
+        tab.onSoundPressed.emit();
+        frame();
+        assertEquals(Tab.Sound.PLAYING, tab.getSound());
 
         activate(alpha);
         assertEquals("shown again, not built again", 2, created.size());
