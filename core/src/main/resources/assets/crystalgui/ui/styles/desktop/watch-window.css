@@ -1,0 +1,24 @@
+/* Watch Together's window: its title bar floats clear over the page, so the film's light fills the whole frame.
+ *
+ *   window.app-crystalgui-watch-together
+ *     .window-title-bar          over the page, nothing of its own behind it
+ *     .window-content            the whole frame; the app pads itself clear of the bar (apps/watch.css)
+ */
+window.app-crystalgui-watch-together {
+    > .window-title-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 1;
+        background: transparent;
+        backdrop-filter: none;
+    }
+
+    > .window-content {
+        border-radius: var(--window-radius);
+    }
+
+    &:is(:state(maximized), :state(fullscreen), :state(immersive)) > .window-content {
+        border-radius: 0;
+    }
+}

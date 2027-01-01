@@ -127,6 +127,7 @@
 @import "desktop/taskbar-designer.css" layer(desktop);
 @import "desktop/failure.css" layer(desktop);
 @import "desktop/projects-window.css" layer(desktop);
+@import "desktop/watch-window.css" layer(desktop);
 @import "desktop/game-screen.css" layer(desktop);
 @import "desktop/editor-window.css" layer(desktop);
 @import "desktop/zoom-indicator.css" layer(desktop);

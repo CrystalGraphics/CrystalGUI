@@ -1,13 +1,12 @@
 /* Watch Together: a link field, the video it plays with its own light around it, and what comes next beside it.
  *
  *   .watch-together                      :state(alone) no screen near, :state(narrow-side) the side put away
+ *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window
  *     .watch-body               the row
  *     .watch-main
  *       .watch-search           searchfield.watch-link.search-pill, .watch-button
  *         .watch-go             the one to press
  *       .watch-problem          why a link was not taken
- *       .watch-player           a link card's look, lit by what plays
- *         .watch-backdrop > video.watch-glow
  *       .watch-stage
  *         .watch-screen         the card: video.watch-video
  *         .watch-middle         .watch-card (.watch-card-title, -body, -buttons)
@@ -21,6 +20,9 @@
     width: 100%;
     height: 100%;
     backdrop-filter: var(--launcher-glass) fallback(var(--launcher-bg));
+    /* So the backdrop is over the glass and under everything else */
+    position: relative;
+    isolation: isolate;
 }
 
 /* A window lays the root out as a column, whatever its own class says, so the row is in here */
@@ -42,6 +44,11 @@
     height: 100%;
     gap: 12px;
     padding: 16px;
+
+    /* The window's title bar is over the page (desktop/watch-window.css) */
+    .watch-together.in-window & {
+        padding-top: calc(var(--window-title-height) + 8px);
+    }
 }
 
 /* ── The link ─────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -87,23 +94,6 @@
 }
 
 /* ── The screen ───────────────────────────────────────────────────────────────────────────────────────────── */
-
-.watch-player {
-    display: flex;
-    box-sizing: border-box;
-    flex-direction: column;
-    height: 0;
-    min-height: 0;
-    flex-grow: 1;
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid rgb(from var(--fg) r g b / 14%);
-    border-radius: var(--radius-panel);
-    background: var(--link-card-bg);
-    box-shadow: var(--link-card-shadow);
-    position: relative;
-    isolation: isolate;
-}
 
 .watch-backdrop {
     position: absolute;
@@ -276,6 +266,10 @@
     scrollbar-color: rgb(from var(--fg) r g b / 30%) transparent;
     background: rgb(from var(--fg) r g b / 4%);
     box-shadow: inset var(--border-width) 0 0 var(--launcher-border);
+
+    .watch-together.in-window & {
+        padding-top: calc(var(--window-title-height) + 8px);
+    }
 
     .watch-together:state(narrow-side) & {
         display: none;

@@ -107,16 +107,8 @@ final class WatchView extends UIElement {
         now.append(title, chip,
                 button("Up next", "watch-side-toggle", () -> setState("narrow-side", !hasState("narrow-side"))));
 
-        // A link card's look, lit by what is playing
-        UIElement backdrop = part("watch-backdrop");
-        backdrop.setHitTest(false);
-        glow.setHitTest(false);
-        backdrop.append(glow);
-        UIElement player = part("watch-player");
-        player.append(backdrop, stage, now);
-
         UIElement main = part("watch-main");
-        main.append(search, problem, player);
+        main.append(search, problem, stage, now);
 
         side.addClass("watch-side");
         screens.addClass("watch-list");
@@ -129,7 +121,12 @@ final class WatchView extends UIElement {
         // The row is not this element: a window lays its content's root out as a column
         UIElement body = part("watch-body");
         body.append(main, side);
-        append(body);
+        // The whole window lit by what is playing, as a link card is by its picture
+        UIElement backdrop = part("watch-backdrop");
+        backdrop.setHitTest(false);
+        glow.setHitTest(false);
+        backdrop.append(glow);
+        append(backdrop, body);
 
         onConnected(() -> {
             UIDocument document = document();
