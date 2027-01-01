@@ -1,5 +1,6 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgraphics.media.CgMediaChapter;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.ui.box.Box;
@@ -59,6 +60,9 @@ public class MediaBar extends UIElement {
 
     private final UIElement track = new UIElement();
     private final Slider timeline = new Slider();
+    /* Lies along the timeline's line, which ends half a handle short of the track on each side */
+    private final UIElement chapterLine = new UIElement();
+    private final List<UIElement> marks = new ArrayList<>();
     private final UIText at = new UIText(""), length = new UIText("");
     private ActionButton play;
     private final List<Tooltip> tips = new ArrayList<>();
@@ -116,7 +120,9 @@ public class MediaBar extends UIElement {
         timeline.addClass("media-bar-timeline");
         timeline.setFocusPolicy(FocusPolicy.NONE);
         track.addClass("media-bar-track");
+        chapterLine.addClass("media-bar-chapters").setHitTest(false);
         track.append(timeline);
+        track.append(chapterLine);
         peek.addClass("media-bar-peek");
         peek.setHitTest(false);
         peek.append(peeked);
@@ -247,6 +253,28 @@ public class MediaBar extends UIElement {
             return value == null ? 0f : TransitionSpec.parseTime(value.trim(), value) / 1e9f;
         } catch (IllegalArgumentException notATime) {
             return 0f;
+        }
+    }
+
+    /**
+     * Marks where each chapter but the first begins on the timeline; an empty list, or a {@code length} that is not
+     * known, takes the marks away.
+     *
+     * <pre>{@code
+     * bar.chapters(player.chapters(), player.duration());
+     * }</pre>
+     */
+    public final void chapters(List<CgMediaChapter> chapters, double length) {
+        for (UIElement mark : marks) chapterLine.remove(mark);
+        marks.clear();
+        if (!(length > 0)) return;
+        for (CgMediaChapter chapter : chapters) {
+            if (chapter.start() <= 0 || chapter.start() >= length) continue;
+            UIElement mark = new UIElement().addClass("media-bar-chapter").setHitTest(false);
+            float at = (float) (chapter.start() / length * 100);
+            mark.layout(l -> l.leftPercent(at));
+            marks.add(mark);
+            chapterLine.append(mark);
         }
     }
 

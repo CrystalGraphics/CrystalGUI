@@ -995,3 +995,14 @@ video:state(loading) > .media-loading {
         transform: scale(1);
     }
 }
+
+/* A sound file's own cover, in the corner: out of the flow, a player's height being fixed */
+audio > .media-cover {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: var(--radius-panel);
+}

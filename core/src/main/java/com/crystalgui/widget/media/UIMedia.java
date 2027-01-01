@@ -20,6 +20,7 @@ import com.crystalgui.widget.text.UIText;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.concurrent.Callable;
 import java.util.List;
 import java.util.ArrayList;
@@ -241,6 +242,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             }
             if (at >= 0) player.audioTrack(at);
         }
+        bar.chapters(player.chapters(), player.duration());
         cuesChanged();
     }
 
@@ -368,6 +370,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         length = 0;
         resume = false;
         error.setDisplayed(false);
+        bar.chapters(Collections.emptyList(), 0);
         sourceChanged();
     }
 
