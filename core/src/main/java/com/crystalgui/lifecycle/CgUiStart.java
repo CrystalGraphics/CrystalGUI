@@ -1,6 +1,7 @@
 package com.crystalgui.lifecycle;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 import javax.annotation.Nullable;
 
@@ -16,7 +17,7 @@ import com.crystalgui.style.theme.ThemeRegistry;
 import com.crystalgui.ui.dom.UIElementRegistry;
 
 /**
- * CrystalGUI's start, on a worker ahead of the first UI: the style properties declared, every widget kind registered,
+ * CrystalGUI's start, on workers ahead of the first UI: the style properties declared, every widget kind registered,
  * the user-agent stylesheet parsed and the built-in themes registered (a host calling this ships the workbench, whose
  * theme picker registers them at its first use anyway). Half a second to two on the render thread otherwise, at the first UI built;
  * started at a host's client install, it runs while the host loads, as the loading screen's task {@code crystalgui:start}.
@@ -41,17 +42,11 @@ public final class CgUiStart {
     private CgUiStart() {
     }
 
-    /** Starts it on a background worker, the first call; the start either way. */
+    /** Starts it on background workers, the first call; the start either way. */
     public static synchronized CompletableFuture<Void> ahead() {
         if (started == null) {
             CgLoadPlan.Span task = CgLoadPlan.get().begin("crystalgui:start");
-            started = CompletableFuture.runAsync(() -> {
-                try {
-                    run();
-                } finally {
-                    task.close();
-                }
-            }, CgJob.executor(CgJobLane.BACKGROUND));
+            started = run().whenComplete((done, failed) -> task.close());
         }
         return started;
     }
@@ -70,29 +65,39 @@ public final class CgUiStart {
         if (f != null) f.join();
     }
 
-    private static void run() {
+    private static CompletableFuture<Void> run() {
         long begun = System.nanoTime();
-        StringBuilder took = new StringBuilder("[start] CrystalGUI, on a worker:");
-        step(took, "style properties", () -> touch(StylePropertyRegistry.class));
-        step(took, "widget kinds", UIElementRegistry::bootstrap);
-        step(took, "user-agent sheet", () -> touch(StyleSheet.class));
-        step(took, "built-in themes", ThemeRegistry::registerBuiltins);
-        // The first screen's open read it on the render thread: 146 ms of class loading
-        step(took, "desktop record", SessionRecord::ahead);
-        // The frame profiler's autostart reads them at the same open: 136 ms more
-        step(took, "profiler settings", () -> touch(ProfilerSettings.class));
-        CrystalGuiCore.LOGGER.info("{} ({} ms)", took, (System.nanoTime() - begun) / 1_000_000L);
+        Executor worker = CgJob.executor(CgJobLane.BACKGROUND);
+        return CompletableFuture.supplyAsync(() -> step("style properties", () -> touch(StylePropertyRegistry.class)), worker)
+                .thenCompose(properties -> {
+                    // SIDE BY SIDE, which holds only while neither names the other's classes: nothing in style/ reads
+                    // the element registry or a widget, so no two class initializers can wait on each other
+                    CompletableFuture<String> widgets = CompletableFuture.supplyAsync(
+                            () -> step("widget kinds", UIElementRegistry::bootstrap), worker);
+                    CompletableFuture<String> sheet = CompletableFuture.supplyAsync(
+                            () -> step("user-agent sheet", () -> touch(StyleSheet.class)), worker);
+                    return widgets.thenCombine(sheet, (w, s) -> properties + w + s);
+                })
+                .thenAcceptAsync(took -> {
+                    took += step("built-in themes", ThemeRegistry::registerBuiltins);
+                    // The first screen's open read it on the render thread: 146 ms of class loading
+                    took += step("desktop record", SessionRecord::ahead);
+                    // The frame profiler's autostart reads them at the same open: 136 ms more
+                    took += step("profiler settings", () -> touch(ProfilerSettings.class));
+                    CrystalGuiCore.LOGGER.info("[start] CrystalGUI, on workers:{} ({} ms)", took,
+                            (System.nanoTime() - begun) / 1_000_000L);
+                }, worker);
     }
 
     /** One part, timed; a failure is logged and left to that part's own first use, which reports it again. */
-    private static void step(StringBuilder took, String what, Runnable part) {
+    private static String step(String what, Runnable part) {
         long at = System.nanoTime();
         try {
             part.run();
         } catch (RuntimeException | LinkageError e) {
             CrystalGuiCore.LOGGER.warn("CrystalGUI's start: {} failed ahead; it starts at its first use", what, e);
         }
-        took.append(' ').append(what).append(' ').append((System.nanoTime() - at) / 1_000_000L);
+        return " " + what + " " + (System.nanoTime() - at) / 1_000_000L;
     }
 
     /** {@code type}'s class initializer, run now. */

@@ -7,6 +7,10 @@ import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.api.texture.CgTextures;
+import java.util.concurrent.CompletableFuture;
+import com.crystalgraphics.loading.task.CgLoadPlan;
+import com.crystalgraphics.job.CgJobLane;
+import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.stage.CgStageFrame;
@@ -263,6 +267,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
 
     private WorkbenchApplication editor;
+    private CompletableFuture<CgTexture2D> backdrop;
     /** -Dcrystalgui.harness.desktop.actions=true: times the editor's file actions. @see FileActionProbe */
     private FileActionProbe actions;
 
@@ -278,7 +283,10 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (ThemeRegistry.get("harness:phosphor") == null) ThemeRegistry.registerTheme("harness:phosphor");
         ui = ctx.getUi();
         ui.sceneKeys(this::desktopKey);
-        if (!PICTURE.equals("none")) world = CgRenderStage.HUD.register(1000, this::drawPicture);
+        if (!PICTURE.equals("none")) {
+            loadPicture();
+            world = CgRenderStage.HUD.register(1000, this::drawPicture);
+        }
         if (CLOSED) {
             ui.afterFrames(frame -> buildAtFirstOpen(ctx));
             return;
@@ -467,8 +475,20 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private CgRenderStage.Registration world;
 
     /** Covers the window before the desktop draws, so its glass filters it as it does a game's world. */
+    /** Decodes {@link #PICTURE} on a worker, which held the render thread 400 ms; the loading screen waits for it. */
+    private void loadPicture() {
+        CgLoadPlan.Span task = CgLoadPlan.get().begin("harness:picture");
+        backdrop = CompletableFuture.supplyAsync(() -> {
+            CgTexture2D texture = CgTextures.of(PICTURE);
+            texture.getWidth();     // decodes; off the render thread the upload waits for it
+            return texture;
+        }, CgJob.executor(CgJobLane.BACKGROUND)).whenComplete((texture, failed) -> task.close());
+    }
+
     private void drawPicture(CgStageFrame stage) {
-        CgTexture2D picture = CgTextures.of(PICTURE);
+        // Not before it is decoded: a texture counts as loaded from the moment a thread starts loading it
+        if (!backdrop.isDone()) return;
+        CgTexture2D picture = backdrop.join();
         float scale = Math.max((float) stage.width() / picture.getWidth(), (float) stage.height() / picture.getHeight());
         float w = picture.getWidth() * scale, h = picture.getHeight() * scale;
         stage.canvas().image(picture, (stage.width() - w) / 2f, (stage.height() - h) / 2f, w, h);
