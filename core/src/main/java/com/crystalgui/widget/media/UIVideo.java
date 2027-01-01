@@ -150,6 +150,29 @@ public class UIVideo extends UIMedia {
                 .on(this);
     }
 
+    private static boolean warmed;
+
+    /**
+     * Readies Java for a player's first press: builds one, once, half a second from now, and drops it. For whatever
+     * shows a video that is not a player until pressed.
+     *
+     * <pre>{@code
+     * whileConnected(() -> { UIVideo.warmUp(this); return () -> { }; });
+     * }</pre>
+     *
+     * <p>The first one built costs several times what the next does. Nothing happens while {@code shown} is in no
+     * document.</p>
+     */
+    public static void warmUp(UIElement shown) {
+        UIDocument document = shown.document();
+        if (warmed || document == null) return;
+        document.scheduler().after(shown, 0.5f, () -> {
+            if (warmed) return;
+            warmed = true;
+            new UIVideo();
+        });
+    }
+
     // Every second press makes a double click of the pair before it
     private void pressed(int detail) {
         UIDocument document = document();

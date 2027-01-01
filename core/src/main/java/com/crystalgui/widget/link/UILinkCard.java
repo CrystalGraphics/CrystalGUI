@@ -621,6 +621,7 @@ public class UILinkCard extends UIElement {
         frame.setDisplayed(framed);
         setState(PICTURED_STATE, framed);
         setState(VIDEO_STATE, found.video());
+        if (player == null && found.video()) UIVideo.warmUp(this);
         boolean image = LinkPreview.isImage(CgWeb.address(href));
         setState(IMAGE_STATE, image);
         boolean bare = title.isEmpty() && author.isEmpty()

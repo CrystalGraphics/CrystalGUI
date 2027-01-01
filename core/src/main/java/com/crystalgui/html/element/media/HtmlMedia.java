@@ -63,6 +63,7 @@ public final class HtmlMedia extends HtmlElement {
         whileConnected(() -> {
             UIDocument document = document();
             if (document == null) return () -> { };
+            if (media == null) UIVideo.warmUp(this);
             StyleEngine styles = document.styles();
             styles.addStylesheet(StyleSheet.DEFAULT, shadow);
             return () -> styles.removeStylesheet(StyleSheet.DEFAULT, shadow);
