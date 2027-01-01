@@ -1230,8 +1230,8 @@ Islands Dark's own colours.
 | `--window-restore-motion` | `450ms cubic-bezier(0.3, 0, 0.15, 1)` | base.css |
 | `--window-shadow` | `0 0 0 1px transparent, 0 2px 14px light-dark(#00000033, #00000086), 0 8px 28px 2px light-dark(#0000005C, #000000C0)` | base.css |
 | `--window-shadow-inactive` | `0 0 0 1px var(--window-edge), 0 1px 8px light-dark(#0000001F, #00000045), 0 11px 26px light-dark(#00000037, #00000064)` | base.css |
-| `--window-shadow-pinned` | `0 0 0 1px light-dark(#00000055, #FFFFFF00), 0 0 14px 3px light-dark(#FFFFFFE6, #FFFFFFB3), 0 0 40px 6px light-dark(#FFFFFFB3, #FFFFFF73), 0 0 84px 15px light-dark(#FFFFFF66, #FFFFFF3D)` | base.css |
-| `--window-shadow-pinned-inactive` | `0 0 0 1px light-dark(#0000003D, #FFFFFF00), 0 0 12px 2px light-dark(#FFFFFFB3, #FFFFFF73), 0 0 32px 7px light-dark(#FFFFFF73, #FFFFFF45), 0 0 66px 15px light-dark(#FFFFFF40, #FFFFFF24)` | base.css |
+| `--window-shadow-pinned` | `0 0 0 1px light-dark(#00000055, #FFFFFF00), 0 0 36px light-dark(#FFFFFFE6, #FFFFFF66), 0 0 64px light-dark(#FFFFFFB3, #FFFFFF59), 0 0 110px 4px light-dark(#FFFFFF66, #FFFFFF33)` | base.css |
+| `--window-shadow-pinned-inactive` | `0 0 0 1px light-dark(#0000003D, #FFFFFF00), 0 0 30px light-dark(#FFFFFFB3, #FFFFFF42), 0 0 52px light-dark(#FFFFFF73, #FFFFFF38), 0 0 90px 4px light-dark(#FFFFFF40, #FFFFFF1F)` | base.css |
 | `--window-title-active-fg` | `var(--fg)` | base.css |
 | `--window-title-bg` | `var(--surface-base)` | base.css |
 | `--window-title-glass-tint` | `light-dark(#FFFFFF1C, rgb(from var(--fg) r g b / 11%))` | base.css |

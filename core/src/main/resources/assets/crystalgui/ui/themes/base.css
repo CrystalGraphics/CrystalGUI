@@ -871,10 +871,10 @@ theme {
             0 11px 26px light-dark(#00000037, #00000064);
     /* A pinned window's white light, focused and not. Layer for layer, so one fades into the other. On a light
        theme a white glow hardly shows, so its edge is a dark line there */
-    --window-shadow-pinned: 0 0 0 1px light-dark(#00000055, #FFFFFF00), 0 0 14px 3px light-dark(#FFFFFFE6, #FFFFFFB3),
-            0 0 40px 6px light-dark(#FFFFFFB3, #FFFFFF73), 0 0 84px 15px light-dark(#FFFFFF66, #FFFFFF3D);
-    --window-shadow-pinned-inactive: 0 0 0 1px light-dark(#0000003D, #FFFFFF00), 0 0 12px 2px light-dark(#FFFFFFB3, #FFFFFF73),
-            0 0 32px 7px light-dark(#FFFFFF73, #FFFFFF45), 0 0 66px 15px light-dark(#FFFFFF40, #FFFFFF24);
+    --window-shadow-pinned: 0 0 0 1px light-dark(#00000055, #FFFFFF00), 0 0 36px light-dark(#FFFFFFE6, #FFFFFF66),
+            0 0 64px light-dark(#FFFFFFB3, #FFFFFF59), 0 0 110px 4px light-dark(#FFFFFF66, #FFFFFF33);
+    --window-shadow-pinned-inactive: 0 0 0 1px light-dark(#0000003D, #FFFFFF00), 0 0 30px light-dark(#FFFFFFB3, #FFFFFF42),
+            0 0 52px light-dark(#FFFFFF73, #FFFFFF38), 0 0 90px 4px light-dark(#FFFFFF40, #FFFFFF1F);
     --window-title-height: 40px;
     --window-bg: var(--surface-panel);
     --window-fg: var(--fg);
