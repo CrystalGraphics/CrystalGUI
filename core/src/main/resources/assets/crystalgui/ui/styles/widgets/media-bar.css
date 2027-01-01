@@ -939,3 +939,23 @@ button.media-bar-play:state(ended) > .media-bar-replay {
         stroke-dashoffset: 0px;
     }
 }
+
+/* Where a chapter begins, a break in the line as YouTube's is. Their layer covers the timeline, less the half handle
+   the line stops short by on each side */
+.media-bar-chapters {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 0;
+    height: 24px;
+}
+
+.media-bar-chapter {
+    position: absolute;
+    top: 50%;
+    width: 3px;
+    height: 6px;
+    margin-top: -3px;
+    margin-left: -1px;
+    background: var(--surface-editor);
+}

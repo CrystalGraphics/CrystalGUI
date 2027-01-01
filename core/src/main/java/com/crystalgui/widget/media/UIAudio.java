@@ -2,6 +2,7 @@ package com.crystalgui.widget.media;
 
 import com.crystalgraphics.media.CgWaveform;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -11,6 +12,7 @@ import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.Base64;
 import java.util.Objects;
 import java.util.function.IntFunction;
 
@@ -52,6 +54,9 @@ public class UIAudio extends UIMedia {
 
     private final UIText title = new UIText("");
     private final Waveform wave = new Waveform();
+    /* The file's own cover, where it carries one */
+    private final UIImage cover = new UIImage();
+    private boolean covered;
     /** Lies over the waveform and takes its presses: the playhead is its handle. */
     private final Slider seeker = new Slider();
     /** Reads the peaks of the source, or null with none. */
@@ -79,7 +84,9 @@ public class UIAudio extends UIMedia {
             if (!following) seek(seconds);
         });
         wave.append(seeker);
-        append(title, wave, errorLine(), bar());
+        cover.addClass("media-cover");
+        cover.setDisplayed(false);
+        append(cover, title, wave, errorLine(), bar());
     }
 
     public UIAudio(String src) {
@@ -92,6 +99,8 @@ public class UIAudio extends UIMedia {
         drawn = on;
         wave.setDisplayed(on);
         title.setDisplayed(on);
+        if (!on) cover.setDisplayed(false);
+        covered = false;
         return this;
     }
 
@@ -116,6 +125,8 @@ public class UIAudio extends UIMedia {
         reading = null;
         wave.show(null);
         title.setText(title());
+        covered = false;
+        cover.setDisplayed(false);
     }
 
     @Override
@@ -145,6 +156,16 @@ public class UIAudio extends UIMedia {
         if (!named.equals(title.getText())) title.setText(named);
         double length = player.duration();
         boolean known = !Double.isNaN(length) && length > 0;
+        if (known && !covered) {
+            covered = true;
+            byte[] art = player.artwork();
+            // The corner is the waveform's: a player that is only its bar has none
+            if (drawn && art != null && art.length > 4) {
+                String type = art[1] == 'P' && art[2] == 'N' ? "image/png" : "image/jpeg";
+                cover.src().set("data:" + type + ";base64," + Base64.getEncoder().encodeToString(art));
+                cover.setDisplayed(true);
+            }
+        }
         following = true;
         float max = known ? (float) length : 1f;
         if (seeker.getMax() != max) seeker.setRange(0f, max);
