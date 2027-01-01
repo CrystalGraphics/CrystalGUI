@@ -379,7 +379,7 @@ Islands Dark's own colours.
 | `--dialog-glass` | `none` | base.css |
 | `--dialog-pulse-border` | `var(--accent)` | base.css |
 | `--dialog-pulse-glow` | `rgb(from var(--dialog-pulse-border) r g b / 65%)` | base.css |
-| `--dialog-radius` | `var(--radius-card)` | base.css |
+| `--dialog-radius` | `var(--window-radius)` | base.css |
 | `--dialog-shadow` | `var(--shadow-popup)` | base.css |
 | `--dialog-title-bg` | `var(--surface-base)` | base.css |
 | `--dialog-title-fg` | `var(--fg)` | base.css |
@@ -655,7 +655,7 @@ Islands Dark's own colours.
 | `--launcher-group-panel-tint` | `rgb(from var(--launcher-group-panel-bg) r g b / 60%)` | base.css |
 | `--launcher-heading-fg` | `var(--fg)` | base.css |
 | `--launcher-hint-fg` | `var(--fg-secondary)` | base.css |
-| `--launcher-radius` | `var(--radius-card)` | base.css |
+| `--launcher-radius` | `var(--window-radius)` | base.css |
 | `--launcher-search-focus-line` | `var(--accent)` | base.css |
 | `--launcher-well-bg` | `light-dark(#FFFFFFB3, #00000059)` | base.css |
 | `--link` | `#4A88C7` | crystal-dark.css |

@@ -252,7 +252,7 @@ theme {
     --dialog-title-bg: var(--surface-base);
     --dialog-title-fg: var(--fg);
     --dialog-backdrop: light-dark(#00000040, #00000080);
-    --dialog-radius: var(--radius-card);
+    --dialog-radius: var(--window-radius);
     --dialog-shadow: var(--shadow-popup);
     /* What a click a modal refused sounds like: system-alert, none, or a sound of yours in quotes */
     --dialog-blocked-sound: system-alert;
@@ -972,7 +972,7 @@ theme {
     --launcher-glass-tint: rgb(from var(--launcher-bg) r g b / 50%);
     --launcher-bg: light-dark(var(--surface-base), var(--surface-overlay));
     --launcher-border: light-dark(#0000001F, rgb(from var(--fg) r g b / 14%));
-    --launcher-radius: var(--radius-card);
+    --launcher-radius: var(--window-radius);
     /* The hint with nothing pinned, and a group's name while it is edited */
     --launcher-well-bg: light-dark(#FFFFFFB3, #00000059);
     --launcher-fg: var(--fg);

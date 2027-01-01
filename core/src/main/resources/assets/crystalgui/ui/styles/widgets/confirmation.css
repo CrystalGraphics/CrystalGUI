@@ -22,7 +22,7 @@ dialog.confirmation {
     width: 440px;
     max-width: 100%;
     box-sizing: border-box;
-    border-radius: var(--radius-card);
+    border-radius: var(--dialog-radius);
     /* A menu's surface */
     background: var(--confirmation-bg);
     backdrop-filter: var(--confirmation-glass);
