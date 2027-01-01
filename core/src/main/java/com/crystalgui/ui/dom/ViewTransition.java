@@ -597,6 +597,7 @@ public final class ViewTransition {
             move();
         } else if (state == State.RUNNING) {
             if (!aligned) align();
+            follow();
             // Over when nothing on its pseudo-elements still runs, as Chromium's
             if (!running()) {
                 done = true;
@@ -643,6 +644,20 @@ public final class ViewTransition {
 
     private static String px(float value) {
         return String.format(Locale.ROOT, "%.3fpx", value);
+    }
+
+    /**
+     * Each group ends where its element is now, not where it first was, as Chromium's: a scrollbar that goes a frame
+     * after the update moves what is under it.
+     */
+    private void follow() {
+        for (Capture capture : captures.values()) {
+            if (capture.group == null || capture.after == null || capture.element == null || capture.element.box() == null) continue;
+            AnchoredPlacement.Rect now = AnchoredPlacement.anchorRectInRoot(capture.element, document);
+            if (now == null) continue;
+            capture.after = now;
+            size(capture, capture.parent == null ? now : relative(now, captures.get(capture.parent), false));
+        }
     }
 
     /**

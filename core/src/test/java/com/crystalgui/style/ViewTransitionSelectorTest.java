@@ -51,6 +51,26 @@ public class ViewTransitionSelectorTest extends UiDocumentTestBase {
         assertEquals(List.of("5s"), groupDuration("backwards"));
     }
 
+    /** A scrollbar that goes a frame after the update widens what is under it: the group goes where it ends up. */
+    @Test
+    public void aGroupFollowsItsElementWhileItRuns() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".card { view-transition-name: card; position: absolute; left: 10px; width: 40px; height: 20px; }"
+                + " .moved { left: 100px; } :root::view-transition-group(*) { animation-duration: 5s; }"));
+        UIElement card = new UIElement().addClass("card");
+        document.append(card);
+        frame();
+        document.startViewTransition(() -> {});
+        for (int i = 0; i < 4; i++) frame();
+        card.addClass("moved");
+        for (int i = 0; i < 2; i++) frame();
+        for (int i = 0; i < 280; i++) frame();
+        UIElement group = document.querySelector("view-transition-group._vt-card");
+        // Still running, near the end of its five seconds, and so near where the card is now
+        assertEquals(100f, group.box().x(), 2f);
+    }
+
     /** A `::before` is an element for the transition: it can be named and followed on its own. */
     @Test
     public void aGeneratedBoxCanHaveAName() {
