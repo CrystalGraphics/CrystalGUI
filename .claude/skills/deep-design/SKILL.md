@@ -35,13 +35,37 @@ Found in the design of placing video screens in the world, by pass:
 - **3**: Shift, Ctrl and F were already sneak, sprint and swap hands; a placement cancelled while the server was still
   answering would leave an orphan screen.
 
-## Rules for the whole run
+## The first rule: one implementation, Unreal's design
+
+Above every other line here. In every stage and every pass.
+
+**One implementation.**
+- Nothing is built beside the old. Each system the design touches is **kept, rewritten in place, or deleted**, and the
+  plan says which.
+- What is rewritten is rewritten in its own classes. What is deleted goes in the same step that replaces it.
+- No wrapper, adapter or second system, and nothing "for now". No backwards compatibility.
+- Replacing is two commits: the new with its gates green beside the old, then the deletion, callers moved and docs
+  swept. Both in one step: the old never survives it.
+
+**Unreal decides** the shape, the names, the order of operations and the edge cases.
+- Every design question is answered from Unreal's source, cited by file and type, **before code is written**.
+- **Read the implementation, every time; never from memory.** Not what you believe or were taught, and not a class
+  name, a header or the documentation alone: open the `.cpp` that does the work (a local copy, else
+  `gh api repos/EpicGames/UnrealEngine/contents/<path>?ref=release`) and follow the path to the behaviour. Cite it as
+  `file:line` with what it does. A design that cannot point to the lines it follows is not done.
+- Departing from Unreal is allowed only where Minecraft forces it, with the constraint recorded and **the user's
+  agreement**. This one decision is not yours: ask.
+- **Read, never copied.** Match its behaviour in our own code. Where code is needed, port an MIT, BSD or Apache
+  equivalent (Godot, Jolt, O3DE) and attribute it; GPL is read for shape only.
+
+Where Unreal has no counterpart, say so in the plan and name the reference used instead.
+
 
 - **Write into the plan as you go**, not at the end. Use the project's plan location and format, and follow its rules
   files (read them first).
 - **Put the user's own words in the plan**, at the start for the goal and the bar.
 - **If this is a detour**, record what you came from and what is left there.
-- **You decide.** Every open question and design decision is yours. Record each with its reason in a *Decided* table,
+- **You decide.** Every open question and design decision is yours (departing from Unreal excepted). Record each with its reason in a *Decided* table,
   so the review is quick. This covers the design, not pushing, releasing, paying or destroying anything.
 - **No code while planning.** Planning ends when the user says so.
 - State what is proven and what is only read or assumed.
@@ -58,10 +82,8 @@ capability was **any CrystalGUI painting in the world**, apps and the desktop in
 
 - Search **every** module and package for each thing you expect to need. Not only what the user names.
 - Read the package guides and class docs; read the classes you will build on.
-- Read how the reference implementation does it (the project's named engine or library, from source, never memory),
-  and research where it is not local.
-- Table: need, what exists, so what changes. List what is truly missing.
-- **Extend what exists.** A second system beside one that exists is the worst outcome.
+- Read how Unreal does it (the first rule), and research where its source is not local.
+- Table: need, what exists, so **kept, rewritten or deleted**. List what is truly missing.
 
 *Here:*
 
