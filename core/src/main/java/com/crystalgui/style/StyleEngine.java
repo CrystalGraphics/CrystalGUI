@@ -26,6 +26,7 @@ import java.util.Iterator;
 import com.crystalgui.style.sheet.PageDeclarations;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import java.util.Objects;
+import java.util.Optional;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.ViewportValue;
@@ -958,7 +959,7 @@ public final class StyleEngine {
         boolean playerMoved = top.theme() != player;
         if (playerMoved) top = StyleEnvironment.of(player);
         // `prefers-color-scheme` may have another answer, which the sheets' rules were chosen by
-        if (playerMoved && reaskMedia()) {
+        if (playerMoved && !reaskMedia().isEmpty()) {
             treeChanged = true;
             markAllDirty();
         }
@@ -2856,11 +2857,33 @@ public final class StyleEngine {
         if (width == viewportWidth && height == viewportHeight) return;
         viewportWidth = width;
         viewportHeight = height;
-        if (reaskMedia()) {
-            treeChanged = true;
-            markAllDirty();
-        } else {
-            remeasure();
+        Set<String> moved = reaskMedia();
+        if (!moved.isEmpty()) markUnder(moved);
+        remeasure();
+    }
+
+    /**
+     * Marks what the rules under {@code conditions} could choose, as an answer to one changes. Not the whole window: a
+     * resize across a breakpoint is a frame of a drag, and matching everything again was that frame's hitch.
+     */
+    private void markUnder(Set<String> conditions) {
+        Map<StyleSheet, Optional<Predicate<Styleable>>> reached = new IdentityHashMap<>();
+        boolean themed = anyThemeHasRules();
+        treeChanged = true;
+        for (Styleable element : elements.get()) {
+            ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
+            for (Installed entry : sheets) {
+                StyleSheet sheet = entry.sheet();
+                if (sheet == ThemeSet.THEME) sheet = theme.rules();
+                else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
+                if (sheet == null) continue;
+                Predicate<Styleable> under = reached.computeIfAbsent(sheet,
+                        each -> Optional.ofNullable(each.underMedia(conditions))).orElse(null);
+                if (under != null && under.test(element)) {
+                    markDirty(element);
+                    break;
+                }
+            }
         }
     }
 
@@ -2879,13 +2902,13 @@ public final class StyleEngine {
         for (Styleable element : measured) markUnresolved(element);
     }
 
-    /** Answers every {@code @media} condition asked so far again; whether one changed. */
-    private boolean reaskMedia() {
-        boolean moved = false;
+    /** Answers every {@code @media} condition asked so far again; those whose answer changed. */
+    private Set<String> reaskMedia() {
+        Set<String> moved = new HashSet<>();
         MediaQuery.Screen screen = screen();
         for (Map.Entry<String, Boolean> each : media.entrySet()) {
             boolean now = MediaQuery.holds(each.getKey(), screen);
-            moved |= now != each.getValue();
+            if (now != each.getValue()) moved.add(each.getKey());
             each.setValue(now);
         }
         return moved;
