@@ -278,12 +278,27 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (ThemeRegistry.get("harness:phosphor") == null) ThemeRegistry.registerTheme("harness:phosphor");
         ui = ctx.getUi();
         ui.sceneKeys(this::desktopKey);
-        ui.afterFrames(frame -> afterDesktop(ctx, frame));
         if (!PICTURE.equals("none")) world = CgRenderStage.HUD.register(1000, this::drawPicture);
+        if (CLOSED) {
+            ui.afterFrames(frame -> buildAtFirstOpen(ctx));
+            return;
+        }
+        ui.afterFrames(frame -> afterDesktop(ctx, frame));
         ui.openAtStart(() -> build(ctx));
         document = CgUiScreen.document();
         viewport = CgUiScreen.viewport();
         if (BASELINE) baseline = baselineProbe(ctx);
+    }
+
+    /** {@code -Dcrystalgui.harness.desktop.closed=true}: the desktop stays shut until Escape, as a game's does. */
+    private static final boolean CLOSED = Boolean.getBoolean("crystalgui.harness.desktop.closed");
+
+    /** {@link #CLOSED}: the windows go up when the desktop is first shown. */
+    private void buildAtFirstOpen(HarnessContext ctx) {
+        if (viewport != null || !ui.shown()) return;
+        document = CgUiScreen.document();
+        viewport = CgUiScreen.viewport();
+        viewport.execute(() -> build(ctx));
     }
 
     private void build(HarnessContext ctx) {
@@ -2441,7 +2456,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private boolean desktopKey(CgSystemInput.Keyboard.Event event) {
         if (!event.pressed() || event.repeat()) return false;
         int key = event.key();
-        if (key != CgKeyCodes.KEY_F2 && key != CgKeyCodes.KEY_F3 && key != CgKeyCodes.KEY_F4) return false;
+        if (viewport == null || key != CgKeyCodes.KEY_F2 && key != CgKeyCodes.KEY_F3 && key != CgKeyCodes.KEY_F4) return false;
         viewport.execute(() -> windowKey(key));
         return true;
     }
