@@ -218,6 +218,8 @@ theme {
     --tooltip-shadow: none;
 
     /* New Project: its cards and grouped list, lifted off the glass */
+    /* Between the projects window and a project's, either way: after one has gone, before the other opens */
+    --projects-swap-delay: 200ms;
     /* Between the projects and the window's two buttons */
     --welcome-line: rgb(from var(--fg) r g b / 10%);
     --new-project-card-bg: light-dark(#FFFFFF8C, rgb(from var(--fg) r g b / 6%));

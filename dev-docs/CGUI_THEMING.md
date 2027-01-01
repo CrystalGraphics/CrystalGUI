@@ -882,6 +882,7 @@ Islands Dark's own colours.
 | `--progress-hide-fg` | `var(--link)` | base.css |
 | `--progress-hide-hover-fg` | `var(--accent-hover)` | base.css |
 | `--progress-track-bg` | `var(--border-base)` | base.css |
+| `--projects-swap-delay` | `200ms` | base.css |
 | `--prompt-caption-fg` | `var(--fg)` | base.css |
 | `--prompt-field-bg` | `var(--surface-recessed)` | base.css |
 | `--prompt-field-fg` | `var(--fg)` | base.css |

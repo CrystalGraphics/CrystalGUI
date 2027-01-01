@@ -19,6 +19,9 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.widget.control.Checkbox;
@@ -190,23 +193,27 @@ public final class ProjectWindows {
         context.runtime().host().execute(() -> launch(id));
     }
 
-    /** In this window's place. */
+    /** In this window's place; the welcome screen closes first, and the project opens once it has gone. */
     private void replace(String id) {
         context.runtime().host().execute(() -> {
+            if (project == null) {
+                leaveFor(() -> launch(id));
+                return;
+            }
             // A window showing it already is brought forward, and this one stays
             boolean alreadyOpen = isOpen(id);
             AppWindow from = DesktopApplicationHost.mainOf(window);
-            WindowBounds bounds = from == null || project == null ? null : from.bounds(0, 0);
+            WindowBounds bounds = from == null ? null : from.bounds(0, 0);
             boolean maximized = bounds != null && from.frame().isMaximized();
             launch(id).then(opened -> {
-                if (opened == null || opened == window || alreadyOpen && project != null) return;
+                if (opened == null || opened == window || alreadyOpen) return;
                 AppWindow to = DesktopApplicationHost.mainOf(opened);
-                if (!alreadyOpen && to != null && bounds != null) {
+                if (to != null && bounds != null) {
                     if (maximized) to.frame().maximize();
                     else to.moveTo(bounds.left(), bounds.top()).resizeTo(bounds.width(), bounds.height());
                 }
                 // Switched away from, so it isn't one of those to reopen
-                if (project != null) recent().closed(project);
+                recent().closed(project);
                 context.runtime().host().close(window);
             });
         });
@@ -283,19 +290,31 @@ public final class ProjectWindows {
         return subject;
     }
 
-    /** This window becomes the welcome screen. */
+    /** This window closes, and the welcome screen opens once it has gone. */
     public void closeProject() {
         if (project == null) return;
         context.runtime().host().execute(() -> {
             recent().closed(project);
-            ApplicationRegistry applications = context.runtime().applications();
-            Application welcome = applications.openAnother(context.kind(), workspace);
-            if (welcome == null) return;
-            // Played out, as closing it by hand would: the host's own close ends a window at once
-            AppWindow leaving = DesktopApplicationHost.mainOf(window);
-            if (leaving != null) leaving.frame().dismiss();
-            else context.runtime().host().close(window);
+            leaveFor(() -> context.runtime().applications().openAnother(context.kind(), workspace));
         });
+    }
+
+    /** Closes this window as closing it by hand would, then runs {@code next} a beat after it has gone. */
+    private void leaveFor(Runnable next) {
+        AppWindow leaving = DesktopApplicationHost.mainOf(window);
+        WindowFrame frame = leaving == null ? null : leaving.frame();
+        UIElement layer = frame == null ? null : frame.parentElement();
+        if (layer == null || layer.document() == null) {
+            next.run();
+            context.runtime().host().close(window);
+            return;
+        }
+        UIDocument shell = layer.document();
+        double pause = EffectTiming.of(frame, "--projects-swap-delay", "200ms").duration() / 1000d;
+        // Timed on the layer, which outlives the window and its application
+        frame.onDestroyed.connect(() -> shell.scheduler().after(layer, pause, next));
+        // Played out: the host's own close ends a window at once
+        frame.dismiss();
     }
 
     // Listed first: the card shows the project's picture, colour and folder
