@@ -341,10 +341,18 @@ final class WatchView extends UIElement {
         String link = ref == null ? "" : address(ref);
         if (!link.isEmpty()) waiting.href(link);
         boolean unstarted = party == null ? own == null && looking == null && failure.isEmpty()
-                : party.waiting() && party.status() == CgPartyView.Status.OPEN;
+                : party.waiting() && (party.status() == CgPartyView.Status.OPEN
+                        // The card needs only the link: no waiting for the video to be looked up
+                        || party.status() == CgPartyView.Status.LOOKING);
         boolean shown = !link.isEmpty() && unstarted;
         waiting.setDisplayed(shown);
-        String art = shown ? waiting.preview().picture() : "";
+        /* The link's picture lights the window until the film has one of its own, once it may be asked for */
+        CgMediaPlayer film = party == null ? own : party.media();
+        boolean dark = film == null || party != null && party.waiting()
+                || film.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0;
+        boolean asked = party == null || party.status() == CgPartyView.Status.OPEN
+                || party.status() == CgPartyView.Status.LOOKING;
+        String art = !link.isEmpty() && asked && dark ? waiting.preview().picture() : "";
         lit.setDisplayed(!art.isEmpty());
         if (!art.isEmpty()) lit.src().set(art);
     }
@@ -430,7 +438,10 @@ final class WatchView extends UIElement {
                     title = "Not loaded from " + host;
                     body = "Everyone else here may still be watching it.";
                 }
-                case LOOKING -> title = "Finding the video…";
+                case LOOKING -> {
+                    // A waiting link already shows its card
+                    if (!party.waiting() || address(party.ref()).isEmpty()) title = "Finding the video…";
+                }
                 case FAILED -> {
                     title = "That didn't play";
                     body = party.message();
