@@ -14,7 +14,7 @@
  *     .media-notice              :state(shown) while it says what CC did; .media-notice-line each
  *     .media-bezel               the play or pause mark flashed over the middle, with its -icon
  *     .media-loading             a turning mark in the middle, while there is no picture yet
- *     .media-stats               Stats for Nerds; .media-stats-row of a -name and its value, then -close
+ *     .media-stats               Stats for Nerds, :state(shown); -row of a -name and its value, then -close
  *     .media-error
  *     .media-bar                 over the film
  *       .media-bar-buffered      how much of the file has come
@@ -815,13 +815,24 @@ video > .media-stats {
     top: 8px;
     max-width: calc(100% - 16px);
     box-sizing: border-box;
-    display: flex;
+    display: none;
     flex-direction: column;
     row-gap: 2px;
     padding: 8px 30px 8px 10px;
     border-radius: var(--radius-control);
     background: var(--media-caption-bg);
     font-family: var(--font-ui);
+    opacity: 0;
+    transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
+
+    &:state(shown) {
+        display: flex;
+        opacity: 1;
+
+        @starting-style {
+            opacity: 0;
+        }
+    }
 
     > .media-stats-row {
         display: flex;
@@ -851,11 +862,22 @@ video > .media-stats {
 
     > .media-stats-close {
         position: absolute;
-        top: 3px;
-        right: 3px;
+        top: 4px;
+        right: 4px;
         width: 20px;
         height: 20px;
+        /* A button is 28px tall unless told otherwise */
+        min-height: 0;
+        padding: 0;
+        border-radius: 50%;
+        background: transparent;
         color: var(--media-caption-fg);
+        overlay: icon("crystalgui:actions/close");
+        overlay-size: 12px 12px;
+
+        &:hover {
+            background: rgb(from var(--media-caption-fg) r g b / 20%);
+        }
     }
 }
 

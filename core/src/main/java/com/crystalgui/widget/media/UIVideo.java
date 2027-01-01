@@ -26,12 +26,14 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.service.Fullscreen;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgui.widget.composite.ActionButton;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
 
@@ -143,7 +145,6 @@ public class UIVideo extends UIMedia {
         UIElement loading = new UIElement().addClass("media-loading");
         loading.setHitTest(false);
         stats.addClass("media-stats");
-        stats.setDisplayed(false);
         append(screen, captions, poster, loading, stats, notice, errorLine(), bar());
         TransferProvider.of(TransferFiles.class, "Add Subtitles", dropped -> addSubtitles(dropped.files()))
                 .only(dropped -> dropped.files().stream().anyMatch(UIVideo::isSubtitles))
@@ -274,7 +275,7 @@ public class UIVideo extends UIMedia {
         statsUp = shown;
         // Built when first asked for: a third of a player's elements, and a page of players is built as it scrolls
         if (shown && stats.children().isEmpty()) fillStats(STATS);
-        stats.setDisplayed(shown);
+        stats.setState("shown", shown);
         CgMediaPlayer playing = player();
         if (shown && playing != null) tell(playing);
         return this;
@@ -299,8 +300,11 @@ public class UIVideo extends UIMedia {
             row.append(new UIText(names[i]).addClass("media-stats-name"), said[i]);
             stats.append(row);
         }
-        ActionButton close = ActionButton.command(MediaCommands.STATS).context(this).icon("crystalgui:actions/close");
+        // A plain button: the command's own would be named "Stats for Nerds" by its tooltip
+        Button close = new Button("");
         close.addClass("media-stats-close");
+        close.setFocusPolicy(FocusPolicy.NONE);
+        close.onPressed.connect(() -> stats(false));
         stats.append(close);
     }
 
