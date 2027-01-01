@@ -9,19 +9,23 @@ import com.crystalgraphics.media.party.CgPartyView;
 import com.crystalgraphics.media.party.CgWatchParties;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.settings.CgGraphicsSettings;
+import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.storage.web.CgWebException;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgui.core.signal.Connection;
+import com.crystalgui.html.view.WebLink;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.composite.SearchField;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.link.UILinkCard;
 import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.text.UIText;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -36,9 +40,15 @@ import javax.annotation.Nullable;
  */
 final class WatchView extends UIElement {
 
+    private static final String LINK_FILE = "link.txt";
+
     private final UIVideo video = new UIVideo();
     /* The same player again, blurred behind the card */
     private final UIVideo glow = new UIVideo();
+    /* What is up and not started, shown as the link's own card */
+    private final UILinkCard waiting = new UILinkCard();
+    /* Its picture, lighting the window until there is a film to */
+    private final UIImage lit = new UIImage();
     private final UIText title = new UIText("");
     private final UIText by = new UIText("");
     private final UIImage siteIcon = new UIImage();
@@ -81,11 +91,13 @@ final class WatchView extends UIElement {
     private String failure = "";
     /* The link last entered, which stays in the field */
     private String sent = "";
+    private final CgConfigStorage storage;
 
     /* What the card and the side were last drawn from: they are rebuilt only when it changes */
     private String cardShows = "-", sideShows = "-";
 
-    WatchView() {
+    WatchView(CgConfigStorage storage) {
+        this.storage = storage;
         addClass("watch-together");
 
         UIElement search = part("watch-search");
@@ -102,6 +114,12 @@ final class WatchView extends UIElement {
         hint(play, () -> submit(false));
         hint(later, () -> submit(true));
         search.append(link);
+        // Back in the field as it was left, and not played until asked
+        String last = storage.read(LINK_FILE);
+        if (last != null) {
+            sent = last;
+            link.setText(last);
+        }
         problem.addClass("watch-problem");
         problem.setDisplayed(false);
 
@@ -110,7 +128,10 @@ final class WatchView extends UIElement {
         glow.controls(false);
         UIElement screen = part("watch-screen");
         video.addClass("watch-video");
-        screen.append(video);
+        waiting.addClass("watch-waiting");
+        waiting.setDisplayed(false);
+        waiting.onPlay(this::begin);
+        screen.append(video, waiting);
         card.addClass("watch-card");
         cardTitle.addClass("watch-card-title");
         cardBody.addClass("watch-card-body");
@@ -124,6 +145,10 @@ final class WatchView extends UIElement {
         title.addClass("watch-title");
         siteIcon.addClass("watch-site-icon");
         by.addClass("watch-by");
+        by.onMouseDown.connect(event -> {
+            URI channel = WebLink.of(waiting.preview().authorPage());
+            if (event.getButtonId() == 0 && channel != null) WebLink.open(channel);
+        });
         UIElement chip = part("watch-chip");
         chip.append(part("watch-dot"), where);
         quiet(skip, this::skip);
@@ -151,7 +176,10 @@ final class WatchView extends UIElement {
         UIElement backdrop = part("watch-backdrop");
         backdrop.setHitTest(false);
         glow.setHitTest(false);
-        backdrop.append(glow);
+        lit.addClass("watch-glow");
+        lit.setHitTest(false);
+        lit.setDisplayed(false);
+        backdrop.append(glow, lit);
         append(backdrop, body);
 
         onConnected(() -> {
@@ -187,6 +215,7 @@ final class WatchView extends UIElement {
             glow.follow(own, null);
         }
         setState("alone", party == null);
+        drawWaiting();
         drawNow();
         drawCard();
         drawSide();
@@ -245,16 +274,20 @@ final class WatchView extends UIElement {
         }
         if (party != null) {
             if (later) party.queue(text);
-            else party.play(text);
+            else party.cue(text);
         } else if (ref.kind() == CgMediaRef.Kind.HOSTED || ref.kind() == CgMediaRef.Kind.RELAYED) {
             complain("That plays only at a watch party's screen");
             return;
-        } else if (later && (own != null || looking != null)) {
+        } else if (later && current != null) {
             mine.add(ref);
+        } else if (address(ref).isEmpty()) {
+            open(ref);   // nothing to make a card of
         } else {
-            open(ref);
+            drop();
+            current = ref;
         }
         sent = text;
+        if (storage.isWritable()) storage.write(LINK_FILE, text);
         hints();
     }
 
@@ -281,6 +314,34 @@ final class WatchView extends UIElement {
         if (party != null) party.skip();
         else if (!mine.isEmpty()) open(mine.remove(0));
         else drop();
+    }
+
+    /* The card's play */
+    private void begin() {
+        if (party != null) party.play();
+        else if (current != null && own == null && looking == null) open(current);
+    }
+
+    /* The card reads whatever is up, shown or not: it names the channel and holds the link to its page */
+    private void drawWaiting() {
+        CgMediaRef ref = party == null ? current : party.ref();
+        String link = ref == null ? "" : address(ref);
+        if (!link.isEmpty()) waiting.href(link);
+        boolean unstarted = party == null ? own == null && looking == null && failure.isEmpty()
+                : party.waiting() && party.status() == CgPartyView.Status.OPEN;
+        boolean shown = !link.isEmpty() && unstarted;
+        waiting.setDisplayed(shown);
+        String art = shown ? waiting.preview().picture() : "";
+        lit.setDisplayed(!art.isEmpty());
+        if (!art.isEmpty()) lit.src().set(art);
+    }
+
+    private static String address(CgMediaRef ref) {
+        return switch (ref.kind()) {
+            case YOUTUBE -> "https://www.youtube.com/watch?v=" + ref.value();
+            case WEB -> ref.value();
+            default -> "";
+        };
     }
 
     // ── Alone ────────────────────────────────────────────────────────────────
@@ -369,7 +430,7 @@ final class WatchView extends UIElement {
             body = failure;
         } else if (looking != null) {
             title = "Finding the video…";
-        } else if (own == null) {
+        } else if (own == null && current == null) {
             title = "Paste a link to watch";
             body = "YouTube, or a video file on the web.";
         }
@@ -400,19 +461,24 @@ final class WatchView extends UIElement {
 
     private void drawNow() {
         CgMediaPlayer playing = party != null ? party.media() : own;
-        video.controls(playing != null);   // an empty bar has no time and nothing to press
+        // An empty bar has no time and nothing to press, and the card has its own button
+        video.controls(playing != null && !(party != null && party.waiting()));
         CgMediaRef ref = party == null ? current : party.ref().isNone() ? null : party.ref();
         now.setDisplayed(ref != null);
         if (ref == null) return;
-        String name = playing == null ? "" : video.title();
+        /* Before there is a player, what the card has read of the link */
+        String name = playing == null ? waiting.preview().title() : video.title();
         say(title, name.isEmpty() ? name(ref) : name);
-        String author = playing == null ? "" : playing.author();
+        String author = playing == null ? waiting.preview().author() : playing.author();
         /* The site's own mark, asked for only once its video has been */
         boolean marked = playing != null && ref.kind() == CgMediaRef.Kind.YOUTUBE;
         say(by, author.isEmpty() ? site(ref) : marked ? author : author + " · " + site(ref));
         siteIcon.setDisplayed(marked);
         /* The channel's face; the site's where there is none */
-        String face = marked ? playing.authorPicture() : "";
+        String face = marked ? playing.authorPicture() : waiting.preview().authorPicture();
+        marked |= !face.isEmpty();
+        siteIcon.setDisplayed(marked);
+        by.setState("linked", WebLink.of(waiting.preview().authorPage()) != null);
         siteIcon.setState("face", !face.isEmpty());
         if (marked) siteIcon.src().set(face.isEmpty() ? "https://www.youtube.com/favicon.ico" : face);
         say(where, party == null ? "Watching alone"

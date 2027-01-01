@@ -40,7 +40,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
 
     private CgNetTestRig rig;
     private CgWatchParty party;
-    private int frames, done;
+    private int frames, done, resolved;
 
     @Override
     public void init(HarnessContext ctx) {
@@ -76,15 +76,10 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
         frames++;
         if (frames == 5) ctx.getUi().open(WatchTogether.KIND);
         // The desktop brings a window back where it was last left, which may be half off the picture
-        if (frames == 400) CgUiScreen.run(() -> {
-            Desktop desktop = CgUiScreen.desktop();
-            for (Application app : desktop.applications().running(WatchTogether.KIND)) {
-                DesktopApplicationHost.mainOf(app).frame().moveTo(160, 40).resizeTo(960, 580);
-            }
-        });
+        if (frames == 400) place(160);
         if (frames == 420) ctx.getArtifactService().requestCapture("idle");
         if (frames == 425) {
-            party.play(CgMediaRef.parse(SHOT));
+            party.cue(CgMediaRef.parse(SHOT));
             party.queue(CgMediaRef.parse("youtube:aqz-KE-bpKQ"));
             party.queue(CgMediaRef.parse("https://example.com/films/tides.mp4"));
         }
@@ -92,6 +87,19 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
         if (frames > 425) CgWatchParties.views().stream()
                 .filter(view -> view.status() == CgPartyView.Status.ASKING)
                 .forEach(view -> view.answer(true, CgMediaTrust.Scope.ONCE));
+        // Put up and waiting: the app's card, then the screen in the world with the window out of its way
+        boolean up = CgWatchParties.views().stream()
+                .anyMatch(view -> view.media() != null && !view.media().poster().isEmpty());
+        if (resolved == 0 && up) resolved = frames;
+        if (resolved > 0 && frames == resolved + 500) ctx.getArtifactService().requestCapture("waiting");
+        if (resolved > 0 && frames == resolved + 505) place(1150);
+        if (resolved > 0 && frames == resolved + 560) {
+            ctx.getArtifactService().requestCapture("world");
+        }
+        if (resolved > 0 && frames == resolved + 565) {
+            place(160);
+            party.play();
+        }
         // A site takes seconds to answer, so wait for the film and give up after a minute
         boolean film = CgWatchParties.views().stream()
                 .anyMatch(view -> view.media() != null && view.media().currentTime() > 8
@@ -108,6 +116,15 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
                                     + (view.media().paused() ? " paused" : " playing")))
                     .toList());
         }
+    }
+
+    private static void place(int left) {
+        CgUiScreen.run(() -> {
+            Desktop desktop = CgUiScreen.desktop();
+            for (Application app : desktop.applications().running(WatchTogether.KIND)) {
+                DesktopApplicationHost.mainOf(app).frame().moveTo(left, 8).resizeTo(960, 640);
+            }
+        });
     }
 
     /* The harness world's sky and ground, F9 for night */

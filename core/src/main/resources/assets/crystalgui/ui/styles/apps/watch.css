@@ -1,7 +1,8 @@
 /* Watch Together: a link field, the video it plays with its own light around it, and what comes next beside it.
  *
  *   .watch-together                      :state(alone) no screen near, :state(narrow-side) the side put away
- *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window
+ *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window;
+ *                       image.watch-glow      the waiting link's picture, until something plays
  *     .watch-body               the row
  *     .watch-main
  *       .watch-search           searchfield.watch-link.search-pill, .watch-hint inside it
@@ -44,6 +45,15 @@
     height: 100%;
     gap: 12px;
     padding: 16px;
+    align-items: center;
+    overflow: auto;
+    container-type: size;
+
+    /* One column, as wide as the video can be with the field and its title in view, so all three share their edges */
+    > * {
+        flex-shrink: 0;
+        width: min(100cqi, max(320px, calc((100cqh - 180px) * 16 / 9)));
+    }
 
     /* The window's title bar is over the page (desktop/watch-window.css) */
     .watch-together.in-window & {
@@ -137,25 +147,43 @@
 .watch-stage {
     display: flex;
     flex-direction: column;
-    height: 0;
-    min-height: 0;
-    flex-grow: 1;
-    align-items: center;
-    justify-content: center;
     position: relative;
 }
 
 .watch-screen {
     display: flex;
     flex-direction: column;
-    /* The screen takes the picture's shape, so the light shows round it rather than black bands inside it */
     width: 100%;
     aspect-ratio: 16 / 9;
-    max-height: 100%;
     overflow: hidden;
     border-radius: var(--radius-card);
     background: var(--watch-screen-bg);
     box-shadow: var(--link-card-shadow);
+}
+
+/* The link's card, cut down to its picture and button: the app already says the rest under it */
+linkcard.watch-waiting {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    background: var(--watch-screen-bg);
+    box-shadow: none;
+
+    &::part(backdrop),
+    &::part(provider),
+    &::part(byline),
+    &::part(title),
+    &::part(description) {
+        display: none;
+    }
+
+    &::part(thumbnail) {
+        width: 100%;
+        height: 100%;
+    }
 }
 
 .watch-video {
@@ -231,9 +259,9 @@
 /* Two lines of it at most */
 .watch-title {
     width: 100%;
-    max-height: calc(var(--font-size-heading) * 2.6);
+    max-height: calc(var(--watch-title-size) * 2.8);
     overflow: hidden;
-    font-size: var(--font-size-heading);
+    font-size: var(--watch-title-size);
     font-weight: 700;
 }
 
@@ -269,13 +297,21 @@
     }
 }
 
+.watch-by:state(linked) {
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
 .watch-by {
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: rgb(from var(--fg) r g b / 75%);
-    font-size: var(--font-size-label);
+    font-size: var(--font-size-small);
 }
 
 .watch-chip {

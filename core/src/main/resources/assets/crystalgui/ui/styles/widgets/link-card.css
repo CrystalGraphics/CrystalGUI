@@ -5,7 +5,9 @@
  *                            :state(tall) for a tall one, :state(image) for a picture file,
  *                            :state(bare) where a file is shown alone, and the site's name: :state(site-youtube)
  *     ::part(site)
- *     ::part(author)
+ *     ::part(byline)
+ *       ::part(avatar)       the author's picture
+ *       ::part(author)       :state(linked) where it opens their page, as ::part(site) does the site's
  *     ::part(title)          a button
  *       ::part(title-text)
  *     ::part(description)
@@ -80,6 +82,33 @@ linkcard {
     &::part(site) {
         color: var(--fg-secondary);
         font-size: var(--font-size-caption);
+    }
+
+    &::part(byline) {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        column-gap: 8px;
+        max-width: 100%;
+    }
+
+    &::part(avatar) {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        overflow: hidden;
+        object-fit: cover;
+    }
+
+    &::part(site):state(linked),
+    &::part(author):state(linked) {
+        cursor: pointer;
+    }
+
+    &::part(site):state(linked):hover,
+    &::part(author):state(linked):hover {
+        text-decoration: underline;
     }
 
     &::part(author) {

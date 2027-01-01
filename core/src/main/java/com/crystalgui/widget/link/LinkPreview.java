@@ -27,14 +27,17 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>Parsing a large page takes milliseconds: not on the frame thread.</li>
- *   <li>{@link #picture}, {@link #oembed}, {@link #film} and {@link #icon} are absolute addresses, or empty.
+ *   <li>{@link #picture}, {@link #oembed}, {@link #film}, {@link #icon}, {@link #authorPage} and
+ *       {@link #authorPicture} are absolute addresses, or empty.
  *       {@link #icon} is the site's own, as a browser tab shows it.</li>
  * </ul>
  */
 public record LinkPreview(String title, String site, String author, String description, String picture, boolean video,
-                          boolean small, boolean tall, String oembed, String film, boolean loops, String icon) {
+                          boolean small, boolean tall, String oembed, String film, boolean loops, String icon,
+                          String authorPage, String authorPicture) {
 
-    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "", "", false, "");
+    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "", "", false, "",
+            "", "");
 
     /* A post is read from FxEmbed's answer, which names no icon: X's own, from its static host, which answers where
      * x.com may not connect */
@@ -59,7 +62,7 @@ public record LinkPreview(String title, String site, String author, String descr
 
     /** The preview of a picture file, as {@link #file} is a video's: its name, and itself to show. */
     public static LinkPreview image(String address) {
-        return new LinkPreview(name(address), "", "", "", address, false, false, false, "", "", false, "");
+        return new LinkPreview(name(address), "", "", "", address, false, false, false, "", "", false, "", "", "");
     }
 
     private static String name(String address) {
@@ -93,12 +96,19 @@ public record LinkPreview(String title, String site, String author, String descr
         String id = video.group(1);
         return new LinkPreview("", "YouTube", "", "", "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg", true, false,
                 false, "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D" + id,
-                "", false, "");
+                "", false, "", "", "");
     }
 
     /** This, with {@code icon} as its site's. */
     LinkPreview withIcon(String icon) {
-        return new LinkPreview(title, site, author, description, picture, video, small, tall, oembed, film, loops, icon);
+        return new LinkPreview(title, site, author, description, picture, video, small, tall, oembed, film, loops, icon,
+                authorPage, authorPicture);
+    }
+
+    /** This, with {@code face} as its author's picture. */
+    LinkPreview withAuthorPicture(String face) {
+        return new LinkPreview(title, site, author, description, picture, video, small, tall, oembed, film, loops, icon,
+                authorPage, face);
     }
 
     /**
@@ -109,7 +119,7 @@ public record LinkPreview(String title, String site, String author, String descr
      * }</pre>
      */
     public static LinkPreview file(String address) {
-        return new LinkPreview(name(address), "", "", "", "", true, false, false, "", address, false, "");
+        return new LinkPreview(name(address), "", "", "", "", true, false, false, "", address, false, "", "", "");
     }
 
     public static LinkPreview page(String html, String address) {
@@ -121,7 +131,7 @@ public record LinkPreview(String title, String site, String author, String descr
         return new LinkPreview(first(found.title, found.plainTitle), found.site, "", video ? "" : found.description,
                 resolve(address, found.picture), video, found.small && !video, found.height > found.width,
                 resolve(address, found.oembed), film, false,
-                resolve(address, found.icon.isEmpty() ? "/favicon.ico" : found.icon));
+                resolve(address, found.icon.isEmpty() ? "/favicon.ico" : found.icon), "", "");
     }
 
     /**
@@ -146,15 +156,17 @@ public record LinkPreview(String title, String site, String author, String descr
             JsonObject by = post.getAsJsonObject("author");
             String name = string(by, "name") + " (@" + string(by, "screen_name") + ")";
             JsonObject media = post.has("media") ? post.getAsJsonObject("media") : null;
+            String profile = "https://x.com/" + string(by, "screen_name"), face = string(by, "avatar_url");
             if (media == null || !media.has("all")) {
-                String avatar = string(by, "avatar_url");
-                return new LinkPreview(name, "X", "", string(post, "text"), avatar, false, true, false, "", "", false, X_ICON);
+                return new LinkPreview(name, "X", "", string(post, "text"), face, false, true, false, "", "", false, X_ICON,
+                        profile, face);
             }
             JsonObject first = media.getAsJsonArray("all").get(0).getAsJsonObject();
             boolean moving = !string(first, "type").equals("photo");
             boolean tall = first.has("width") && first.get("height").getAsInt() > first.get("width").getAsInt();
             return new LinkPreview(name, "X", "", string(post, "text"), string(first, moving ? "thumbnail_url" : "url"),
-                    moving, false, tall, "", moving ? film(first) : "", string(first, "type").equals("gif"), X_ICON);
+                    moving, false, tall, "", moving ? film(first) : "", string(first, "type").equals("gif"), X_ICON,
+                    profile, face);
         } catch (RuntimeException notAPost) {
             return EMPTY;
         }
@@ -234,7 +246,7 @@ public record LinkPreview(String title, String site, String author, String descr
         return new LinkPreview(first(string(in, "title"), title), first(string(in, "provider_name"), site),
                 first(string(in, "author_name"), author), description, first(picture, string(in, "thumbnail_url")),
                 video || string(in, "type").equals("video"), small && !string(in, "type").equals("video"), tall, oembed,
-                film, loops, icon);
+                film, loops, icon, first(string(in, "author_url"), authorPage), authorPicture);
     }
 
     private static final class Found {

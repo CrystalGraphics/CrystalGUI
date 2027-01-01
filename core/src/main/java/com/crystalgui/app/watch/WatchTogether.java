@@ -17,8 +17,8 @@ public final class WatchTogether {
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Watch Together")
             .icon("crystalgui:apps/watch-together")
             .keywords("video", "youtube", "watch", "party", "screen", "cinema", "media")
-            .window(window -> window.size(960, 580))
-            .content(app -> new WatchView())
+            .window(window -> window.size(960, 720))
+            .content(app -> new WatchView(app.storage()))
             .build();
 
     private WatchTogether() {

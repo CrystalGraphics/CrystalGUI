@@ -33,7 +33,8 @@ import javax.annotation.Nullable;
 
 /**
  * A link to a web page shown as a card, as Discord embeds one: the site, the author, the title, the description
- * and a picture, read from the page itself. The title, the picture and the button on it open the page in the player's
+ * and a picture, read from the page itself. The site and, where it says whose page is whose, the author are links.
+ * The title, the picture and the button on it open the page in the player's
  * browser, except that a video plays in the card where the link gives its file ({@link LinkPreview#film}), or where it
  * is on YouTube and the player has yt-dlp installed ({@link CgYouTube}).
  *
@@ -62,10 +63,10 @@ import javax.annotation.Nullable;
  *       play says how to install it and offers the browser. Never in a server's UI.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
- *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card, {@code provider} holding the site's {@code icon} and name, {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
+ *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card, {@code provider} holding the site's {@code icon} and name, {@code site}, {@code byline} holding the author's {@code avatar} and {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
  *       {@code browse}) where one cannot be. States: {@code :state(loading)} while a pressed video is looked up,
  *       {@code :state(ready)} once one waits behind the picture, {@code :state(reading)} until a link's page answers,
- *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, {@code :state(bare)} where a file is shown alone, and the site's name, as {@code :state(site-youtube)}.</li>
+ *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, {@code :state(bare)} where a file is shown alone, {@code :state(linked)} on a {@code site} or {@code author} that opens a page, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
 public class UILinkCard extends UIElement {
@@ -78,6 +79,8 @@ public class UILinkCard extends UIElement {
     public static final String ICON_PART = "icon";
     public static final String SITE_PART = "site";
     public static final String AUTHOR_PART = "author";
+    public static final String BYLINE_PART = "byline";
+    public static final String AVATAR_PART = "avatar";
     public static final String TITLE_PART = "title";
     public static final String TITLE_TEXT_PART = "title-text";
     public static final String THUMBNAIL_PART = "thumbnail";
@@ -98,6 +101,7 @@ public class UILinkCard extends UIElement {
     public static final String BARE_STATE = "bare";
     public static final String LOADING_STATE = "loading";
     public static final String READING_STATE = "reading";
+    public static final String LINKED_STATE = "linked";
 
     private static final String YOUTUBE = "https://www.youtube.com/";
 
@@ -131,6 +135,8 @@ public class UILinkCard extends UIElement {
     private final Picture picture = new Picture();
     private final UIElement provider = new UIElement();
     private final Picture icon = new Picture();
+    private final UIElement byline = new UIElement();
+    private final Picture avatar = new Picture();
     /* The picture again, for the sheet to blur behind the card; clipped by its parent, so nothing else is */
     private final UIElement backdrop = new UIElement();
     private final UIImage glow = new UIImage();
@@ -142,6 +148,8 @@ public class UILinkCard extends UIElement {
     private final Button browse = new Button("Open in browser");
 
     private String href = "", title = "", author = "", thumbnail = "";
+    @Nullable
+    private Runnable pressed;
     /* Whether the link is a YouTube video this may play, asked each frame */
     private boolean youtube;
     private LinkPreview found = LinkPreview.EMPTY;
@@ -200,7 +208,12 @@ public class UILinkCard extends UIElement {
         provider.append(icon);
         provider.append(site);
         shadow.append(provider);
-        shadow.append(authorText);
+        byline.set(Attribute.PART, BYLINE_PART);
+        avatar.set(Attribute.PART, AVATAR_PART);
+        avatar.setDisplayed(false);
+        byline.append(avatar);
+        byline.append(authorText);
+        shadow.append(byline);
         shadow.append(heading);
         shadow.append(described);
         shadow.append(frame);
@@ -216,6 +229,12 @@ public class UILinkCard extends UIElement {
         copy.onPressed.connect(() -> UiClipboard.process().setText(CgYouTube.INSTALL));
         browse.onPressed.connect(this::open);
         heading.onPressed.connect(this::open);
+        site.onMouseDown.connect(event -> {
+            if (event.getButtonId() == 0) visit(home());
+        });
+        authorText.onMouseDown.connect(event -> {
+            if (event.getButtonId() == 0) visit(found.authorPage());
+        });
         play.onPressed.connect(this::play);
         // The waiting yt-dlp retires when unused for long: the pointer coming back starts one before the press
         onMouseEnter.connect(event -> {
@@ -286,13 +305,44 @@ public class UILinkCard extends UIElement {
 
     /** Opens the link in the player's browser; nothing where it is not a web page. */
     public void open() {
-        URI page = WebLink.of(CgWeb.address(href));
+        visit(CgWeb.address(href));
+    }
+
+    private static void visit(String address) {
+        URI page = WebLink.of(address);
         if (page != null) WebLink.open(page);
+    }
+
+    /* The front page of the link's site; a short address's is the site's own */
+    private String home() {
+        if (youtube) return YOUTUBE;
+        URI page = WebLink.of(CgWeb.address(href));
+        return page == null ? "" : page.getScheme() + "://" + page.getHost() + "/";
+    }
+
+    /**
+     * Hands a press on the picture or its button to {@code press}, for an application with a player of its own; null
+     * gives it back to the card.
+     *
+     * <pre>{@code
+     * card.onPlay(() -> screen.play());
+     * }</pre>
+     */
+    public UILinkCard onPlay(@Nullable Runnable press) {
+        pressed = press;
+        return this;
+    }
+
+    /** What the link has said of itself so far; {@link LinkPreview#EMPTY} before anything has. */
+    public LinkPreview preview() {
+        return found;
     }
 
     /** What the picture and its button do: plays the card's video where it has one, else {@link #open}s the link. */
     public void play() {
-        if (player != null) {
+        if (pressed != null) {
+            pressed.run();
+        } else if (player != null) {
             player.video.play();
         } else if (youtube) {
             lookUp();
@@ -373,6 +423,7 @@ public class UILinkCard extends UIElement {
         }
         // A site with none answers its favicon's address with nothing to draw
         if (icon.failed()) icon.setDisplayed(false);
+        if (avatar.failed()) avatar.setDisplayed(false);
         if (player != null && youtube) {
             recover();
             if (player == null) return;
@@ -476,7 +527,10 @@ public class UILinkCard extends UIElement {
                     return;
                 }
                 String known = RememberedPreviews.icon(YOUTUBE);
+                // The channel's picture is not in the oEmbed: what was heard before holds until its page answers
+                if (answer.authorPage().equals(found.authorPage())) answer = answer.withAuthorPicture(found.authorPicture());
                 answered(answer.withIcon(known != null ? known : found.icon()));
+                if (found.authorPicture().isEmpty()) authorPicture(found.authorPage(), mine);
                 if (!RememberedPreviews.iconChecked(YOUTUBE)) siteIcon(YOUTUBE, mine);
             }, () -> readPage(from, mine));
             return;
@@ -504,6 +558,17 @@ public class UILinkCard extends UIElement {
                 if (mine == load && !icon.isEmpty()) named(icon);
             }));
         });
+    }
+
+    /* A channel's page names its picture as the page's own */
+    private void authorPicture(String page, int mine) {
+        if (WebLink.of(page) == null) return;
+        read(page, mine, html -> CgJob.run(() -> LinkPreview.page(html, page).picture()).then(face -> {
+            if (mine != load || face.isEmpty()) return;
+            LinkPreview with = found.withAuthorPicture(face);
+            RememberedPreviews.remember(href, with);
+            take(with);
+        }));
     }
 
     private void named(String icon) {
@@ -594,6 +659,15 @@ public class UILinkCard extends UIElement {
         String name = found.site().isEmpty() ? host : found.site();
         line(site, name);
         line(authorText, author.isEmpty() ? found.author() : author);
+        byline.setDisplayed(!(author.isEmpty() && found.author().isEmpty()));
+        // An author set by hand is not the page's, so neither its link nor its picture is theirs
+        boolean theirs = author.isEmpty();
+        authorText.setState(LINKED_STATE, theirs && WebLink.of(found.authorPage()) != null);
+        String face = theirs ? found.authorPicture() : "";
+        if (!face.isEmpty() && CgWeb.isOfServer(href)) face = CgWeb.ofServer(face);
+        avatar.src().set(face);
+        avatar.setDisplayed(!face.isEmpty());
+        site.setState(LINKED_STATE, page != null);
         String shown = !title.isEmpty() ? title : !found.title().isEmpty() ? found.title() : CgWeb.address(href);
         headingText.setText(shown);
         nameThePlayer();
@@ -636,7 +710,7 @@ public class UILinkCard extends UIElement {
         if (!mark.isEmpty() && CgWeb.isOfServer(href)) mark = CgWeb.ofServer(mark);
         icon.src().set(mark);
         icon.setDisplayed(!mark.isEmpty());
-        if (bare) authorText.setDisplayed(false);
+        if (bare) byline.setDisplayed(false);
         heading.setDisplayed(!bare);
         setState(COMPACT_STATE, !art.isEmpty() && found.small());
         setState(TALL_STATE, !art.isEmpty() && found.tall() && !found.small());
