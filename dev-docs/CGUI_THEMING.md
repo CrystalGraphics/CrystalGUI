@@ -1193,6 +1193,7 @@ Islands Dark's own colours.
 | `--tree-twisty-hover-fg` | `var(--fg)` | base.css |
 | `--warning` | `#CCA700` | crystal-dark.css |
 | `--warning-icon` | `#FFAF0F` | base.css |
+| `--watch-row-stagger` | `40ms` | base.css |
 | `--watch-screen-bg` | `#000000` | base.css |
 | `--watch-title-size` | `20px` | base.css |
 | `--welcome-line` | `rgb(from var(--fg) r g b / 10%)` | base.css |
@@ -1223,6 +1224,7 @@ Islands Dark's own colours.
 | `--window-minimise-motion` | `220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)` | base.css |
 | `--window-open-motion` | `var(--motion-move-slow)` | base.css |
 | `--window-outline` | `none` | base.css |
+| `--window-pin-sound` | `system-pin, "crystalgui:sounds/ui/pin.ogg"` | base.css |
 | `--window-radius` | `var(--radius-card)` | base.css |
 | `--window-restore-motion` | `450ms cubic-bezier(0.3, 0, 0.15, 1)` | base.css |
 | `--window-shadow` | `0 0 0 1px transparent, 0 2px 14px light-dark(#00000033, #00000086), 0 8px 28px 2px light-dark(#0000005C, #000000C0)` | base.css |
@@ -1233,6 +1235,7 @@ Islands Dark's own colours.
 | `--window-title-bg` | `var(--surface-base)` | base.css |
 | `--window-title-glass-tint` | `light-dark(#FFFFFF1C, rgb(from var(--fg) r g b / 11%))` | base.css |
 | `--window-title-height` | `40px` | base.css |
+| `--window-unpin-sound` | `system-unpin, "crystalgui:sounds/ui/unpin.ogg"` | base.css |
 | `--workbench-bg` | `var(--surface-base)` | base.css |
 | `--workbench-control-hover-bg` | `var(--hover-bg)` | base.css |
 | `--workbench-control-pressed-bg` | `var(--pressed-bg)` | base.css |

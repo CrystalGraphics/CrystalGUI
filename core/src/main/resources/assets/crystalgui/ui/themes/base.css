@@ -257,6 +257,10 @@ theme {
     /* What a click a modal refused sounds like: system-alert, none, or a sound of yours in quotes */
     --dialog-blocked-sound: system-alert;
     --dialog-glass: none;
+    /* What pinning and unpinning a window sound like: as --dialog-blocked-sound, and a list is tried in order. The
+       system's own where it has a pair (Windows), else ours */
+    --window-pin-sound: system-pin, "crystalgui:sounds/ui/pin.ogg";
+    --window-unpin-sound: system-unpin, "crystalgui:sounds/ui/unpin.ogg";
 
     /* The taskbar's window previews opening */
     --preview-open: 220ms ease-out;

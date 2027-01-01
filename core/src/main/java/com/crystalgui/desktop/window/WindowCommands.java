@@ -1,6 +1,7 @@
 package com.crystalgui.desktop.window;
 
 import java.util.List;
+import com.crystalgui.ui.ThemeSounds;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
@@ -164,7 +165,11 @@ public final class WindowCommands {
                 .whenToggled("crystalgui:actions/pin-on", "Unpin")
                 .binding("Alt+F1")
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 70)
-                .run(context -> withFrame(context, frame -> frame.setPinned(!frame.isPinned())))
+                // Sounded here, where somebody asked for it: the engine's own pinning is silent
+                .run(context -> withFrame(context, frame -> {
+                    frame.setPinned(!frame.isPinned());
+                    ThemeSounds.play(frame, frame.isPinned() ? "--window-pin-sound" : "--window-unpin-sound");
+                }))
                 .toggledWhen(context -> {
                     WindowFrame frame = frameFor(context);
                     return frame != null && frame.isPinned();

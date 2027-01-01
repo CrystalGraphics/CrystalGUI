@@ -21144,6 +21144,10 @@ com/crystalgui/text/wrap/WrapIndent
   method public columnsFor (Ljava/lang/String;II)I
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/text/wrap/WrapIndent;
   method public,static values ()[Lcom/crystalgui/text/wrap/WrapIndent;
+com/crystalgui/ui/ThemeSounds
+  access public,final
+  extends java/lang/Object
+  method public,static play (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)V
 com/crystalgui/ui/box/Box
   access public,final
   extends java/lang/Object

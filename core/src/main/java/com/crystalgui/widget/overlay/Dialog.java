@@ -1,9 +1,8 @@
 package com.crystalgui.widget.overlay;
 
-import com.crystalgraphics.media.audio.CgSounds;
-import com.crystalgraphics.platform.CgSystemSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.ui.ThemeSounds;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
@@ -145,17 +144,6 @@ public class Dialog extends UIElement {
 
     private static final String BLOCKED_SOUND = "--dialog-blocked-sound";
 
-    private void playBlockedSound() {
-        String named = variable(BLOCKED_SOUND);
-        if (named == null) return;
-        named = named.trim();
-        if (named.length() > 1 && (named.charAt(0) == '"' || named.charAt(0) == '\'')) {
-            named = named.substring(1, named.length() - 1);
-        }
-        if (named.equals("system-alert")) CgSystemSounds.alert();
-        else if (!named.equals("none") && !named.isEmpty()) CgSounds.play2D(named);
-    }
-
     /**
      * Says "this dialog is why that click did nothing" — Windows' exact behaviour.
      *
@@ -174,7 +162,7 @@ public class Dialog extends UIElement {
      */
     public void pulse() {
         if (document() == null) return;
-        playBlockedSound();
+        ThemeSounds.play(this, BLOCKED_SOUND);
         if (!hasState(PULSE_STATE)) {
             setState(PULSE_STATE, true);
             return;
