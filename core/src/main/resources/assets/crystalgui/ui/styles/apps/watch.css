@@ -74,6 +74,9 @@
 /* The launcher's own search pill, the width of the page */
 .watch-link {
     width: 100%;
+    /* Only a wash: the window is glass already, and its light is the link's own picture */
+    background: rgb(from var(--fg) r g b / 7%);
+    backdrop-filter: none;
 
     /* The last link stays in it, so a press takes all of it and a paste replaces it, as an address bar does */
     &::part(field) {
