@@ -23,6 +23,11 @@ breadcrumbs {
     overlay-size: contain;
 }
 
+/* As far from the chevron before it as a name is, with the padding a name has */
+.breadcrumb-separator + .breadcrumb-icon {
+    margin-left: 7px;
+}
+
 .breadcrumb-item {
     flex-shrink: 0;
     display: flex;

@@ -21,7 +21,8 @@ statusbarview {
     flex-shrink: 0;
     align-items: center;
     gap: 16px;
-    padding-left: 8px;
+    /* The first crumb's icon, 20px, sits in the middle of the activity bar's column above it */
+    padding-left: calc((var(--activity-bar-width) - 20px) / 2);
     padding-right: 48px;
     background: var(--status-bar-bg);
     backdrop-filter: var(--status-bar-glass);
@@ -136,9 +137,12 @@ statusbarview {
 .status-bar-left breadcrumbs {
     min-width: 0;
     flex-shrink: 1;
-    gap: 3px;
+    /* No gap: a name's own padding and the chevron's margins inside its box keep them apart */
+    gap: 0;
 
     .breadcrumb-item {
+        /* A pixel lower than even, so capitals centre on the icons */
+        padding: 4px 4px 2px;
         color: var(--status-bar-crumb-fg);
         font-size: var(--font-size-caption);
 
@@ -147,12 +151,17 @@ statusbarview {
         }
     }
 
+    /* Keeps a hovered name's highlight off its icon */
     .breadcrumb-icon {
-        margin-right: 0;
+        margin-right: 2px;
     }
 
     .breadcrumb-separator {
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
+
+        + .breadcrumb-icon {
+            margin-left: 4px;
+        }
     }
 }
