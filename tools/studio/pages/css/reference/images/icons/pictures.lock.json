@@ -355,6 +355,10 @@
   "inputs": "8b60831e5a00c857",
   "file": "c99b440dbae25026"
  },
+ "apps-crystal-cinema": {
+  "inputs": "96eadbd1873a5d23",
+  "file": "e2761ba01e1e9bd9"
+ },
  "apps-cue-selector": {
   "inputs": "a685a1876bf8fb53",
   "file": "ee18c4724595a159"
@@ -386,10 +390,6 @@
  "apps-vfx-lab": {
   "inputs": "81dc3b68a471dc0f",
   "file": "cb76a86a8681f319"
- },
- "apps-watch-together": {
-  "inputs": "48387d7a9a2ffe3c",
-  "file": "72e2f92628968821"
  },
  "elements-absolute": {
   "inputs": "3860a8d8d1d01795",
