@@ -570,6 +570,11 @@ public final class UIDocument extends UIElement {
     @Nullable
     private TextSelection selection;
 
+    @Nullable
+    TextSelection selectionIfMade() {
+        return selection;
+    }
+
     /** The text a player has selected in this document. */
     public TextSelection selection() {
         // Made on first use, which is on this document's thread: a press asks for it

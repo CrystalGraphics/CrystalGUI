@@ -1133,7 +1133,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public void highlightStylesChanged() {
         // ::selection is drawn by the text below, not by the element the rule matched
         UIDocument document = document();
-        if (document != null) document.selection().coloursChanged();
+        // Only one already made has anything drawn; making one here would wire it from whatever thread is styling
+        if (document != null && document.selectionIfMade() != null) document.selectionIfMade().coloursChanged();
     }
 
     @Override
