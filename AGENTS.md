@@ -108,7 +108,7 @@ python -I tools/quicktest/harness.py --list                                 # al
 ```
 
 **Launch with `harness.py`, not `runHarness`.** Assets hot reload from the source folders with no build; `--build` is
-for Java changes. Flags and what still needs Gradle: [`tools/quicktest/CLAUDE.md`](tools/quicktest/CLAUDE.md).
+for Java changes. Flags and the one thing still needing Gradle: `gl-debug-harness/AGENTS.md`.
 
 The harness is LWJGL 3 and GLFW; `--rhi=gl|vulkan` picks the device, `gl` by default —
 `gl-debug-harness/AGENTS.md` § *`--rhi`*.
