@@ -399,6 +399,22 @@ video.link-card-video > .media-poster {
     object-fit: cover;
 }
 
+/* Built by the press that starts it, so its controls have nothing to fade in from: an animation gives them that */
+video.html-player > .media-bar,
+video.link-card-video > .media-bar {
+    animation: media-controls-in var(--motion-fade) backwards;
+}
+
+@keyframes media-controls-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
 /* An embedded film's corners are a card's; full screen's are the window's */
 video.html-player {
     border-radius: var(--radius-panel);
