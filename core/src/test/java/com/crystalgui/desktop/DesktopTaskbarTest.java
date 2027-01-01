@@ -1,5 +1,12 @@
 package com.crystalgui.desktop;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import com.crystalgui.widget.media.UIAudio;
+import com.crystalgui.widget.layout.Tab;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgraphics.job.CgJobLoop;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.window.WindowState;
@@ -505,4 +512,44 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
         assertFalse(frame.pictureOnly());
         assertSame(desktop.windowLayer(), frame.parent());
     }
+
+    /** A window playing marks its entry with a speaker, which mutes it and leaves it playing. */
+    @Test
+    public void aWindowThatPlaysWearsASpeakerThatMutesIt() throws InterruptedException {
+        build();
+        WindowFrame frame = open("Music");
+        UIAudio audio = new UIAudio();
+        int samples = 16_000;
+        ByteBuffer wav = ByteBuffer.allocate(44 + samples * 2).order(ByteOrder.LITTLE_ENDIAN);
+        wav.put("RIFF".getBytes(StandardCharsets.US_ASCII)).putInt(36 + samples * 2);
+        wav.put("WAVEfmt ".getBytes(StandardCharsets.US_ASCII)).putInt(16);
+        wav.putShort((short) 1).putShort((short) 1).putInt(8000).putInt(16000).putShort((short) 2).putShort((short) 16);
+        wav.put("data".getBytes(StandardCharsets.US_ASCII)).putInt(samples * 2);
+        audio.source("silence.wav", wav.array());
+        frame.content().append(audio);
+        assertEquals(Tab.Sound.NONE, frame.sound());
+        audio.play();
+        for (int i = 0; i < 500 && frame.sound() == Tab.Sound.NONE; i++) {
+            CgJobLoop.current().drain();
+            settle();
+            Thread.sleep(10);
+        }
+        settle();
+        Button speaker = speaker(entry(frame));
+        assertNotNull("the entry says so", speaker);
+
+        frame.muteSound(true);
+        settle();
+        assertEquals(Tab.Sound.MUTED, frame.sound());
+        assertTrue(audio.playing());
+        assertTrue(entry(frame).hasState("muted"));
+    }
+
+    private static Button speaker(Button entry) {
+        for (UIElement child : entry.composedChildren()) {
+            if (child instanceof Button part && Tab.SOUND_PART.equals(part.get(Attribute.PART))) return part;
+        }
+        return null;
+    }
+
 }

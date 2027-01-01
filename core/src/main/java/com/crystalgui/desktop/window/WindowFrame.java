@@ -1,5 +1,8 @@
 package com.crystalgui.desktop.window;
 
+import com.crystalgui.widget.media.UIMedia;
+import com.crystalgui.widget.layout.Tab;
+import com.crystalgraphics.media.CgMediaHost;
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgui.render.image.CgUiImage;
@@ -1344,6 +1347,36 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     @Nullable
     public String badge() {
         return record.badge();
+    }
+
+    /* The media of the application whose document this window shows; null for a window of the desktop's own */
+    @Nullable
+    private CgMediaHost media;
+    private boolean hushed;
+
+    /** For whatever shows another document's application in this window: what that plays is this window's. */
+    public void media(@Nullable CgMediaHost of) {
+        media = of;
+    }
+
+    /**
+     * Whether something in the window is playing aloud, and if so whether it has been muted from here: what a task
+     * bar marks it with.
+     */
+    public Tab.Sound sound() {
+        boolean playing = media != null ? media.audible() : UIMedia.audibleIn(this);
+        if (!playing) return Tab.Sound.NONE;
+        return (media != null ? media.muted() : hushed) ? Tab.Sound.MUTED : Tab.Sound.PLAYING;
+    }
+
+    /** Mutes what the window plays, or lets it be heard again; each player's own controls are left alone. */
+    public void muteSound(boolean on) {
+        if (media != null) {
+            media.muted(on);
+            return;
+        }
+        hushed = on;
+        UIMedia.hush(this, on);
     }
 
     /** @see #badge() */

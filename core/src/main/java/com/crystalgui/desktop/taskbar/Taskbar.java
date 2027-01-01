@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.widget.layout.Tab;
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgui.ui.data.UiDataKeys;
@@ -206,6 +207,9 @@ public class Taskbar extends UIElement {
         // An application installed late gives its pin a button
         whileConnected(() -> desktop().applications().onDidChange.connect(this::refresh));
         onConnected(this::arrive);
+        onConnected(() -> document().scheduler().every(this, delta -> {
+            for (Entry entry : entryOf.values()) entry.showSound();
+        }));
         // A PRESS ON BARE BAR FOCUSES THE BAR, unringed and never a Tab stop itself, so Tab goes on to Start, as Windows'.
         setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
         // THE HAIRLINE FIRST, so it paints under the entries rather than over them. Absolute, so the row
@@ -1216,6 +1220,8 @@ public class Taskbar extends UIElement {
      */
     private static final class Entry extends Button implements DataProvider {
 
+        private static final String MUTED_STATE = "muted";
+
         @Nullable
         private WindowFrame frame;
         /** The application an application's own button stands for; null on a window's own button. */
@@ -1241,6 +1247,35 @@ public class Taskbar extends UIElement {
             indicator.set(Attribute.PART, INDICATOR_PART);
             indicator.setHitTest(false);
             shadow().append(indicator);
+        }
+
+        @Nullable
+        private Button speaker;
+
+        /* A speaker while any window of the entry's plays, struck through when all that play are muted */
+        private void showSound() {
+            Tab.Sound now = Tab.Sound.NONE;
+            for (WindowFrame each : shown()) {
+                Tab.Sound sound = each.sound();
+                if (sound == Tab.Sound.PLAYING || now == Tab.Sound.NONE) now = sound;
+            }
+            if (now == Tab.Sound.NONE) {
+                if (speaker != null) shadow().remove(speaker);
+                speaker = null;
+                return;
+            }
+            if (speaker == null) {
+                speaker = new Button("");
+                speaker.set(Attribute.PART, Tab.SOUND_PART);
+                speaker.setFocusPolicy(FocusPolicy.NONE);
+                speaker.attachListener(() -> {
+                    boolean mute = !hasState(MUTED_STATE);
+                    for (WindowFrame each : shown()) each.muteSound(mute);
+                    showSound();
+                });
+                shadow().append(speaker);
+            }
+            setState(MUTED_STATE, now == Tab.Sound.MUTED);
         }
 
         /** Hands this entry to a window, or to its application's own button. */

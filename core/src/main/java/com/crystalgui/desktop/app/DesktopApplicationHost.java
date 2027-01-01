@@ -723,6 +723,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
                 if (box != null && box.state() != WindowState.DESTROYED) box.requestClose();
                 document.showHealth();
             }
+            for (WindowFrame frame : document.frames()) frame.media(document.document().media());
             if (health.ended()) finishClose(document, application);
         }
     }
