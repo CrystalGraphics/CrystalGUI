@@ -62,7 +62,7 @@ Rules over counter names, run on every slow frame: `RETENTION-MISSED`, `CASCADE-
 ### The harness — the default
 
 ```bash
-./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-desktop" \
+python -I CrystalGraphics/tools/devbuild/harness.py --build --mode=cgui-desktop \
     -Dcrystalgraphics.harness.profile=300 \
     -Dcrystalgraphics.trace.channels=crystalgui.frame,crystalgui.flow,gpu
 ```

@@ -1925,7 +1925,7 @@ Harness: `cgui-svg` shows every kind above; `cgui-svg-icon` every shipped icon; 
 ## 13. Harness scenes
 
 ```bash
-./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-gallery"
+python -I CrystalGraphics/tools/devbuild/harness.py --build --mode=cgui-gallery
 ```
 
 | Mode | Covers |

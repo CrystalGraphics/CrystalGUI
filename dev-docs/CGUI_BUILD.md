@@ -106,6 +106,9 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 
 ## Why `runHarness` starts faster than the other tasks
 
+**Agents launch with `CrystalGraphics/tools/devbuild/harness.py`, never `runHarness`** (its `CLAUDE.md`). What follows
+is about a person's Gradle run, from an IDE or a terminal.
+
 A build creates every Minecraft node (about 100 projects) before any task runs, and that is a third of a harness
 run's time. `./gradlew :gl-debug-harness:runHarness …` as the only task creates none: a warm run takes about 9 s
 instead of 13, a new Gradle process about 25 s instead of 45. Any other task, or one mixed with it, gets every node.

@@ -214,5 +214,5 @@ python tools/style/compare.py before after
 Choose it in the desktop scene's Settings. Anything round, blue or blurred in it is something a theme can't reach yet:
 
 ```bash
-./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-desktop"
+python -I CrystalGraphics/tools/devbuild/harness.py --build --mode=cgui-desktop
 ```

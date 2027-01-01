@@ -593,7 +593,7 @@ You don't need a project, and you don't need Minecraft. All you need is [Git](ht
 ```bash
 git clone --recursive https://github.com/CrystalGraphics/CrystalGUI.git
 cd CrystalGUI
-./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-desktop"
+python -I CrystalGraphics/tools/devbuild/harness.py --build --mode=cgui-desktop
 ```
 
 The first run takes a while, because it downloads what it needs and builds everything. Then CrystalGUI's desktop opens in a
