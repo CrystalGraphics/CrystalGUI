@@ -82,7 +82,9 @@ size would need a layout inside the placement.
 A `filter:` box that drew finished (nothing loading, standing in or live) and did not change since shows a kept picture
 (`BoxPainter.keptFiltered`, `filters-kept` in a trace). Its key is `innerRevision`, the computed style and where it sits
 within its pixels, so anything painting from state none of those see must paint dynamically
-(`UIElement.paintsDynamically`). `-Dcrystalgui.paint.keepFiltered=false` turns it off, to compare.
+(`UIElement.paintsDynamically`). One that changed after resting a frame is painted straight into its
+picture, so what changes slower than the frame rate, as a video does, is painted once; one changing every frame is
+painted directly. `-Dcrystalgui.paint.keepFiltered=false` turns it off, to compare.
 
 A childless box whose own drawing opens a layer, as a filtered SVG's does, is kept the same way
 (`BoxReplay.layers`, set when its segment is refused for `PASS`).

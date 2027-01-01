@@ -129,6 +129,9 @@ public class UIVideo extends UIMedia {
     private boolean started, barUp;
     /** Whether a picture of the film has been drawn: the poster stays until one has, or a press shows black first. */
     private boolean drawn;
+    /** The player's picture number last asked to be drawn, and how long ago. */
+    private long drawnPicture;
+    private float sinceDrawn;
     /** The style the picture was last fitted by. */
     @Nullable
     private ComputedStyle fittedBy;
@@ -668,7 +671,15 @@ public class UIVideo extends UIMedia {
         boolean up = !bar().isResting();
         // Paused too: the subtitles move out from under the bar, or back. And object-fit is this element's style
         ComputedStyle style = computedStyle();
-        if (player.hasVideo() && (!player.paused() || up != barUp || style != fittedBy)) repaintPicture();
+        long picture = player.hasVideo() ? player.updatePicture() : 0;
+        sinceDrawn += seconds;
+        // Also a few times a second while playing: a view drawn again after being out of sight must not wait on a number
+        if (player.hasVideo() && (picture != drawnPicture || up != barUp || style != fittedBy
+                || !player.paused() && sinceDrawn >= 0.25f)) {
+            drawnPicture = picture;
+            sinceDrawn = 0;
+            repaintPicture();
+        }
         barUp = up;
         fittedBy = style;
     }

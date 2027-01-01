@@ -73,15 +73,25 @@ final class BoxReplay {
         /* Whether the last drawing of it under this key was final: nothing loading, standing in or moving by itself */
         private boolean whole;
 
+        /* Whether the last frame found the box unchanged */
+        private boolean rested;
+
         /**
-         * Whether this is how the box was last frame; it is remembered either way. A box that is changing is never
-         * walked into the picture, so an animating filter costs no second texture.
+         * Whether to draw the box through its picture this frame: it is as it was and the picture is whole, or it
+         * changed after resting. The second keeps what changes slower than the frame rate, such as a video, from being
+         * drawn twice, once direct and once into the picture; what changes every frame never walks into it, so an
+         * animating filter costs no second texture.
          */
         boolean holds(Object style, long inner, long epoch, long stacking, float... shape) {
             boolean same = this.style == style && this.inner == inner && this.epoch == epoch
                     && this.stacking == stacking;
             for (int i = 0; same && i < shape.length; i++) same = Math.abs(this.shape[i] - shape[i]) < HAIR;
-            if (same) return whole;
+            if (same) {
+                rested = true;
+                return whole;
+            }
+            boolean now = rested;
+            rested = false;
             whole = false;
             this.style = style;
             this.inner = inner;
@@ -89,7 +99,7 @@ final class BoxReplay {
             this.stacking = stacking;
             System.arraycopy(shape, 0, this.shape, 0, shape.length);
             revision++;
-            return false;
+            return now;
         }
 
         /** Says the box was just drawn through its filter, finally or not. */

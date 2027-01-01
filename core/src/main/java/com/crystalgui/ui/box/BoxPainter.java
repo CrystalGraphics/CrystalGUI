@@ -862,7 +862,10 @@ public final class BoxPainter {
             if (walk.draws()) {
                 // With no filter or mask nothing further down places it, and the picture would be drawn off itself
                 pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
+                long unfinished = canvas.degradedDraws(), live = canvas.liveDraws();
                 paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, false);
+                // Baked on the frame it changed, no direct paint has said whether the picture is final
+                kept.drawn(canvas.degradedDraws() == unfinished && canvas.liveDraws() == live);
             }
         } finally {
             walking = outer;
