@@ -722,8 +722,8 @@ Islands Dark's own colours.
 | `--media-progress` | `#FF2A6D` | base.css |
 | `--media-progress-tip` | `#E02AC8` | base.css |
 | `--media-start-bg` | `rgb(0 0 0 / 60%)` | base.css |
-| `--menu-accelerator` | `var(--fg-secondary)` | base.css |
-| `--menu-arrow` | `var(--fg-secondary)` | base.css |
+| `--menu-accelerator` | `rgb(from var(--fg) r g b / 75%)` | base.css |
+| `--menu-arrow` | `rgb(from var(--fg) r g b / 75%)` | base.css |
 | `--menu-bar-bg` | `var(--surface-base)` | base.css |
 | `--menu-bar-burger-fg` | `var(--menu-bar-fg)` | base.css |
 | `--menu-bar-burger-hover-fg` | `var(--fg)` | base.css |
@@ -734,15 +734,16 @@ Islands Dark's own colours.
 | `--menu-bar-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
 | `--menu-bar-open-fg` | `var(--fg)` | base.css |
 | `--menu-bg` | `transparent` | base.css |
-| `--menu-border` | `var(--border-base)` | base.css |
+| `--menu-border` | `rgb(from var(--fg) r g b / 25%)` | base.css |
 | `--menu-fg` | `var(--fg)` | base.css |
-| `--menu-glass` | `blur(15px) saturate(1.8) tint(var(--menu-glass-tint)) fallback(var(--surface-base))` | base.css |
-| `--menu-glass-tint` | `rgb(from var(--surface-base) r g b / 60%)` | base.css |
+| `--menu-glass` | `var(--menu-glass-blur) tint(var(--menu-glass-tint)) fallback(var(--surface-base))` | base.css |
+| `--menu-glass-blur` | `blur(8px) saturate(1.5)` | base.css |
+| `--menu-glass-tint` | `rgb(from var(--surface-panel) r g b / 40%)` | base.css |
 | `--menu-item-disabled-fg` | `rgb(from var(--fg) r g b / 45%)` | base.css |
-| `--menu-item-focus-bg` | `rgb(from var(--fg) r g b / 10%)` | base.css |
+| `--menu-item-focus-bg` | `rgb(from var(--fg) r g b / 14%)` | base.css |
 | `--menu-mark` | `var(--fg)` | base.css |
 | `--menu-radius` | `var(--radius-control)` | base.css |
-| `--menu-separator` | `var(--menu-border)` | base.css |
+| `--menu-separator` | `rgb(from var(--fg) r g b / 20%)` | base.css |
 | `--menu-shadow` | `var(--shadow-popup)` | base.css |
 | `--modified` | `#E2C08D` | crystal-dark.css |
 | `--motion-alert` | `1200ms cubic-bezier(0.22, 0.61, 0.36, 1)` | base.css |
@@ -788,7 +789,7 @@ Islands Dark's own colours.
 | `--notifications-title-fg` | `var(--fg-secondary)` | base.css |
 | `--page-stack-empty-fg` | `var(--fg-hint)` | base.css |
 | `--palette-bg` | `transparent` | base.css |
-| `--palette-border` | `var(--border-base)` | base.css |
+| `--palette-border` | `var(--menu-border)` | base.css |
 | `--palette-category-fg` | `var(--fg-secondary)` | base.css |
 | `--palette-close-motion` | `180ms cubic-bezier(0.4, 0, 1, 1)` | base.css |
 | `--palette-crumb-fg` | `rgb(from var(--fg) r g b / 78%)` | base.css |
@@ -1171,7 +1172,7 @@ Islands Dark's own colours.
 | `--taskbar-start-pressed-tint` | `#B7CDF7` | base.css |
 | `--text-selection-bg` | `light-dark(var(--selection-bg), #0041C6CC)` | base.css |
 | `--tooltip-bg` | `transparent` | base.css |
-| `--tooltip-border` | `var(--border-base)` | base.css |
+| `--tooltip-border` | `var(--menu-border)` | base.css |
 | `--tooltip-fg` | `var(--fg)` | base.css |
 | `--tooltip-glass` | `var(--menu-glass)` | base.css |
 | `--tooltip-shadow` | `none` | base.css |

@@ -764,7 +764,7 @@ audio.html-player {
         padding: 0 10px;
         border-radius: var(--radius-pill);
         background: var(--media-pill, rgb(from var(--surface-panel) r g b / 60%));
-        backdrop-filter: blur(8px) saturate(1.5);
+        backdrop-filter: var(--menu-glass-blur);
         rotate: -90deg;
         opacity: 0;
         pointer-events: none;

@@ -28,31 +28,14 @@
 /* The material preview's pill */
 .material-pill {
     background: rgb(from var(--surface-panel) r g b / 30%);
-    backdrop-filter: blur(8px) saturate(1.5);
+    backdrop-filter: var(--menu-glass-blur);
     /* What's on it is read by its own shadow, over a picture as light as it is */
     text-shadow: 0 0 4px rgb(from var(--surface-panel) r g b / 80%);
     /* The glass's edge, which the light above it catches */
     box-shadow: inset 0 1px 0 rgb(from var(--fg) r g b / 20%), inset 0 0 0 1px rgb(from var(--fg) r g b / 25%), var(--shadow-popup);
 }
 
-/* The settings, the menus and the tooltips over a player: one glass */
-tooltip.media-bar-tooltip,
-popover.media-settings,
 menu.media-bar-menu {
-    outline: none;
-    background: rgb(from var(--surface-panel) r g b / 40%);
-    backdrop-filter: blur(8px) saturate(1.5);
-    box-shadow: inset 0 0 0 1px rgb(from var(--fg) r g b / 25%), var(--shadow-popup);
-    color: var(--fg);
-}
-
-menu.media-bar-menu {
-    --menu-item-focus-bg: rgb(from var(--fg) r g b / 14%);
-    /* Quiet text brighter, for the same reason */
-    --menu-accelerator: rgb(from var(--fg) r g b / 75%);
-    --menu-arrow: rgb(from var(--fg) r g b / 75%);
-    --menu-separator: rgb(from var(--fg) r g b / 20%);
-
     min-width: 0;
 }
 
@@ -799,7 +782,7 @@ video:state(fullscreen) button.media-bar-full:hover > .media-bar-expand .down {
 /* TRIAL: each control on a dark see-through pill, as YouTube's are, and pointing lights a smaller pill inside it */
 .media-bar {
     /* The menus' glass */
-    --media-pill: rgb(from var(--surface-panel) r g b / 40%);
+    --media-pill: var(--menu-glass-tint);
     --media-lit: rgb(from var(--fg) r g b / 18%);
     /* How tall every pill is */
     --media-control: 40px;
@@ -810,9 +793,9 @@ video:state(fullscreen) button.media-bar-full:hover > .media-bar-expand .down {
 .media-bar-ends,
 .media-bar-buttons > button:state(action) {
     background: var(--media-pill);
-    backdrop-filter: blur(8px) saturate(1.5);
+    backdrop-filter: var(--menu-glass-blur);
     /* The rim: an inset shadow would sit inside the ring below, not at the edge */
-    outline: 1px solid rgb(from var(--fg) r g b / 25%);
+    outline: 1px solid var(--menu-border);
     outline-offset: -1px;
 }
 

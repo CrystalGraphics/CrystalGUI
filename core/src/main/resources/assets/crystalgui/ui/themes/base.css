@@ -187,22 +187,25 @@ theme {
     --dropdown-radius: var(--radius-small);
     --dropdown-selected-bg: var(--glass-selected-bg);
 
-    --menu-accelerator: var(--fg-secondary);
-    --menu-arrow: var(--fg-secondary);
+    /* Quiet text brighter than elsewhere: the glass is see-through enough that it would fade into what's behind */
+    --menu-accelerator: rgb(from var(--fg) r g b / 75%);
+    --menu-arrow: rgb(from var(--fg) r g b / 75%);
     /* Menus, dropdown lists and popovers are glass, which has their colour in it: see --menu-glass */
     --menu-bg: transparent;
-    --menu-border: var(--border-base);
+    --menu-border: rgb(from var(--fg) r g b / 25%);
     --menu-fg: var(--fg);
     --menu-item-disabled-fg: rgb(from var(--fg) r g b / 45%);
-    --menu-item-focus-bg: rgb(from var(--fg) r g b / 10%);
+    --menu-item-focus-bg: rgb(from var(--fg) r g b / 14%);
     --menu-mark: var(--fg);
-    --menu-separator: var(--menu-border);
+    --menu-separator: rgb(from var(--fg) r g b / 20%);
     --menu-radius: var(--radius-control);
     --menu-shadow: var(--shadow-popup);
     /* A backdrop-filter, or none with a solid --menu-bg. The same for the two below. The tint is enough colour to read words
        on, and in the glass, not in --menu-bg: painted over it, the blur shows as stripes. fallback() is where glass can't be drawn */
-    --menu-glass: blur(15px) saturate(1.8) tint(var(--menu-glass-tint)) fallback(var(--surface-base));
-    --menu-glass-tint: rgb(from var(--surface-base) r g b / 60%);
+    --menu-glass: var(--menu-glass-blur) tint(var(--menu-glass-tint)) fallback(var(--surface-base));
+    /* Its two halves, for a control that paints the tint itself: a player's pills */
+    --menu-glass-blur: blur(8px) saturate(1.5);
+    --menu-glass-tint: rgb(from var(--surface-panel) r g b / 40%);
 
     /* Tooltips */
     --tooltip-fg: var(--fg);
@@ -214,7 +217,7 @@ theme {
     --glass-selected-bg: rgb(from var(--accent) r g b / 32%);
     /* One with an arrow, which is drawn in one colour, and a marker's label in a 3D scene */
     --tooltip-solid-bg: light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay));
-    --tooltip-border: var(--border-base);
+    --tooltip-border: var(--menu-border);
     --tooltip-shadow: none;
 
     /* Between the projects window and a project's, either way: after one has gone, before the other opens */
@@ -706,7 +709,7 @@ theme {
     --palette-light-motion: 900ms ease-in-out;
     --palette-light: var(--accent);
     --palette-light-end: light-dark(#7A4DFF, #B9A2FF);
-    --palette-border: var(--border-base);
+    --palette-border: var(--menu-border);
     --palette-category-fg: var(--fg-secondary);
     --palette-crumb-fg: rgb(from var(--fg) r g b / 78%);
     --palette-field-bg: var(--surface-recessed);
