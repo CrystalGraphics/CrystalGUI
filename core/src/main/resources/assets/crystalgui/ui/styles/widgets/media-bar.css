@@ -20,7 +20,7 @@
  *       button.media-settings-row  :state(selected); -icon, -name, -value, -end (.media-settings-leads an arrow)
  *       .media-settings-header   -back-button, -title; then on the speed page -readout, -adjust, -presets
  *       .media-settings-list     the rows of a long page, scrolled: languages
- *   .media-bar-captions        the CC button, :state(on) while subtitles show, its box then filled
+ *   .media-bar-captions        the CC button, :state(on) while subtitles show, its box then filled; dimmed with none
  *   menu.media-bar-menu        the right-click menu
  *   tooltip.media-bar-tooltip  what a button is called, over the timeline
  */
@@ -735,6 +735,10 @@ button.media-bar-mute:state(quiet) > .media-bar-speaker .far {
     .ink {
         stroke: rgb(0 0 0 / 85%);
     }
+}
+
+button.media-bar-captions:disabled > .media-bar-cc {
+    opacity: 0.4;
 }
 
 button.media-bar-captions:state(on) > .media-bar-cc .lit {

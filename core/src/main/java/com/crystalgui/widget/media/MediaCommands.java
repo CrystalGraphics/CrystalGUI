@@ -127,8 +127,7 @@ public final class MediaCommands {
         registry.register(on(NEXT_FRAME, "Next Frame", media -> step(media, 1)).repeats()
                 .enabledWhen(when(media -> media instanceof UIVideo)).menu(MENU, "1_play", 34));
         registry.register(on(SUBTITLES, "Subtitles", UIMedia::toggleSubtitles)
-                // A video with none says so
-                .enabledWhen(when(media -> media instanceof UIVideo || !textTracks(media).isEmpty()))
+                .enabledWhen(when(media -> !textTracks(media).isEmpty()))
                 .toggledWhen(when(media -> media.playerIfOpen() != null && media.playerIfOpen().textTrack() >= 0))
                 .menu(MENU, "2_sound", 5));
         registry.register(on(ADD_SUBTITLES, "Add Subtitles…", media -> ((UIVideo) media).chooseSubtitles())

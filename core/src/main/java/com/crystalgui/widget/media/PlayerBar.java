@@ -119,7 +119,7 @@ final class PlayerBar extends MediaBar {
         });
     }
 
-    /** The subtitles' button is there on a video, or once there are some to show, and marked while they are. */
+    /** The subtitles' button is there on a video, dimmed with none to show, and on sound once there are some. */
     void subtitles(CgMediaPlayer player) {
         captions.setDisplayed(!player.textTracks().isEmpty() || media instanceof UIVideo);
         captions.setState("on", player.textTrack() >= 0);
