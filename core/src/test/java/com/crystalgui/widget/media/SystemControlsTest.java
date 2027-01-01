@@ -88,4 +88,16 @@ public class SystemControlsTest {
         document.remove(first);
         assertNull(shown);
     }
+
+    /** A crashed application's document is left standing, so nothing disconnects its players. */
+    @Test
+    public void anEndedDocumentLeavesTheControls() throws InterruptedException {
+        player("crashed.wav").play();
+        until("shown", () -> shown != null && shown.playing());
+
+        document.end();
+        assertNull(shown);
+        for (int i = 0; i < 5; i++) document.frame(0.02f, 400, 300);
+        assertNull("claimed again", shown);
+    }
 }

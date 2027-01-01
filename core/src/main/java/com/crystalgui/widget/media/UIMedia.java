@@ -591,6 +591,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
      * it is told. Released, not let go, so that nothing opens another.
      */
     private void silence() {
+        SystemControls.release(this);
         CgMediaPlayer playing = player;
         if (playing == null) return;
         playing.pause();
