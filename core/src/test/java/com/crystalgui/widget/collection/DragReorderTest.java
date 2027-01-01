@@ -12,11 +12,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 /** A queue's rows dragged with a real pointer: moved, clicked, and brought in from outside. */
 public class DragReorderTest extends UiDocumentTestBase {
 
-    private final UIElement panel = new UIElement(), list = new UIElement(), outside = new UIElement();
+    private final UIElement panel = new UIElement(), list = new UIElement(), results = new UIElement();
     private final List<String> heard = new ArrayList<>();
     private DragReorder reorder;
 
@@ -26,13 +27,12 @@ public class DragReorderTest extends UiDocumentTestBase {
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         panel.layout(l -> l.width(200).height(500).flexDirection(dev.vfyjxf.taffy.style.FlexDirection.COLUMN));
         list.layout(l -> l.width(200).flexDirection(dev.vfyjxf.taffy.style.FlexDirection.COLUMN));
-        reorder = new DragReorder(list, panel);
+        results.layout(l -> l.width(200).flexDirection(dev.vfyjxf.taffy.style.FlexDirection.COLUMN));
+        reorder = new DragReorder(panel);
         for (String name : new String[] {"a", "b", "c", "d"}) list.append(row(name));
-        outside.layout(l -> l.width(200).height(40));
-        outside.onMouseDown.connect(event -> reorder.lend(outside, event.getPosition().x(), event.getPosition().y(),
-                () -> row("e"), (x, y) -> list.containsSurfacePoint(x, y), at -> heard.add("in " + at)));
+        for (String name : new String[] {"x", "y", "z"}) results.append(result(name));
         panel.append(list);
-        panel.append(outside);
+        panel.append(results);
         document.append(panel);
         settle();
     }
@@ -49,6 +49,17 @@ public class DragReorderTest extends UiDocumentTestBase {
         return row;
     }
 
+    /* A row of the second list, which can also be pulled into the first */
+    private UIElement result(String name) {
+        UIElement row = new UIElement();
+        row.addClass(name);
+        row.layout(l -> l.width(200).height(40));
+        row.onMouseDown.connect(event -> reorder.press(row, event.getPosition().x(), event.getPosition().y(),
+                        (from, to) -> heard.add("result " + from + " " + to))
+                .orInto(list, () -> row("e"), (x, y) -> y < results.box().worldY(), at -> heard.add("in " + at)));
+        return row;
+    }
+
     private void settle() {
         for (int i = 0; i < 4; i++) frame();
         passTime(0.5f);
@@ -56,9 +67,13 @@ public class DragReorderTest extends UiDocumentTestBase {
     }
 
     private String order() {
+        return order(list);
+    }
+
+    private String order(UIElement of) {
         StringBuilder out = new StringBuilder();
-        for (UIElement row : list.children()) {
-            for (String name : new String[] {"a", "b", "c", "d", "e"}) {
+        for (UIElement row : of.children()) {
+            for (String name : new String[] {"a", "b", "c", "d", "e", "x", "y", "z"}) {
                 if (row.hasClass(name)) out.append(name);
             }
         }
@@ -105,17 +120,36 @@ public class DragReorderTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void aRowBroughtInJoinsWhereItIsLetGo() {
-        drag(middle(outside), middle(list.children().get(1)));
-        assertEquals("aebcd", order());
-        assertEquals(List.of("in 1"), heard);
+    public void aRowOfTheSecondListReordersThereToo() {
+        drag(middle(results.children().get(0)), middle(results.children().get(2)));
+        assertEquals("yzx", order(results));
+        assertEquals("abcd", order());
+        assertEquals(List.of("result 0 2"), heard);
     }
 
     @Test
-    public void oneLetGoOutsideTheListIsNotAdded() {
-        int[] from = middle(outside);
-        drag(from, new int[] {from[0], from[1] + Math.round(200 * uiScale())});
-        assertEquals("abcd", order());
-        assertEquals(List.of(), heard);
+    public void oneDraggedIntoTheFirstJoinsWhereItIsLetGo() {
+        drag(middle(results.children().get(2)), middle(list.children().get(1)));
+        assertEquals("aebcd", order());
+        assertEquals("xyz", order(results));
+        assertEquals(List.of("in 1"), heard);
+    }
+
+    /** Rows passed over are on their way to their places, not there at once. */
+    @Test
+    public void theRowsPassedSlide() {
+        UIElement passed = list.children().get(1);
+        int[] a = middle(list.children().get(0)), b = middle(list.children().get(2));
+        move(a[0], a[1]);
+        frame();
+        press(a[0], a[1]);
+        for (int i = 1; i <= 10; i++) {
+            move(a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10);
+            frame();
+        }
+        assertEquals("bcad", order());
+        assertFalse("the passed row jumped", passed.getAnimations().isEmpty());
+        release(b[0], b[1]);
+        settle();
     }
 }

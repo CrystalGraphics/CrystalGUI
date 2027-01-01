@@ -19,6 +19,8 @@ import com.crystalgraphics.storage.web.CgWebException;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgraphics.storage.web.CgWebTrust;
 import com.crystalgraphics.storage.web.CgWebUrl;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.collection.list.DragReorder;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.html.view.WebLink;
@@ -38,8 +40,10 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,6 +67,10 @@ final class WatchView extends UIElement {
     private static final int MOST_RECENT = 12;
     /* How long an unanswered change to the queue is shown as done */
     private static final long SERVER_ANSWERS = 2_000_000_000L;
+    /* After the id in the kept playlist: its order is the viewer's */
+    private static final String ARRANGED = "\tarranged";
+    /* Before the id of each video taken out of the kept playlist */
+    private static final String REMOVED = "-";
     /* The last playlist read, its id on the first line: shown at once when the app opens again */
     private static final String MIX_FILE = "mix.txt";
 
@@ -133,6 +141,9 @@ final class WatchView extends UIElement {
     private final List<Video> mix = new ArrayList<>();
     private final List<Video> recent = new ArrayList<>();
     private String mixList = "", mixFor = "";
+    private boolean mixArranged;
+    /* What the viewer took out of the playlist, so reading it again does not bring it back */
+    private final Set<CgMediaRef> mixRemoved = new LinkedHashSet<>();
     private final Set<String> asked = new HashSet<>();
     private final Map<CgMediaRef, String> titles = new HashMap<>();
     /* One row a video, kept: a row made again would slide in again */
@@ -246,7 +257,8 @@ final class WatchView extends UIElement {
         moreAbout.addClass("watch-panel-about");
         moreHead.append(moreTitle, moreAbout);
         side.append(screensHead, screens, queueHead, queue, queueEmpty, moreHead, more);
-        reorder = new DragReorder(queue, side);
+        reorder = new DragReorder(side);
+        WatchCommands.register();
         readKept();
 
         // The row is not this element: a window lays its content's root out as a column
@@ -445,6 +457,31 @@ final class WatchView extends UIElement {
         predict(new ArrayList<>(next.subList(index + 1, next.size())));
     }
 
+    /* Takes out the queued or listed video whose row {@code in} is, or is part of */
+    void unqueue(UIElement in) {
+        int index = -1;
+        for (UIElement at = in; at != null && index < 0; at = at.parentElement()) {
+            index = queue.children().indexOf(at);
+            int listed = more.children().indexOf(at);
+            if (listed >= 0) {
+                unlist(listed);
+                return;
+            }
+        }
+        if (index < 0 || predicted != null) return;
+        if (party == null) {
+            mine.remove(index);
+            return;
+        }
+        CgPartyView to = party;
+        List<CgMediaRef> next = new ArrayList<>(to.queued());
+        if (index >= next.size()) return;
+        next.remove(index);
+        int at = index;
+        tell(() -> to.remove(at));
+        predict(next);
+    }
+
     /* A press on a video in the side: it plays, and the queue stays */
     private void playNow(Video video) {
         titles.put(video.ref(), video.title());
@@ -479,6 +516,51 @@ final class WatchView extends UIElement {
         }
     }
 
+    /* The playlist, or what was watched, put in the viewer's own order */
+    private void arrange(int from, int to) {
+        List<Video> shown = mix.isEmpty() ? recent : mix;
+        if (from >= shown.size()) return;
+        shown.add(Math.min(to, shown.size() - 1), shown.remove(from));
+        moreShows = order(shown);
+        if (!storage.isWritable()) return;
+        if (shown == recent) {
+            storage.write(RECENT_FILE, lines(recent));
+        } else {
+            mixArranged = true;
+            writeMix();
+        }
+    }
+
+    private void writeMix() {
+        if (!storage.isWritable()) return;
+        StringBuilder kept = new StringBuilder(mixList).append(mixArranged ? ARRANGED : "").append('\n').append(lines(mix));
+        for (CgMediaRef gone : mixRemoved) kept.append(REMOVED).append(gone.value()).append('\n');
+        storage.write(MIX_FILE, kept.toString());
+    }
+
+    /* The playlist's, or what was watched: gone from this viewer's list, and the rows below slide up */
+    private void unlist(int index) {
+        List<Video> shown = mix.isEmpty() ? recent : mix;
+        if (index >= shown.size()) return;
+        Video gone = shown.remove(index);
+        moreShows = order(shown);
+        UIElement row = rows.remove(gone);
+        if (row != null) reorder.rearrange(row::removeSelf);
+        if (shown == recent) {
+            if (storage.isWritable()) storage.write(RECENT_FILE, lines(recent));
+        } else {
+            mixRemoved.add(gone.ref());
+            writeMix();
+        }
+        sideVersion++;
+    }
+
+    private static String order(List<Video> videos) {
+        StringBuilder order = new StringBuilder();
+        for (Video each : videos) order.append(each.link()).append(' ');
+        return order.toString();
+    }
+
     private boolean overQueue(float x, float y) {
         return side.containsSurfacePoint(x, y) && moreHead.toLocal(x, y).y < 0;
     }
@@ -500,6 +582,7 @@ final class WatchView extends UIElement {
                 jump(queue.children().indexOf(row));
             }
         });
+        ContextMenu.attach(row, Commands.process(), on -> ContextMenu.of(WatchCommands.QUEUE_ITEM));
         return new Queued(row, (UIText) ((UIElement) row.children().get(2)).children().get(0));
     }
 
@@ -547,6 +630,8 @@ final class WatchView extends UIElement {
         if (!list.equals(mixList)) {
             mixList = list;
             mix.clear();
+            mixArranged = false;
+            mixRemoved.clear();
             sideVersion++;
         }
         if (list.isEmpty() || !asked.add(list)) return;
@@ -561,12 +646,19 @@ final class WatchView extends UIElement {
                 read.add(new Video(at, CgMediaRef.parse(at), each.title(), each.channel(), each.length()));
                 titles.put(CgMediaRef.parse(at), each.title());
             }
+            read.removeIf(each -> mixRemoved.contains(each.ref()));
+            if (mixArranged) {
+                // The viewer's order holds: what is still listed keeps its place, what is new goes after
+                Map<CgMediaRef, Integer> placed = new HashMap<>();
+                for (Video each : mix) placed.putIfAbsent(each.ref(), placed.size());
+                read.sort(Comparator.comparingInt(each -> placed.getOrDefault(each.ref(), placed.size())));
+            }
             if (read.equals(mix)) return;
             mix.clear();
             mix.addAll(read);
             more.setState("arriving", !shown);
             sideVersion++;
-            if (storage.isWritable()) storage.write(MIX_FILE, of + "\n" + lines(mix));
+            writeMix();
         }).onError(error -> asked.remove(of));
     }
 
@@ -615,8 +707,12 @@ final class WatchView extends UIElement {
         String kept = storage.read(MIX_FILE);
         if (kept == null) return;
         String[] lines = kept.split("\n");
-        mixList = lines[0];
+        mixArranged = lines[0].endsWith(ARRANGED);
+        mixList = mixArranged ? lines[0].substring(0, lines[0].length() - ARRANGED.length()) : lines[0];
         read(lines, 1, mix);
+        for (String line : lines) {
+            if (line.startsWith(REMOVED)) mixRemoved.add(CgMediaRef.youtube(line.substring(REMOVED.length())));
+        }
     }
 
     private void read(String[] lines, int from, List<Video> into) {
@@ -932,10 +1028,9 @@ final class WatchView extends UIElement {
         say(moreAbout, about);
         moreAbout.setDisplayed(!about.isEmpty());
 
-        StringBuilder order = new StringBuilder();
-        for (Video each : shown) order.append(each.link()).append(' ');
-        if (!order.toString().equals(moreShows)) {
-            moreShows = order.toString();
+        String order = order(shown);
+        if (!order.equals(moreShows)) {
+            moreShows = order;
             rows.keySet().retainAll(shown);
             more.removeAll();
             for (Video each : shown) more.append(rows.computeIfAbsent(each, this::picked));
@@ -950,15 +1045,19 @@ final class WatchView extends UIElement {
     private UIElement picked(Video video) {
         UIElement row = row(video.ref(), video.title(), video.channel(), video.length(), true);
         row.addClass("watch-pick");
+        ContextMenu.attach(row, Commands.process(), on -> ContextMenu.of(WatchCommands.QUEUE_ITEM));
         row.onMouseDown.connect(event -> {
             if (event.getButtonId() != 0) return;
             pressed = row;
-            reorder.lend(row, event.getPosition().x(), event.getPosition().y(), () -> {
-                queueEmpty.setDisplayed(false);
-                landed = queuedRow(video.ref(), true);
-                say(landed.name(), video.title());
-                return landed.row();
-            }, this::overQueue, at -> add(video, at));
+            // A row that came in one at a time must not do it again for having moved
+            more.setState("arriving", false);
+            reorder.press(row, event.getPosition().x(), event.getPosition().y(), this::arrange)
+                    .orInto(queue, () -> {
+                        queueEmpty.setDisplayed(false);
+                        landed = queuedRow(video.ref(), true);
+                        say(landed.name(), video.title());
+                        return landed.row();
+                    }, this::overQueue, at -> add(video, at));
         });
         row.onMouseUp.connect(event -> {
             if (event.getButtonId() == 0 && !reorder.swallowClick() && pressed == row) playNow(video);

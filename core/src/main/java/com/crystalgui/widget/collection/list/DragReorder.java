@@ -18,38 +18,37 @@ import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
 /**
- * Rows of a list that are dragged into a new order, as a music player's queue is: the row held follows the pointer,
- * the others slide aside as it passes them, its scroller scrolls at the edges, and Escape puts it back. The list may be
- * one column or a grid.
+ * Rows dragged into a new order, as a music player's queue is: the row held follows the pointer, the others slide
+ * aside as it passes them, the panel scrolls at its edges, and Escape puts it back. A list may be one column or a
+ * grid, and a row may also be pulled into a second list.
  *
  * <pre>{@code
- * DragReorder reorder = new DragReorder(queue, panel);          // queue's children are the rows; panel scrolls
+ * DragReorder reorder = new DragReorder(panel);     // what scrolls, holding the lists
  * row.onMouseDown.connect(e -> reorder.press(row, e.getPosition().x(), e.getPosition().y(),
- *         (from, to) -> model.move(from, to)));
+ *         (from, to) -> model.move(from, to)));      // among the rows of row's parent
  * row.onMouseUp.connect(e -> { if (!reorder.swallowClick()) play(row); });
  * }</pre>
  *
- * <p>A row dragged in from elsewhere: a copy of it takes a place in the list while the source stays.</p>
+ * <p>A row that can also be pulled into another list, where a copy of it takes a place while it stays:</p>
  *
  * <pre>{@code
- * reorder.lend(result, x, y, () -> rowFor(video), (px, py) -> overTheQueue(px, py), at -> model.insert(at, video));
+ * reorder.press(result, x, y, results::move)
+ *        .orInto(queue, () -> rowFor(video), (px, py) -> overTheQueue(px, py), at -> model.insert(at, video));
  * }</pre>
  *
  * <ul>
  *   <li>A press that never moves stays a click; {@link #swallowClick} tells the two apart.</li>
- *   <li>Rows are already in their new order when the callback runs: rebuild from the model without moving them, or
- *       keep them as they are. Leave the list's rows alone while {@link #isDragging}.</li>
- *   <li>The held row has {@code :state(held)}, and {@code :state(outside)} where letting go would not add it. Style
- *       its lift there; the slide is {@code --motion-move-fast}.</li>
- *   <li>A change of order from anywhere else slides too, made through {@link #rearrange}.</li>
+ *   <li>Rows are already in their new order when a callback runs: rebuild from the model without moving them, or
+ *       keep them as they are. Leave the rows alone while {@link #isDragging}.</li>
+ *   <li>The held row has {@code :state(held)}. Style its lift there; the slide is {@code --motion-move-fast}.</li>
+ *   <li>What layout moves below a list that grew slides too, and so does a change of order from anywhere else made
+ *       through {@link #rearrange}.</li>
  * </ul>
  */
 public final class DragReorder {
 
     /** On the row being dragged. */
     public static final String HELD_STATE = "held";
-    /** On a lent row while letting go would drop it. */
-    public static final String OUTSIDE_STATE = "outside";
 
     private static final float EDGE = 40f, SCROLL_PER_SECOND = 600f;
 
@@ -58,11 +57,12 @@ public final class DragReorder {
         void moved(int from, int to);
     }
 
-    private final UIElement list, scroller;
+    private final UIElement panel;
     private final SlotSlides slides = new SlotSlides();
 
+    /* The row pressed, its list, and what is in the hand: the row, or its copy over the other list */
     @Nullable
-    private UIElement held, source;
+    private UIElement pressed, home, held, other;
     @Nullable
     private Supplier<UIElement> copy;
     @Nullable
@@ -72,7 +72,7 @@ public final class DragReorder {
     @Nullable
     private IntConsumer dropped;
 
-    private boolean live, swallow, outside;
+    private boolean live, swallow, armed;
     private int from;
     private float grabX, grabY, offsetX, offsetY;
     private int stillFrames;
@@ -83,67 +83,28 @@ public final class DragReorder {
     };
     private final FrameScheduler.StoppingHook after = this::afterLayout;
 
-    public DragReorder(UIElement list, UIElement scroller) {
-        this.list = list;
-        this.scroller = scroller;
+    public DragReorder(UIElement panel) {
+        this.panel = panel;
     }
 
-    /** From a left press on a row of the list. */
-    public void press(UIElement row, float surfaceX, float surfaceY, Moved then) {
-        if (!arm(row, surfaceX, surfaceY)) return;
-        held = row;
-        moved = then;
-        start(surfaceX, surfaceY);
-    }
-
-    /**
-     * From a left press on {@code from}, something outside the list: dragging it brings {@code row}'s copy, which joins
-     * the list where it is let go if {@code accepts} that point (surface coordinates).
-     */
-    public void lend(UIElement from, float surfaceX, float surfaceY, Supplier<UIElement> row,
-                     BiPredicate<Float, Float> accepts, IntConsumer then) {
-        if (!arm(from, surfaceX, surfaceY)) return;
-        copy = row;
-        zone = accepts;
-        dropped = then;
-        start(surfaceX, surfaceY);
-    }
-
-    public boolean isDragging() {
-        return live;
-    }
-
-    /** True once, for the release of a press that became a drag. */
-    public boolean swallowClick() {
-        boolean was = swallow;
+    /** From a left press on a row, among its siblings. */
+    public DragReorder press(UIElement row, float surfaceX, float surfaceY, Moved then) {
         swallow = false;
-        return was;
-    }
-
-    /** Runs {@code change}, which reorders or removes rows, and slides what it moved. */
-    public void rearrange(Runnable change) {
-        slides.follow(list.children(), held);
-        change.run();
-        keepSliding();
-    }
-
-    private boolean arm(UIElement pressed, float surfaceX, float surfaceY) {
-        swallow = false;
-        if (live || pressed.box() == null) return false;
-        source = pressed;
+        armed = false;
+        if (live || row.box() == null || row.parentElement() == null) return this;
+        armed = true;
+        pressed = row;
+        home = row.parentElement();
         held = null;
+        other = null;
         copy = null;
         zone = null;
-        moved = null;
         dropped = null;
-        Vector2f at = pressed.toLocal(surfaceX, surfaceY);
+        moved = then;
+        Vector2f at = row.toLocal(surfaceX, surfaceY);
         grabX = at.x;
         grabY = at.y;
-        return true;
-    }
-
-    private void start(float surfaceX, float surfaceY) {
-        Drag.start(source, surfaceX, surfaceY, CgMouseCodes.LEFT_BUTTON, this, Drag.DEFAULT_THRESHOLD_PX,
+        Drag.start(row, surfaceX, surfaceY, CgMouseCodes.LEFT_BUTTON, this, Drag.DEFAULT_THRESHOLD_PX,
                 new Drag.Listener() {
                     @Override
                     public void onDragUpdate(float x, float y, float startX, float startY, float dx, float dy) {
@@ -160,63 +121,90 @@ public final class DragReorder {
                         if (live) finish(true);
                     }
                 });
+        return this;
+    }
+
+    /**
+     * For the press just made: while the pointer is where {@code accepts} says (surface coordinates), the row goes
+     * back and {@code row}'s copy takes a place in {@code into}, where letting go leaves it.
+     */
+    public DragReorder orInto(UIElement into, Supplier<UIElement> row, BiPredicate<Float, Float> accepts,
+                              IntConsumer then) {
+        if (!armed) return this;
+        other = into;
+        copy = row;
+        zone = accepts;
+        dropped = then;
+        return this;
+    }
+
+    public boolean isDragging() {
+        return live;
+    }
+
+    /** True once, for the release of a press that became a drag. */
+    public boolean swallowClick() {
+        boolean was = swallow;
+        swallow = false;
+        return was;
+    }
+
+    /** Runs {@code change}, which reorders, adds or removes rows, and slides what it moved. */
+    public void rearrange(Runnable change) {
+        note();
+        change.run();
+        keepSliding();
     }
 
     private void begin() {
         live = true;
         swallow = true;
-        outside = false;
         offsetX = offsetY = 0;
-        slides.follow(list.children(), held);
-        if (copy != null) {
-            held = copy.get();
-            list.append(held);
-        }
-        from = list.children().indexOf(held);
+        held = pressed;
+        from = home.children().indexOf(held);
+        note();
         held.setState(HELD_STATE, true);
         keepSliding();
-        UIDocument document = list.document();
-        if (document != null) document.scheduler().everyIfAbsent(list, before);
+        UIDocument document = panel.document();
+        if (document != null) document.scheduler().everyIfAbsent(panel, before);
     }
 
     private void finish(boolean cancelled) {
         live = false;
         UIElement row = held;
-        held = null;
         if (row == null) return;
-        row.setState(HELD_STATE, false);
-        row.setState(OUTSIDE_STATE, false);
-        boolean lent = copy != null;
-        boolean back = cancelled || lent && outside;
-        slides.follow(list.children(), row);
-        if (back) {
-            if (lent) row.removeSelf();
-            else list.insertAt(from, row);
-        }
+        held = null;
+        UIElement list = row.parentElement();
+        boolean lent = row != pressed;
+        note();
+        if (cancelled && !lent) home.insertAt(from, row);
         int to = list.children().indexOf(row);
-        Box box = row.box();
-        if (box != null) {
-            box.setTransform(null);
-            // From where it is drawn to its place
-            if (!(back && lent)) slides.slide(row, offsetX, offsetY);
-        }
+        if (cancelled && lent) row.removeSelf();
+        else letGo(row);
         keepSliding();
-        if (back) return;
+        if (cancelled) return;
         if (lent) dropped.accept(to);
         else if (to != from) moved.moved(from, to);
+    }
+
+    /* Down from the hand, from where it is drawn to its place */
+    private void letGo(UIElement row) {
+        row.setState(HELD_STATE, false);
+        Box box = row.box();
+        if (box == null) return;
+        box.setTransform(null);
+        slides.slide(row, offsetX, offsetY);
     }
 
     /* Before layout, where the tree may change: scroll at the edges, then move the row to the nearest place */
     private void follow(float delta) {
         ReadOnlyVec2f pointer = pointer();
-        Box box = held.box();
-        if (pointer == null || box == null) return;
+        if (pointer == null) return;
         scroll(pointer, delta);
-        if (zone != null) {
-            outside = !zone.test(pointer.x(), pointer.y());
-            held.setState(OUTSIDE_STATE, outside);
-            if (outside) return;
-        }
+        if (zone != null) cross(zone.test(pointer.x(), pointer.y()));
+        Box box = held.box();
+        if (box == null) return;
+        UIElement list = held.parentElement();
         Vector2f at = place(pointer, box);
         float x = at.x + box.width() / 2f, y = at.y + box.height() / 2f;
         int index = -1, own = list.children().indexOf(held), i = 0;
@@ -233,16 +221,33 @@ public final class DragReorder {
             i++;
         }
         if (index >= 0 && index != own) {
-            slides.follow(list.children(), held);
+            note();
             list.insertAt(index, held);
         }
     }
 
-    /* Where the held row's corner would be in the list; one of the list's own never leaves it */
+    /* Into the other list or back out of it */
+    private void cross(boolean over) {
+        if (over == (held != pressed)) return;
+        note();
+        if (over) {
+            home.insertAt(from, pressed);
+            letGo(pressed);
+            held = copy.get();
+            other.append(held);
+        } else {
+            held.removeSelf();
+            held = pressed;
+        }
+        held.setState(HELD_STATE, true);
+    }
+
+    /* Where the held row's corner would be in its list; one in its own list never leaves it */
     private Vector2f place(ReadOnlyVec2f pointer, Box row) {
+        UIElement list = held.parentElement();
         Vector2f at = list.toLocal(pointer.x(), pointer.y()).sub(grabX, grabY);
         Box bounds = list.box();
-        if (copy == null && bounds != null) {
+        if (held == pressed && bounds != null) {
             at.x = Math.max(0, Math.min(at.x, bounds.width() - row.width()));
             at.y = Math.max(0, Math.min(at.y, bounds.height() - row.height()));
         }
@@ -251,23 +256,31 @@ public final class DragReorder {
 
     /* Faster the further into the edge, as Chromium autoscrolls under a drag */
     private void scroll(ReadOnlyVec2f pointer, float delta) {
-        Box box = scroller.box();
+        Box box = panel.box();
         if (box == null) return;
-        float y = scroller.toLocal(pointer.x(), pointer.y()).y;
+        float y = panel.toLocal(pointer.x(), pointer.y()).y;
         float into = y < EDGE ? y - EDGE : y > box.height() - EDGE ? y - (box.height() - EDGE) : 0;
         if (into == 0) return;
         float speed = Math.max(-1, Math.min(1, into / EDGE)) * SCROLL_PER_SECOND;
         box.setScroll(box.scrollLeft(), box.scrollTop() + speed * delta);
     }
 
+    /* Where everything that may move is now, to slide it from there: the panel's parts and each list's rows */
+    private void note() {
+        slides.follow(panel.children(), held);
+        if (home != null) slides.follow(home.children(), held);
+        if (other != null) slides.follow(other.children(), held);
+        for (UIElement part : panel.children()) slides.follow(part.children(), held);
+    }
+
     private void keepSliding() {
         stillFrames = 0;
-        UIDocument document = list.document();
-        if (document != null) document.scheduler().afterLayoutIfAbsent(list, after);
+        UIDocument document = panel.document();
+        if (document != null) document.scheduler().afterLayoutIfAbsent(panel, after);
     }
 
     private void afterLayout(float delta, Connection self) {
-        slides.follow(list.children(), held);
+        note();
         ReadOnlyVec2f pointer = live && held != null ? pointer() : null;
         Box box = pointer == null ? null : held.box();
         if (box != null) {
@@ -286,7 +299,7 @@ public final class DragReorder {
 
     @Nullable
     private ReadOnlyVec2f pointer() {
-        UIDocument document = list.document();
+        UIDocument document = panel.document();
         return document == null ? null : document.input().pointer();
     }
 }
