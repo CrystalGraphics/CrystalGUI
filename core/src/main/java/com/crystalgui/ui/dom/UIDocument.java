@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgraphics.media.audio.CgSoundOwner;
 import com.crystalgui.ui.service.TextSelection;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.ui.service.AnchoredPlacement;
@@ -239,6 +240,10 @@ public final class UIDocument extends UIElement {
         this.owner = owner;
         frameThread = null;
         released = false;
+        // Given back once and owned again: its sounds start over
+        synchronized (this) {
+            sounds = null;
+        }
         return new Ownership(owner);
     }
 
@@ -278,6 +283,7 @@ public final class UIDocument extends UIElement {
 
     /** The document is not going to be used again. Any thread. */
     public void end() {
+        sounds().close();
         for (Runnable work : ends) {
             try {
                 work.run();
@@ -311,7 +317,10 @@ public final class UIDocument extends UIElement {
      */
     public void execute(Runnable work) {
         if (isCurrent()) {
-            work.run();
+            // Still named the running one, when another document's code asked
+            try (Running ignored = current() == this ? null : makeCurrent()) {
+                work.run();
+            }
             return;
         }
         Owner by = owner;
@@ -467,6 +476,34 @@ public final class UIDocument extends UIElement {
     // ── The running document ─────────────────────────────────────────────────
 
     private static final ThreadLocal<UIDocument> RUNNING = new ThreadLocal<>();
+
+    static {
+        // A sound played while a document's code runs is that document's
+        CgSoundOwner.resolveWith(() -> {
+            UIDocument running = RUNNING.get();
+            return running == null ? null : running.sounds();
+        });
+    }
+
+    private CgSoundOwner sounds;
+
+    /**
+     * The sounds and mixes this document's code started, stopped when it {@link #end}s. {@code CgSounds} files them
+     * here itself while the document is {@link #current()}; work on another thread takes this to stay counted.
+     *
+     * <pre>{@code
+     * CgSoundOwner mine = document.sounds();
+     * CgJob.executor(CgJobLane.LATENCY).execute(() -> {
+     *     try (CgSoundOwner.Running ignored = mine.makeCurrent()) {
+     *         CgSounds.loop(HUM, CgSoundClass.AMBIENT, 0.6f);
+     *     }
+     * });
+     * }</pre>
+     */
+    public synchronized CgSoundOwner sounds() {
+        if (sounds == null) sounds = new CgSoundOwner();
+        return sounds;
+    }
 
     /** The document whose frame, input event or task is running on this thread, or null. */
     @Nullable

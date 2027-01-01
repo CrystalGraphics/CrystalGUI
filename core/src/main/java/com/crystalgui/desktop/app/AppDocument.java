@@ -318,7 +318,11 @@ public final class AppDocument implements ApplicationDocument {
      * the wait serves the application's {@link #callShell} requests.
      */
     public <T> T ask(Supplier<T> work) {
-        if (document.isCurrent()) return work.get();
+        if (document.isCurrent()) {
+            try (UIDocument.Running ignored = document.makeCurrent()) {
+                return work.get();
+            }
+        }
         CompletableFuture<T> done = new CompletableFuture<>();
         waiting = true;
         try {
@@ -758,5 +762,7 @@ public final class AppDocument implements ApplicationDocument {
         });
         popupPortals.clear();
         backend.close();
+        // An owned backend has ended it already; one that shares the shell's thread has not
+        document.end();
     }
 }
