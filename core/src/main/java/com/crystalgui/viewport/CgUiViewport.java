@@ -406,8 +406,12 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         return (float) Math.min(now - last, MAX_FRAME_SECONDS);
     }
 
-    /** {@link #frame(CgStageFrame, float, Content)} at a given size; with no stage it records and shows nothing. Tests. */
-    boolean frame(@Nullable CgStageFrame stage, float deltaSeconds, int width, int height, Content content) {
+    /**
+     * {@link #frame(CgStageFrame, float, Content)} at a size of the caller's rather than the stage's: a document
+     * drawn for something else to show, with {@code presenter().composites(false)}. With no stage it records and shows
+     * nothing.
+     */
+    public boolean frame(@Nullable CgStageFrame stage, float deltaSeconds, int width, int height, Content content) {
         // Made here, on the render thread, before the document first records: fonts and the text renderer.
         if (stage != null) view.paintContext();
         int held = Input.platformHeld();

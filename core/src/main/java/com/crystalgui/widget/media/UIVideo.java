@@ -737,7 +737,8 @@ public class UIVideo extends UIMedia {
             shownWidth = Math.round(width * ctx.canvas().deviceScale());
             shownHeight = Math.round(height * ctx.canvas().deviceScale());
             float top = (box.height() - height) * at.yFactor() + at.yOffset();
-            playing.subtitleLift(own ? covered(top, height) : 0);
+            // ASS is drawn into the player's own picture, which the other views of it share
+            if (!isViewOnly()) playing.subtitleLift(own ? covered(top, height) : 0);
             picture = null;
             ctx.passes(convert);
             if (picture == null) return;

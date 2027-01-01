@@ -1,5 +1,8 @@
 package com.crystalgui.lifecycle;
 
+import com.crystalgui.widget.media.WorldScreenPicture;
+import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgraphics.media.CgScreenPictures;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
 
 import com.crystalgui.screen.CgUiScreen;
@@ -62,6 +65,8 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         FrameProfiler.register();
         CgUiStart.ahead();
         CgUiRenderer.precache();
+        // Watch party screens in the world show a UIVideo, for its subtitles
+        CgPlatform.provide(CgScreenPictures.SERVICE, WorldScreenPicture::new);
         gauntlet();
     }
 

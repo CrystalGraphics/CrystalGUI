@@ -119,6 +119,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     @Nullable
     private Path file;
     private boolean autoplay, loop, silenced;
+    /* Shows the player and never writes to it: see viewOnly() */
+    private boolean viewOnly;
     /* What is played one after another, where a queue was given */
     @Nullable
     private CgMediaQueue queue;
@@ -271,6 +273,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** The tracks are known: the ones wanted are picked. */
     private void tracksRead() {
         if (player == null) return;
+        if (viewOnly) {
+            cuesChanged();
+            return;
+        }
         pickQuality();
         List<CgMediaTrack> heardTracks = player.audioTracks();
         if (audio != null) {
@@ -338,6 +344,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     private void cuesChanged() {
+        if (viewOnly) {
+            if (player != null) cues(player.activeCues());
+            return;
+        }
         if (player != null) bar.subtitles(player);
         if (player == null) return;
         if (subtitle != null && player.textTrack() < 0) {
@@ -350,6 +360,24 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             }
         }
         cues(player.activeCues());
+    }
+
+    /**
+     * Shows a player without ever writing to it: no volume, mute, tracks, quality, system media controls or saved
+     * place. For a second view of a player something else looks after, as a screen in the world. Call before
+     * {@link #follow}.
+     *
+     * <pre>{@code
+     * video.viewOnly().follow(player, null);
+     * }</pre>
+     */
+    public UIMedia viewOnly() {
+        viewOnly = true;
+        return this;
+    }
+
+    boolean isViewOnly() {
+        return viewOnly;
     }
 
     /**
@@ -626,13 +654,13 @@ public abstract class UIMedia extends UIElement implements DataProvider {
 
     /* A borrowed player keeps its place, speed and loop: only this listener's volume is put on it */
     private void join(CgMediaPlayer player) {
-        player.volume(volume()).muted(isMuted());
+        if (!viewOnly) player.volume(volume()).muted(isMuted());
         if (heardFrom.get() != player) {
             heardFrom = new WeakReference<>(player);
             player.on(CgMediaEvent.CUECHANGE, here(this::cuesChanged));
             player.on(CgMediaEvent.LOADEDMETADATA, here(this::tracksRead));
             opened(player);
-            wantedQuality = MediaChoice.quality();   // the viewer's own, picked once the qualities are read
+            wantedQuality = viewOnly ? 0 : MediaChoice.quality();   // the viewer's own, picked once the qualities are read
         }
         tracksRead();
         joined();
@@ -799,6 +827,11 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     private void tick(float seconds) {
+        if (viewOnly) {
+            CgMediaPlayer shown = player();
+            if (shown != null) frame(shown, seconds);
+            return;
+        }
         // Out of sight too: the play key still reaches it
         controlled();
         idle = player == null || playing() || player.seeking() ? 0f : idle + seconds;
