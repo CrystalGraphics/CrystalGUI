@@ -3,6 +3,7 @@ package com.crystalgui.style.sheet;
 import com.crystalgui.style.property.CssWideValue;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
@@ -40,7 +41,7 @@ public class ShippedSheetsParseTest {
             sheets.put(path, rules);
             for (CssSyntax.Rule rule : rules) {
                 for (CssSyntax.Declaration each : rule.declarations()) {
-                    if (each.isCustom()) definitions.put(each.name(), VarText.parse(each.value()));
+                    if (each.isCustom()) definitions.put(each.name(), VarText.parse(measured(each.value())));
                 }
             }
         }
@@ -67,7 +68,9 @@ public class ShippedSheetsParseTest {
                     if (each.isCustom()) continue;
                     checked++;
                     List<StyleRule.Declaration> out = new ArrayList<>();
-                    DeclarationParser.parse(out, each, SourcePlace.INLINE);
+                    DeclarationParser.parse(out, new CssSyntax.Declaration(each.name(), measured(each.value()),
+                            each.important(), each.start(), each.end(), each.nameStart(), each.nameEnd(),
+                            each.valueStart(), each.valueEnd(), each.valueLimit()), SourcePlace.INLINE);
                     String where = each.name() + ": " + each.value() + "  (" + sheet.getKey() + ")";
                     if (out.isEmpty()) failures.add("dropped  " + where);
                     for (StyleRule.Declaration d : out) {
@@ -85,6 +88,11 @@ public class ShippedSheetsParseTest {
         assertTrue(failures.size() + " shipped declarations the parser does not take:" + System.lineSeparator() + "  "
                         + String.join(System.lineSeparator() + "  ", failures.subList(0, Math.min(40, failures.size()))),
                 failures.isEmpty());
+    }
+
+    /* A size measured against the screen or a container has no number until there is one: read against a stand-in */
+    private static String measured(String value) {
+        return ViewportValue.uses(value) ? ViewportValue.inPixels(value, 1280f, 720f, 10f, 640f, 480f) : value;
     }
 
     /** The user-agent parts, the themes, and the app sheets, as ShippedStyleRoundTripTest reads them. */
