@@ -1,6 +1,5 @@
 package com.crystalgui.widget.media;
 
-import com.crystalgui.desktop.Desktop;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.media.CgMediaPicture;
@@ -16,6 +15,7 @@ import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.notify.Notifications;
+import com.crystalgui.desktop.Desktop;
 import com.crystalgui.ui.input.keymap.Keymap;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.TransferPicture;

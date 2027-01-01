@@ -76,6 +76,12 @@ final class SystemControls {
         CgMediaControls.keepAwake(most);
     }
 
+    /* For a test: what other tests' documents, never ended, still claim to need */
+    static synchronized void forgetNeeds() {
+        AWAKE.clear();
+        awake = CgMediaControls.Wake.NOT;
+    }
+
     /* The owner's keys and card, whether or not its element is framed: a minimised app's is not */
     static synchronized void frame() {
         UIMedia media = owner;

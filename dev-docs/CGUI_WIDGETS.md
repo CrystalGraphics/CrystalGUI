@@ -741,7 +741,7 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
 - The volume and mute somebody last chose are every player's, and are kept for next time.
 - `writeViewState`/`readViewState` keep one file's place, speed, loop, subtitles (added files included) and audio
   track. Set the source first; it comes back paused. A film or sound open in the editor uses them.
-- The keyboard's play key and the system's media card (Windows) act on the player last started with sound, through
+- The keyboard's play key and the system's media card (macOS and Linux untested) act on the player last started with sound, through
   `CgMediaControls`; a `silenced` backdrop never takes them.
 - `clip.poster(address)` is shown until it first plays; `silenced(true)` starts with no sound until somebody unmutes;
   `take.waveform(false)` leaves only the bar.
@@ -758,6 +758,15 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
   read only when shown.
 - **A stream offered in several qualities** (HLS) has *Quality* behind the gear and in the right-click menu: each
   height, the tallest first, and Auto, which follows the connection. Choosing one fetches again from where it is.
+- `take.queue(new CgMediaQueue(CgMedia::open).add(..))` plays a list; Previous and Next are in the menu and on
+  Shift+P and Shift+N. `loop` repeats the one it is on. The queue is the element's to release.
+- `rememberPosition(true)` picks a file up where somebody left it, on that computer.
+- `clip.pictureInPicture(true)` puts the picture in a pinned window (also in the menu): closing it pauses the video,
+  one video has it at a time, and nothing happens without a desktop.
+- *Options* under Subtitles sets delay, size, colour and background, for every player; the classes are
+  `.media-captions-size-*`, `-colour-*` and `-background-*`.
+- `new UISpectrum(take)` draws what is playing as bars.
+- While something plays, the machine is kept awake, and its screen too for a film that is seen.
 - The speaker shows the volume in thirds: no wave, one, two; a cross for muted or zero.
 - Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, C for subtitles, Home; on a video, `,`
   and `.` for one frame, F and Esc for full screen. A click on the picture plays or pauses, a double click fills the screen.

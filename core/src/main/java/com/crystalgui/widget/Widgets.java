@@ -70,6 +70,7 @@ import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.link.UILinkCard;
 import com.crystalgui.widget.media.UIAudio;
+import com.crystalgui.widget.media.UISpectrum;
 import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.dnd.DragGhost;
@@ -233,6 +234,8 @@ public final class Widgets implements NodeKinds {
         UIElementRegistry.register(UIAudio.NAME, UIAudio::new, UIAudio.CONTRACT,
                 KindInfo.named("Audio").inCategory(DISPLAY)
                         .synonyms("sound", "music", "player").describedAs("Plays sound, showing its waveform."));
+        UIElementRegistry.register(UISpectrum.NAME, () -> new UISpectrum(new UIAudio()),
+                NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(UIVideo.NAME, UIVideo::new, UIVideo.CONTRACT,
                 KindInfo.named("Video").inCategory(DISPLAY)
                         .synonyms("film", "movie", "player").describedAs("Plays a film."));

@@ -740,6 +740,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         CgMediaPlayer playing = player;
         if (playing == null) return;
         keepPlace();
+        MediaChoice.settle(true);
         playing.pause();
         if (queue != null) queue.unload();
         else playing.release();
@@ -748,12 +749,15 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private void letGo() {
         SystemControls.release(this);
         heard = false;
-        MediaChoice.settle(true);
-        if (player == null) return;
+        if (player == null) {
+            MediaChoice.settle(true);
+            return;
+        }
         resume |= playing();
         resumeAt = player.ended() ? 0 : player.currentTime();
         length = player.duration();
         keepPlace();
+        MediaChoice.settle(true);
         if (queue != null) queue.unload();
         else player.release();
         player = null;

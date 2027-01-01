@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import java.util.function.BooleanSupplier;
 import static org.junit.Assert.*;
 
 public class SystemControlsTest {
@@ -25,6 +26,7 @@ public class SystemControlsTest {
 
     @Before
     public void controls() {
+        SystemControls.forgetNeeds();
         CgPlatform.provide(CgMediaControls.HOST, new CgMediaControls.Host() {
             @Override public void show(CgMediaControls.Showing showing) { shown = showing; }
             @Override public void artwork(byte[] image) { }
@@ -58,7 +60,7 @@ public class SystemControlsTest {
         return audio;
     }
 
-    private void until(String what, java.util.function.BooleanSupplier done) throws InterruptedException {
+    private void until(String what, BooleanSupplier done) throws InterruptedException {
         for (int i = 0; i < 500; i++) {
             document.frame(0.02f, 400, 300);
             if (done.getAsBoolean()) return;

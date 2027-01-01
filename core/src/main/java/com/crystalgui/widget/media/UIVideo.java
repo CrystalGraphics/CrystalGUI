@@ -43,6 +43,7 @@ import com.crystalgui.widget.text.UIText;
 import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -102,8 +103,7 @@ public class UIVideo extends UIMedia {
     public static final String POPPED_STATE = "pip";
     private static final float PIP_WIDTH = 320;
     /* Whose picture is out in a window: one at a time */
-    @Nullable
-    private static UIVideo inWindow;
+    private static WeakReference<UIVideo> inWindow = new WeakReference<>(null);
 
     private final Screen screen = new Screen(true);
     private final UIImage poster = new UIImage();
@@ -572,7 +572,8 @@ public class UIVideo extends UIMedia {
         }
         Desktop desktop = Desktop.ifPresent(document());
         if (desktop == null) return this;
-        if (inWindow != null) inWindow.bringBack();
+        UIVideo other = inWindow.get();
+        if (other != null) other.bringBack();
         CgMediaPlayer playing = player();
         int w = playing == null ? 0 : playing.videoWidth(), h = playing == null ? 0 : playing.videoHeight();
         float tall = w > 0 && h > 0 ? PIP_WIDTH * h / w : PIP_WIDTH * 9 / 16;
@@ -595,7 +596,7 @@ public class UIVideo extends UIMedia {
         });
         popped = window;
         poppedScreen = picture;
-        inWindow = this;
+        inWindow = new WeakReference<>(this);
         setState(POPPED_STATE, true);
         screen.repaint();
         return this;
@@ -624,7 +625,7 @@ public class UIVideo extends UIMedia {
     private void forgetWindow() {
         popped = null;
         poppedScreen = null;
-        if (inWindow == this) inWindow = null;
+        if (inWindow.get() == this) inWindow.clear();
         setState(POPPED_STATE, false);
     }
 
