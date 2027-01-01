@@ -2,6 +2,7 @@ package com.crystalgui.viewport;
 
 import com.crystalgraphics.platform.input.CgDragDrop;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.media.clock.CgMediaTimeline;
 import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgui.core.CrystalGuiCore;
@@ -221,6 +222,9 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     @Nullable
     private CgUiPaintContext keptOn;
     private long keptVersion, keptEpoch;
+    /* Until when the kept frame stands, and the playback epoch it drew an animated picture under, -1 with none */
+    private double keptUntil;
+    private int keptPlayback;
 
     /** {@code -Dcrystalgui.paint.idleSkip=false} paints every frame. */
     private static final boolean IDLE_SKIP = !"false".equals(System.getProperty("crystalgui.paint.idleSkip"));
@@ -589,6 +593,9 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         CgCanvasFrame last = kept;
         if (last == null || version < 0 || version != keptVersion || content != keptFrom || ctx != keptOn
                 || ctx.replayEpoch() != keptEpoch || last.width() != width || last.height() != height) return false;
+        // An animated picture's next frame is due, or one was paused, played or sought
+        if (CgFrameClock.seconds() >= keptUntil
+                || keptPlayback >= 0 && keptPlayback != CgMediaTimeline.epoch()) return false;
         // An animation that started with nothing repainted yet names nodes this frame never recorded
         return !thread.compositesMotion() || CompositorMotion.follow(document, last) == null
                 && CompositorMotion.motions(document, last).isEmpty();
@@ -597,7 +604,9 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     private CgCanvasFrame record(Content content, CgUiPaintContext ctx, long version, int width, int height) {
         kept = null;
         ctx.recordFrame(width, height);
-        long live = ctx.canvas().liveDraws(), degraded = ctx.canvas().degradedDraws();
+        long live = ctx.canvas().untimedLiveDraws(), degraded = ctx.canvas().degradedDraws();
+        long played = ctx.canvas().playbackDraws();
+        int playback = CgMediaTimeline.epoch();
         boolean held;
         try {
             content.paint(ctx);
@@ -611,8 +620,10 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
             throw failed;
         }
         // A material may draw otherwise next frame, and a stand-in or a hole is still being made
-        boolean whole = !held && ctx.canvas().liveDraws() == live && ctx.canvas().degradedDraws() == degraded
+        boolean whole = !held && ctx.canvas().untimedLiveDraws() == live && ctx.canvas().degradedDraws() == degraded
                 && ctx.canvas().picturesPending() == 0;
+        double until = ctx.canvas().nextChange();
+        boolean drewPlayback = ctx.canvas().playbackDraws() != played;
         CgCanvasFrame frame = ctx.seal(held);
         if (whole && version >= 0) {
             kept = frame;
@@ -620,6 +631,8 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
             keptOn = ctx;
             keptVersion = version;
             keptEpoch = ctx.replayEpoch();
+            keptUntil = until;
+            keptPlayback = drewPlayback ? playback : -1;
         }
         return frame;
     }
