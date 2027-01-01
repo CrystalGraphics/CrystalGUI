@@ -65,7 +65,7 @@ import javax.annotation.Nullable;
  *       play says how to install it and offers the browser. Never in a server's UI.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
- *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card, {@code provider} holding the site's {@code icon} and name, {@code site}, {@code byline} holding the author's {@code avatar} and {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
+ *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card and the video over it once one plays, {@code provider} holding the site's {@code icon} and name, {@code site}, {@code byline} holding the author's {@code avatar} and {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
  *       {@code browse}) where one cannot be. States: {@code :state(loading)} while a pressed video is looked up,
  *       {@code :state(ready)} once one waits behind the picture, {@code :state(reading)} until a link's page answers,
  *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, {@code :state(bare)} where a file is shown alone, {@code :state(linked)} on a {@code site} or {@code author} that opens a page, and the site's name, as {@code :state(site-youtube)}.</li>
@@ -142,6 +142,9 @@ public class UILinkCard extends UIElement {
     /* The picture again, for the sheet to blur behind the card; clipped by its parent, so nothing else is */
     private final UIElement backdrop = new UIElement();
     private final UIImage glow = new UIImage();
+    /* Over the still one while a video is up: the same frames as the player's, so the card is lit by what plays */
+    @Nullable
+    private Player moving;
     private final Button play = new Button("");
     /* Why a video did not start here, and what to do about it */
     private final UIElement notice = new UIElement();
@@ -424,10 +427,20 @@ public class UILinkCard extends UIElement {
         picture.setDisplayed(false);
         play.setDisplayed(false);
         frame.insertAt(0, player);
+        // Wrapped as the player is: the built-in video styles reach a video only where its shadow root has them
+        moving = new Player();
+        moving.video.addClass("link-card-glow");
+        moving.video.controls(false).setHitTest(false);
+        moving.set(Attribute.PART, GLOW_PART);
+        moving.setHitTest(false);
+        backdrop.append(moving);
     }
 
     private void stopVideo() {
         if (player == null) return;
+        moving.video.follow(null, null);
+        moving.removeSelf();
+        moving = null;
         player.removeSelf();
         player = null;
         picture.setDisplayed(true);
@@ -451,6 +464,7 @@ public class UILinkCard extends UIElement {
             recover();
             if (player == null) return;
         }
+        if (moving != null) moving.video.follow(player.video.player(), null);
         if (!hasState(BARE_STATE)) return;
         if (hasState(IMAGE_STATE)) {
             if (picture.failed()) show();
