@@ -648,6 +648,23 @@ public class ProjectsTest {
     }
 
     @Test
+    public void aClosedProjectAndItsClosedWelcomeScreenBringNothingBack() throws IOException {
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+        windows(alpha).open("beta", "beta");
+        frames(5);
+        answer("This Window");
+        windows(desktop.applications().running().get(0)).closeProject();
+        frames(20);
+        closeWindow(desktop.applications().running().get(0));
+        assertEquals(List.of(), shown());
+
+        launch();
+        frames(30);
+        assertEquals(List.of("welcome"), shown());
+    }
+
+    @Test
     public void aWindowThatMovedReopensWhereItWentTo() throws IOException {
         Files.createDirectories(projects.resolve("beta"));
         WorkbenchApplication alpha = open("alpha");
