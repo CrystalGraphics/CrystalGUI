@@ -137,13 +137,14 @@ def copy(classpath, into):
     """The run's own copy of every built entry, under build/run-copies; folders of finished runs are removed."""
     COPIES.mkdir(parents=True, exist_ok=True)
     for old in COPIES.glob("instant-*"):
-        if time.time() - old.stat().st_mtime > 600:
-            aside = old.with_name(old.name + "-done")
-            try:
-                old.rename(aside)  # refused on Windows while a run holds its jars
-            except OSError:
+        try:
+            if time.time() - old.stat().st_mtime <= 600:
                 continue
-            shutil.rmtree(aside, ignore_errors=True)
+            aside = old.with_name(old.name + "-done")
+            old.rename(aside)  # refused on Windows while a run holds its jars
+        except OSError:  # held, or another run removed it first
+            continue
+        shutil.rmtree(aside, ignore_errors=True)
     out = []
     for entry in classpath:
         path = Path(entry)
