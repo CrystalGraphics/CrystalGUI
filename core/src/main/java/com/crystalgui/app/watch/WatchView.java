@@ -7,12 +7,14 @@ import com.crystalgraphics.media.CgMediaResolvers;
 import com.crystalgraphics.media.CgMediaTrust;
 import com.crystalgraphics.media.party.CgPartyView;
 import com.crystalgraphics.media.party.CgWatchParties;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.settings.CgGraphicsSettings;
 import com.crystalgraphics.storage.web.CgWebException;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.service.Input;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.composite.SearchField;
 import com.crystalgui.widget.display.UIImage;
@@ -38,7 +40,10 @@ final class WatchView extends UIElement {
     /* The same player again, blurred behind the card */
     private final UIVideo glow = new UIVideo();
     private final UIText title = new UIText("");
+    private final UIText by = new UIText("");
+    private final UIImage siteIcon = new UIImage();
     private final UIText where = new UIText("");
+    private final UIElement now = new UIElement();
     private final UIText queued = new UIText("");
     private final SearchField link = new SearchField();
     private final UIText problem = new UIText("");
@@ -51,8 +56,12 @@ final class WatchView extends UIElement {
     private final UIElement side = new UIElement();
     private final UIElement screens = new UIElement();
     private final UIElement queue = new UIElement();
-    private final Button skip = new Button("Skip to next");
+    private final Button skip = new Button("Stop");
+    private final Button upNext = new Button("Up next");
+    private final Button play = new Button("Enter  play");
+    private final Button later = new Button("Shift+Enter  queue");
     private final UIElement screensHead = heading("Screens", null);
+    private final UIElement queueHead = heading("Up next", queued);
 
     /* The party shown, and the controls that ask it */
     @Nullable
@@ -65,8 +74,13 @@ final class WatchView extends UIElement {
     private CgMediaPlayer own;
     @Nullable
     private CompletableFuture<CgMediaResolvers.Found> looking;
+    /* The link this app plays on its own */
+    @Nullable
+    private CgMediaRef current;
     private final List<CgMediaRef> mine = new ArrayList<>();
     private String failure = "";
+    /* The link last entered, which stays in the field */
+    private String sent = "";
 
     /* What the card and the side were last drawn from: they are rebuilt only when it changes */
     private String cardShows = "-", sideShows = "-";
@@ -79,9 +93,15 @@ final class WatchView extends UIElement {
         link.addClass("search-pill");   // the launcher's
         link.setPlaceholder("Paste a YouTube or video link");
         link.field().setPlaceholderShownUnfocused(true);
-        link.field().onSubmit.connect(text -> submit(false));
-        link.onQueryChanged.connect(() -> complain(""));
-        search.append(link, button("Play", "watch-go", () -> submit(false)), button("Add to queue", "", () -> submit(true)));
+        link.field().onSubmit.connect(text -> submit(CgModifiers.hasShift(Input.modifiersNow())));
+        link.onQueryChanged.connect(() -> {
+            complain("");
+            hints();
+        });
+        // The two things Enter does, shown inside the field while there is something to do them to
+        hint(play, () -> submit(false));
+        hint(later, () -> submit(true));
+        search.append(link);
         problem.addClass("watch-problem");
         problem.setDisplayed(false);
 
@@ -100,12 +120,17 @@ final class WatchView extends UIElement {
         middle.append(card);
         stage.append(screen, middle);
 
-        UIElement now = part("watch-now");
+        now.addClass("watch-now");
         title.addClass("watch-title");
+        siteIcon.addClass("watch-site-icon");
+        by.addClass("watch-by");
         UIElement chip = part("watch-chip");
         chip.append(part("watch-dot"), where);
-        now.append(title, chip,
-                button("Up next", "watch-side-toggle", () -> setState("narrow-side", !hasState("narrow-side"))));
+        quiet(skip, this::skip);
+        quiet(upNext, () -> setState("narrow-side", !hasState("narrow-side")));
+        UIElement byline = part("watch-byline");
+        byline.append(siteIcon, by, chip, skip, upNext);
+        now.append(title, byline);
 
         UIElement main = part("watch-main");
         main.append(search, problem, stage, now);
@@ -114,9 +139,7 @@ final class WatchView extends UIElement {
         screens.addClass("watch-list");
         queue.addClass("watch-list");
         queued.addClass("watch-count");
-        skip.addClass("watch-skip");
-        skip.onPressed.connect(this::skip);
-        side.append(screensHead, screens, heading("Up next", queued), queue, skip);
+        side.append(screensHead, screens, queueHead, queue);
 
         // The row is not this element: a window lays its content's root out as a column
         UIElement body = part("watch-body");
@@ -228,7 +251,22 @@ final class WatchView extends UIElement {
         } else {
             open(ref);
         }
-        link.setText("");
+        sent = text;
+        hints();
+    }
+
+    private void hints() {
+        String text = link.getText().trim();
+        boolean typed = !text.isEmpty() && !text.equals(sent);
+        play.setDisplayed(typed);
+        later.setDisplayed(typed);
+    }
+
+    private void hint(Button button, Runnable press) {
+        button.addClass("watch-hint");
+        button.onPressed.connect(press::run);
+        button.setDisplayed(false);
+        link.addOption(button);
     }
 
     private void complain(String why) {
@@ -246,6 +284,7 @@ final class WatchView extends UIElement {
 
     private void open(CgMediaRef ref) {
         drop();
+        current = ref;
         try {
             switch (ref.kind()) {
                 case ASSET -> start(CgMedia.open(ref.value()));
@@ -285,6 +324,7 @@ final class WatchView extends UIElement {
 
     private void drop() {
         looking = null;
+        current = null;
         failure = "";
         if (own == null) return;
         video.follow(null, null);
@@ -358,11 +398,24 @@ final class WatchView extends UIElement {
     private void drawNow() {
         CgMediaPlayer playing = party != null ? party.media() : own;
         video.controls(playing != null);   // an empty bar has no time and nothing to press
+        CgMediaRef ref = party == null ? current : party.ref().isNone() ? null : party.ref();
+        now.setDisplayed(ref != null);
+        if (ref == null) return;
         String name = playing == null ? "" : video.title();
-        if (name.isEmpty() && party != null && !party.ref().isNone()) name = name(party.ref());
-        if (!name.equals(title.getText())) title.setText(name);
-        String at = party == null ? "Watching alone" : "Screen " + (CgWatchParties.views().indexOf(party) + 1) + " · together";
-        if (!at.equals(where.getText())) where.setText(at);
+        say(title, name.isEmpty() ? name(ref) : name);
+        String author = playing == null ? "" : playing.author();
+        /* The site's own mark, asked for only once its video has been */
+        boolean marked = playing != null && ref.kind() == CgMediaRef.Kind.YOUTUBE;
+        say(by, author.isEmpty() ? site(ref) : marked ? author : author + " · " + site(ref));
+        siteIcon.setDisplayed(marked);
+        if (marked) siteIcon.src().set("https://www.youtube.com/favicon.ico");
+        say(where, party == null ? "Watching alone"
+                : "Watching together · Screen " + (CgWatchParties.views().indexOf(party) + 1));
+        skip.setText((party != null ? party.queued() : mine).isEmpty() ? "Stop" : "Skip");
+    }
+
+    private static void say(UIText text, String words) {
+        if (!words.equals(text.getText())) text.setText(words);
     }
 
     private void drawSide() {
@@ -371,17 +424,21 @@ final class WatchView extends UIElement {
         /* A site is only asked for a thumbnail once the viewer has said yes to it */
         boolean thumbs = party == null || party.status() == CgPartyView.Status.OPEN;
         StringBuilder shows = new StringBuilder().append(System.identityHashCode(party)).append(thumbs).append(next);
-        for (CgPartyView view : all) shows.append('|').append(System.identityHashCode(view)).append(view.ref());
+        for (CgPartyView view : all) shows.append('|').append(System.identityHashCode(view)).append(called(view));
         if (shows.toString().equals(sideShows)) return;
         sideShows = shows.toString();
 
-        screensHead.setDisplayed(!all.isEmpty());
-        screens.setDisplayed(!all.isEmpty());
+        // The side is there only while it has something to say
+        boolean several = all.size() > 1;
+        side.setDisplayed(several || !next.isEmpty());
+        upNext.setDisplayed(several || !next.isEmpty());
+        upNext.setText(next.isEmpty() ? "Screens" : "Up next · " + next.size());
+        screensHead.setDisplayed(several);
+        screens.setDisplayed(several);
         screens.removeAll();
         for (int i = 0; i < all.size(); i++) {
             CgPartyView view = all.get(i);
-            String on = view.ref().isNone() ? "nothing on" : name(view.ref());
-            Button row = button("Screen " + (i + 1) + " · " + on, "watch-row", () -> {
+            Button row = button("Screen " + (i + 1) + " · " + called(view), "watch-row", () -> {
                 party = view;
                 remote = controls(view);
             });
@@ -389,15 +446,17 @@ final class WatchView extends UIElement {
             screens.append(row);
         }
 
-        queued.setText(next.isEmpty() ? "" : String.valueOf(next.size()));
+        queueHead.setDisplayed(!next.isEmpty());
+        queued.setText(String.valueOf(next.size()));
         queue.removeAll();
         for (CgMediaRef ref : next) queue.append(item(ref, thumbs));
-        if (next.isEmpty()) {
-            UIText none = new UIText("Nothing queued. Add a link to line it up.");
-            none.addClass("watch-note");
-            queue.append(none);
-        }
-        skip.setDisplayed(party != null ? !party.ref().isNone() : !mine.isEmpty());
+    }
+
+    /* What a screen has on */
+    private static String called(CgPartyView view) {
+        if (view.ref().isNone()) return "nothing on";
+        String title = view.media() == null ? "" : view.media().title();
+        return title.isEmpty() ? name(view.ref()) : title;
     }
 
     /* A link card's look: the thumbnail, and the same picture far out of focus behind the whole entry */
@@ -417,16 +476,17 @@ final class WatchView extends UIElement {
         picture.addClass("watch-thumb");
         UIText name = new UIText(name(ref));
         name.addClass("watch-item-name");
-        UIText from = new UIText(ref.kind() == CgMediaRef.Kind.YOUTUBE ? "YouTube"
-                : ref.kind() == CgMediaRef.Kind.WEB ? site(ref.value()) : "This game");
+        UIText from = new UIText(site(ref));
         from.addClass("watch-item-from");
         row.append(picture, name, from);
         return row;
     }
 
-    private static String site(String url) {
+    private static String site(CgMediaRef ref) {
+        if (ref.kind() == CgMediaRef.Kind.YOUTUBE) return "YouTube";
+        if (ref.kind() != CgMediaRef.Kind.WEB) return "This game";
         try {
-            return CgWebUrl.parse(url).host();
+            return CgWebUrl.parse(ref.value()).host();
         } catch (CgWebException bad) {
             return "The web";
         }
@@ -454,6 +514,12 @@ final class WatchView extends UIElement {
         heading.append(new UIText(words));
         if (count != null) heading.append(count);
         return heading;
+    }
+
+    private static void quiet(Button button, Runnable press) {
+        button.addClass("watch-button");
+        button.addClass("watch-quiet");
+        button.onPressed.connect(press::run);
     }
 
     private static Button button(String words, String style, Runnable press) {

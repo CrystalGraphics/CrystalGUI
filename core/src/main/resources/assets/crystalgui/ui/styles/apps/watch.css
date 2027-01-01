@@ -4,15 +4,15 @@
  *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window
  *     .watch-body               the row
  *     .watch-main
- *       .watch-search           searchfield.watch-link.search-pill, .watch-button
- *         .watch-go             the one to press
+ *       .watch-search           searchfield.watch-link.search-pill, .watch-hint inside it
  *       .watch-problem          why a link was not taken
  *       .watch-stage
  *         .watch-screen         the card: video.watch-video
  *         .watch-middle         .watch-card (.watch-card-title, -body, -buttons)
- *       .watch-now              .watch-title, .watch-chip (.watch-dot), .watch-side-toggle
+ *       .watch-now              .watch-title over .watch-byline (.watch-site-icon, .watch-by, .watch-chip (.watch-dot),
+ *                               .watch-quiet)
  *     .watch-side               .watch-heading (.watch-count), .watch-list of .watch-row (:state(shown))
- *                               and .watch-item (-backdrop > -glow, .watch-thumb, -name, -from), .watch-skip
+ *                               and .watch-item (-backdrop > -glow, .watch-thumb, -name, -from)
  */
 
 /* The launcher's glass. On the root, which is what the window looks for: it then shows the world behind its page */
@@ -60,10 +60,29 @@
     gap: 8px;
 }
 
-/* The launcher's own search pill; only its width is this app's */
+/* The launcher's own search pill, the width of the page */
 .watch-link {
-    width: 0;
-    flex-grow: 1;
+    width: 100%;
+
+    /* The last link stays in it, so a press takes all of it and a paste replaces it, as an address bar does */
+    &::part(field) {
+        user-select: all;
+    }
+}
+
+/* What Enter does, said inside the field */
+.watch-hint {
+    height: 28px;
+    padding-inline: 10px;
+    border-radius: var(--radius-pill);
+    background: rgb(from var(--fg) r g b / 10%);
+    color: rgb(from var(--fg) r g b / 75%);
+    font-size: var(--font-size-caption);
+
+    &:hover {
+        background: rgb(from var(--fg) r g b / 20%);
+        color: var(--fg);
+    }
 }
 
 .watch-button {
@@ -204,20 +223,42 @@
 
 .watch-now {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    height: 32px;
+    flex-direction: column;
+    gap: 8px;
+    padding-inline: 4px;
 }
 
+/* Two lines of it at most */
 .watch-title {
+    width: 100%;
+    max-height: calc(var(--font-size-heading) * 2.6);
+    overflow: hidden;
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+}
+
+.watch-byline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+}
+
+.watch-site-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.watch-by {
     width: 0;
     flex-grow: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: rgb(from var(--fg) r g b / 75%);
     font-size: var(--font-size-label);
-    font-weight: 600;
 }
 
 .watch-chip {
@@ -226,10 +267,13 @@
     align-items: center;
     gap: 8px;
     height: 28px;
-    padding-inline: 12px;
-    border-radius: var(--radius-pill);
-    background: var(--launcher-folder-bg);
-    font-size: var(--font-size-caption);
+    padding-inline: 8px;
+    color: rgb(from var(--fg) r g b / 75%);
+
+    /* A text takes its own size, not this one's */
+    > text {
+        font-size: var(--font-size-caption);
+    }
 }
 
 .watch-dot {
@@ -243,11 +287,9 @@
     }
 }
 
-.watch-side-toggle {
+.watch-quiet {
     height: 28px;
-    background: var(--launcher-folder-bg);
     padding-inline: 12px;
-    border-radius: var(--radius-pill);
     font-size: var(--font-size-caption);
 }
 
@@ -264,8 +306,6 @@
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: rgb(from var(--fg) r g b / 30%) transparent;
-    background: rgb(from var(--fg) r g b / 4%);
-    box-shadow: inset var(--border-width) 0 0 var(--launcher-border);
 
     .watch-together.in-window & {
         padding-top: calc(var(--window-title-height) + 8px);
@@ -288,12 +328,6 @@
 
 .watch-count {
     color: rgb(from var(--fg) r g b / 50%);
-}
-
-.watch-note {
-    padding-inline: 8px;
-    color: rgb(from var(--fg) r g b / 60%);
-    font-size: var(--font-size-small);
 }
 
 .watch-list {
@@ -384,10 +418,4 @@
 .watch-item-from {
     color: var(--fg-secondary);
     font-size: var(--font-size-caption);
-}
-
-.watch-skip {
-    margin-top: 4px;
-    background: var(--launcher-folder-bg);
-    border-radius: var(--radius-pill);
 }
