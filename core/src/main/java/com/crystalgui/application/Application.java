@@ -63,9 +63,17 @@ public interface Application extends Disposable {
 
     /**
      * The user closed its window, and not along with others: told before {@link #dispose}, on the same thread. What it
-     * would otherwise bring back next time, it should not. Quitting the program and closing all windows don't say it.
+     * would otherwise bring back next time, it should not. Quitting the program doesn't say it, and closing all
+     * windows says {@link #dismissedWithOthers}.
      */
     default void dismissed() {
+    }
+
+    /**
+     * The user closed its window along with its others, as <em>Close all windows</em> does: told before
+     * {@link #dispose}, on the same thread. None of them should come back next time.
+     */
+    default void dismissedWithOthers() {
     }
 
     /** Its host showed it again after it was hidden. */

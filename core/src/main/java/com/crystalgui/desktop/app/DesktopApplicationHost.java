@@ -248,6 +248,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
                     : own.ask(() -> openMain(kind, own, spec, content));
             Runnable closed = () -> {
                 if (main.frame().closedOnItsOwn()) runtime.applications().dismiss(application);
+                else if (main.frame().closedWithOthers()) runtime.applications().dismissWithOthers(application);
                 quit.run();
             };
             frame = new WindowHost(main, closed, report -> faultBox(own, application, report),

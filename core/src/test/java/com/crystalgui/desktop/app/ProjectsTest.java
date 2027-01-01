@@ -619,10 +619,34 @@ public class ProjectsTest {
         return shown();
     }
 
+    /** The projects a press on the editor's taskbar button brings back, with none of its windows up. */
+    private List<String> resumed() {
+        List<String> ids = new ArrayList<>();
+        ProjectWindows.resumable(desktop.runtime(), workspace)
+                .then(left -> left.forEach(each -> ids.add(each.asPath().project())));
+        frames(10);
+        return ids;
+    }
+
+    @Test
+    public void closingAllWindowsClosesEveryProject() throws IOException {
+        open("alpha");
+        open("beta");
+        for (Application running : new ArrayList<>(desktop.applications().running())) {
+            DesktopApplicationHost.mainOf(running).frame().requestCloseWithOthers();
+        }
+        frames(30);
+        assertEquals(List.of(), shown());
+        assertEquals(List.of(), resumed());
+        assertEquals(List.of("welcome"), startedAgain());
+    }
+
     @Test
     public void quittingBringsEveryProjectBack() throws IOException {
         open("alpha");
         open("beta");
+        quit();
+        assertEquals(List.of("alpha", "beta"), resumed());
         assertEquals(List.of("alpha", "beta"), startedAgain());
     }
 
@@ -636,6 +660,7 @@ public class ProjectsTest {
         closeWindow(alpha);
         assertEquals(List.of(), shown());
 
+        assertEquals(List.of("alpha"), resumed());
         assertEquals(List.of("alpha"), startedAgain());
     }
 
@@ -644,6 +669,7 @@ public class ProjectsTest {
         WorkbenchApplication alpha = open("alpha");
         windows(alpha).closeProject();
         frames(20);
+        assertEquals(List.of(), resumed());
         assertEquals(List.of("welcome"), startedAgain());
     }
 
@@ -662,6 +688,34 @@ public class ProjectsTest {
         launch();
         frames(30);
         assertEquals(List.of("welcome"), shown());
+    }
+
+    private void pressRow(String name) {
+        for (UIElement row : surface.querySelectorAll(".project-row")) {
+            if (((UIText) row.querySelector(".project-name")).getText().equals(name)) {
+                ((Button) row).onPressed.emit();
+                return;
+            }
+        }
+        throw new AssertionError(name + " is not on the welcome screen");
+    }
+
+    // Animations on, as a player has them: a closing window is still there for a while
+    @Test
+    public void onlyTheProjectClosedByItsXComesBack() throws IOException {
+        WindowAnimator.setEnabled(true);
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+        windows(alpha).closeProject();
+        frames(20);
+        assertEquals(List.of("welcome"), shown());
+        pressRow("beta");
+        frames(30);
+        assertEquals(List.of("beta"), shown());
+        DesktopApplicationHost.mainOf(desktop.applications().running().get(0)).frame().requestClose();
+        frames(30);
+        assertEquals(List.of(), shown());
+        assertEquals(List.of("beta"), resumed());
     }
 
     @Test
