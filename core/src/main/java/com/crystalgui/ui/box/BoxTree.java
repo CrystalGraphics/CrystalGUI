@@ -263,8 +263,6 @@ public final class BoxTree {
         // From the geometry on screen, before anything here can move it
         scrolling.beforeLayout();
         boolean synced = structureDirty || root == null;
-        // A box built or destroyed alone could hold, or be, a fixed one
-        if (!synced && !toggled.isEmpty() && !fixed.isEmpty()) synced = true;
         if (!synced && !toggled.isEmpty()) {
             long syncing = CgTrace.stamp(UiTrace.FRAME);
             synced = !syncToggled();
@@ -702,8 +700,12 @@ public final class BoxTree {
             for (Box made : built) setTaffyChildren(made);
             rehost(parentBox);
             for (Box made : built) made.reclassify();
-            // Not a box that stopped being static: what it holds is as new, and each says for itself where it goes
-            for (Box made : built) made.wasStatic = made.isStatic();
+            // Not a box that stopped being static, or began containing fixed ones: what it holds is as new, and each
+            // says for itself where it goes
+            for (Box made : built) {
+                made.wasStatic = made.isStatic();
+                made.containedFixed = made.containsFixed();
+            }
             refreshStyles(created, false);
             regroupChildren();
             transformsChanged(parentBox);
@@ -714,6 +716,8 @@ public final class BoxTree {
             collectHosted(box, gone);
             for (Box going : gone) {
                 if (going.hostOverride != null || going.hostedByPromotion) return false;
+                // A fixed box, or one fixed boxes are laid out in: only the full walk keeps that account
+                if (going.fixedIn != null || going.holdsFixed != null) return false;
             }
             Box host = box.naturalHost;
             for (Box going : gone) destroy(going);
