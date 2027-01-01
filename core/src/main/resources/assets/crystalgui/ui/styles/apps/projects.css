@@ -104,7 +104,8 @@
     box-sizing: border-box;
     width: auto;
     align-self: stretch;
-    margin: 0 -24px;
+    /* Up over the column's gap: the list scrolls out of sight at the line, not short of it */
+    margin: -4px -24px 0;
     padding: 16px 24px 0;
     border-top: var(--border-width) solid var(--welcome-line);
 }
