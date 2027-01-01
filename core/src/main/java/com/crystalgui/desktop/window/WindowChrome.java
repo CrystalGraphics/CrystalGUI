@@ -56,6 +56,12 @@ public interface WindowChrome {
     }
 
 
+    /** The whole window {@code content} is in, its caption included; null outside one. */
+    @Nullable
+    static UIElement windowOf(UIElement content) {
+        return WindowFrame.of(content);
+    }
+
     /**
      * On a caption action, the frame's or an application's own: the size, padding and glyph box of the frame's four
      * buttons, wherever its host draws the caption.

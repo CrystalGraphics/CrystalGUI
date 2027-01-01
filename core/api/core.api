@@ -7249,6 +7249,7 @@ com/crystalgui/desktop/window/WindowChrome
   method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
   method public,abstract captionChrome ()Lcom/crystalgui/ui/dom/UIElement;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/window/WindowChrome;
+  method public,static windowOf (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/desktop/window/WindowCommands
   access public,final
   extends java/lang/Object
