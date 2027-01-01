@@ -1194,6 +1194,7 @@ Islands Dark's own colours.
 | `--warning` | `#CCA700` | crystal-dark.css |
 | `--warning-icon` | `#FFAF0F` | base.css |
 | `--watch-screen-bg` | `#000000` | base.css |
+| `--watch-title-size` | `20px` | base.css |
 | `--welcome-line` | `rgb(from var(--fg) r g b / 10%)` | base.css |
 | `--window-bg` | `var(--surface-panel)` | base.css |
 | `--window-close-hover-bg` | `var(--error)` | base.css |

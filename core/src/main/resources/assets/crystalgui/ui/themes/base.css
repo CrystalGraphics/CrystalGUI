@@ -976,6 +976,8 @@ theme {
     --launcher-bg: light-dark(var(--surface-base), var(--surface-overlay));
     --launcher-border: light-dark(#0000001F, rgb(from var(--fg) r g b / 14%));
     --launcher-radius: var(--window-radius);
+    /* A video page's title */
+    --watch-title-size: 20px;
     /* The hint with nothing pinned, and a group's name while it is edited */
     --launcher-well-bg: light-dark(#FFFFFFB3, #00000059);
     --launcher-fg: var(--fg);
