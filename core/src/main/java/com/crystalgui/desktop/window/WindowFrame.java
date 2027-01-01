@@ -1847,6 +1847,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     @Override
     public boolean requestClose() {
         closedOnItsOwn = true;
+        closedWithOthers = false;
         return askToClose();
     }
 
@@ -1860,6 +1861,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public boolean requestCloseWithOthers() {
         closedOnItsOwn = false;
+        closedWithOthers = true;
         return askToClose();
     }
 
@@ -1872,6 +1874,13 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     }
 
     private boolean closedOnItsOwn;
+
+    /** Whether the last thing that asked it to close was {@link #requestCloseWithOthers}. */
+    public boolean closedWithOthers() {
+        return closedWithOthers;
+    }
+
+    private boolean closedWithOthers;
 
     private boolean askToClose() {
         if (record.state() == WindowState.DESTROYED) return false;

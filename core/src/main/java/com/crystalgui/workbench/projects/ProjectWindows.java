@@ -290,7 +290,11 @@ public final class ProjectWindows {
             recent().closed(project);
             ApplicationRegistry applications = context.runtime().applications();
             Application welcome = applications.openAnother(context.kind(), workspace);
-            if (welcome != null) context.runtime().host().close(window);
+            if (welcome == null) return;
+            // Played out, as closing it by hand would: the host's own close ends a window at once
+            AppWindow leaving = DesktopApplicationHost.mainOf(window);
+            if (leaving != null) leaving.frame().dismiss();
+            else context.runtime().host().close(window);
         });
     }
 

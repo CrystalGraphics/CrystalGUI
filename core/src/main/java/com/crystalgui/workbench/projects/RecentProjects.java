@@ -30,6 +30,9 @@ public final class RecentProjects {
     private static final String VIEW = "projects-view.txt";
     private static final int KEPT = 50;
 
+    // Each window has a thread of its own, and several closed at once would write over each other
+    private static final Object WRITING = new Object();
+
     private final CgConfigStorage store;
 
     public RecentProjects(CgConfigStorage store) {
@@ -42,22 +45,26 @@ public final class RecentProjects {
 
     /** Records that {@code id} has a window now. */
     public void opened(String id) {
-        recent(id);
-        List<String> open = read(OPEN);
-        if (!open.contains(id)) {
-            open.add(id);
-            write(OPEN, open);
+        synchronized (WRITING) {
+            recent(id);
+            List<String> open = read(OPEN);
+            if (!open.contains(id)) {
+                open.add(id);
+                write(OPEN, open);
+            }
         }
     }
 
     /** {@code id}'s window came to the front: {@link #toReopen} answers it last, so it ends up in front again. */
     public void focused(String id) {
-        recent(id);
-        List<String> open = read(OPEN);
-        if (!open.isEmpty() && open.get(open.size() - 1).equals(id)) return;
-        open.remove(id);
-        open.add(id);
-        write(OPEN, open);
+        synchronized (WRITING) {
+            recent(id);
+            List<String> open = read(OPEN);
+            if (!open.isEmpty() && open.get(open.size() - 1).equals(id)) return;
+            open.remove(id);
+            open.add(id);
+            write(OPEN, open);
+        }
     }
 
     /**
@@ -65,8 +72,10 @@ public final class RecentProjects {
      * last window closed is what comes back and not every one before it.
      */
     public void showing(Collection<String> ids) {
-        List<String> open = read(OPEN);
-        if (open.retainAll(ids)) write(OPEN, open);
+        synchronized (WRITING) {
+            List<String> open = read(OPEN);
+            if (open.retainAll(ids)) write(OPEN, open);
+        }
     }
 
     private void recent(String id) {
@@ -78,8 +87,10 @@ public final class RecentProjects {
 
     /** {@code id}'s window was closed for good: it isn't opened again. */
     public void closed(String id) {
-        List<String> open = read(OPEN);
-        if (open.remove(id)) write(OPEN, open);
+        synchronized (WRITING) {
+            List<String> open = read(OPEN);
+            if (open.remove(id)) write(OPEN, open);
+        }
     }
 
     /** In the order to open them, the last focused one last. Empty when reopening is turned off. */

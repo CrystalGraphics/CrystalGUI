@@ -619,10 +619,34 @@ public class ProjectsTest {
         return shown();
     }
 
+    /** The projects a press on the editor's taskbar button brings back, with none of its windows up. */
+    private List<String> resumed() {
+        List<String> ids = new ArrayList<>();
+        ProjectWindows.resumable(desktop.runtime(), workspace)
+                .then(left -> left.forEach(each -> ids.add(each.asPath().project())));
+        frames(10);
+        return ids;
+    }
+
+    @Test
+    public void closingAllWindowsClosesEveryProject() throws IOException {
+        open("alpha");
+        open("beta");
+        for (Application running : new ArrayList<>(desktop.applications().running())) {
+            DesktopApplicationHost.mainOf(running).frame().requestCloseWithOthers();
+        }
+        frames(30);
+        assertEquals(List.of(), shown());
+        assertEquals(List.of(), resumed());
+        assertEquals(List.of("welcome"), startedAgain());
+    }
+
     @Test
     public void quittingBringsEveryProjectBack() throws IOException {
         open("alpha");
         open("beta");
+        quit();
+        assertEquals(List.of("alpha", "beta"), resumed());
         assertEquals(List.of("alpha", "beta"), startedAgain());
     }
 
@@ -636,6 +660,7 @@ public class ProjectsTest {
         closeWindow(alpha);
         assertEquals(List.of(), shown());
 
+        assertEquals(List.of("alpha"), resumed());
         assertEquals(List.of("alpha"), startedAgain());
     }
 
@@ -644,6 +669,7 @@ public class ProjectsTest {
         WorkbenchApplication alpha = open("alpha");
         windows(alpha).closeProject();
         frames(20);
+        assertEquals(List.of(), resumed());
         assertEquals(List.of("welcome"), startedAgain());
     }
 

@@ -3160,6 +3160,7 @@ com/crystalgui/application/Application
   method public claims (Lcom/crystalgui/fs/Resource;)Z
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
   method public dismissed ()V
+  method public dismissedWithOthers ()V
   method public dispose ()V
   method public hidden ()V
   method public open (Lcom/crystalgui/fs/Resource;)Z
@@ -3431,6 +3432,7 @@ com/crystalgui/application/ApplicationRegistry
   method public byId (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind;
   method public contextOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/AppContext;
   method public dismiss (Lcom/crystalgui/application/Application;)V
+  method public dismissWithOthers (Lcom/crystalgui/application/Application;)V
   method public dispose (Lcom/crystalgui/application/Application;)V
   method public documentOf (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/application/ApplicationDocument;
   method public documentOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationDocument;
@@ -7333,6 +7335,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public clearSnappedZone ()V
   method public closeButton ()Lcom/crystalgui/widget/control/Button;
   method public closedOnItsOwn ()Z
+  method public closedWithOthers ()Z
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
   method public contentDrawn (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public controls ()Lcom/crystalgui/ui/dom/UIElement;
@@ -29427,6 +29430,7 @@ com/crystalgui/workbench/app/WorkbenchApplication
   method public claims (Lcom/crystalgui/fs/Resource;)Z
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
   method public dismissed ()V
+  method public dismissedWithOthers ()V
   method public dispose ()V
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public giveInitialFocus ()V

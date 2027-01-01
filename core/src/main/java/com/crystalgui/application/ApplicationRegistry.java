@@ -756,6 +756,13 @@ public final class ApplicationRegistry {
         else document.execute(application::dismissed);
     }
 
+    /** Tells {@code application} the user closed its window along with its others. @see Application#dismissedWithOthers */
+    public void dismissWithOthers(Application application) {
+        ApplicationDocument document = documentsOf.get(application);
+        if (document == null) application.dismissedWithOthers();
+        else document.execute(application::dismissedWithOthers);
+    }
+
     // ── The life of an instance ─────────────────────────────────────────────────────────────────────────────────
 
     /** Where an instance is in its life, the same in every host. */

@@ -799,6 +799,12 @@ public class WorkbenchApplication extends UIElement
         if (recent != null && anotherEditorRuns()) recent.closed(workbench.project().id());
     }
 
+    // Closing every window is closing every project, the last one too
+    @Override
+    public void dismissedWithOthers() {
+        if (recent != null) recent.closed(workbench.project().id());
+    }
+
     @Override
     public void dispose() {
         if (disposed) return;
