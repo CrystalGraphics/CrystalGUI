@@ -68,13 +68,13 @@ linkcard {
         display: flex;
         flex-direction: row;
         align-items: center;
-        column-gap: 6px;
+        column-gap: 4px;
     }
 
     /* The site's own, as a browser's tab shows it */
     &::part(icon) {
-        width: 16px;
-        height: 16px;
+        width: 20px;
+        height: 20px;
         object-fit: contain;
         border-radius: 3px;
     }
@@ -92,11 +92,10 @@ linkcard {
         max-width: 100%;
     }
 
-    /* Centred under the site's icon, so the name starts where the site's does: 22px in */
+    /* The icon's size and gap, so the two names start on one line */
     &::part(avatar) {
         width: 20px;
         height: 20px;
-        margin-left: -2px;
         flex-shrink: 0;
         border-radius: 50%;
         overflow: hidden;
