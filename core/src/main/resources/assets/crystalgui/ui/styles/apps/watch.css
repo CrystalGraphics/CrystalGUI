@@ -17,7 +17,9 @@
  *     .watch-side               one panel: .watch-heading (.watch-count), .watch-empty, .watch-panel-head
  *                               (-title, -about), .watch-list (:state(arriving)) of .watch-row (:state(shown))
  *                               and .watch-item (:state(shown) playing; -marker, .watch-thumb of .watch-picture and
- *                               .watch-length, -words of -name, -from), .watch-pick where a press queues it
+ *                               .watch-length, -words of -name, -from), .watch-pick where a press plays it and a
+ *                               drag moves it, .watch-queued in Up next; :state(held) in the hand, :state(outside)
+ *                               where letting go would not queue it
  */
 
 /* The launcher's glass. On the root, which is what the window looks for: it then shows the world behind its page */
@@ -532,10 +534,28 @@ linkcard.watch-waiting {
 
 .watch-pick {
     cursor: pointer;
+    transition: scale var(--motion-fade-fast), opacity var(--motion-fade-fast);
 
     &:hover {
         background: rgb(from var(--fg) r g b / 10%);
     }
+
+    /* Lifted off the list, over the rows sliding past under it */
+    &:state(held) {
+        scale: 1.03;
+        background: var(--dialog-bg);
+        backdrop-filter: var(--dialog-glass);
+        box-shadow: var(--dialog-shadow);
+        cursor: grabbing;
+    }
+
+    &:state(outside) {
+        opacity: 0.5;
+    }
+}
+
+.watch-queued {
+    animation: watch-row-in var(--motion-fade-fast) both;
 }
 
 .watch-item-marker {

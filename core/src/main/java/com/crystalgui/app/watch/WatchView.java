@@ -19,6 +19,7 @@ import com.crystalgraphics.storage.web.CgWebException;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgraphics.storage.web.CgWebTrust;
 import com.crystalgraphics.storage.web.CgWebUrl;
+import com.crystalgui.widget.collection.list.DragReorder;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.html.view.WebLink;
 import com.crystalgui.ui.dom.UIDocument;
@@ -43,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
 
@@ -59,6 +61,8 @@ final class WatchView extends UIElement {
     /* A video watched to a line: its link, a tab, its title. Newest first */
     private static final String RECENT_FILE = "recent.txt";
     private static final int MOST_RECENT = 12;
+    /* How long an unanswered change to the queue is shown as done */
+    private static final long SERVER_ANSWERS = 2_000_000_000L;
     /* The last playlist read, its id on the first line: shown at once when the app opens again */
     private static final String MIX_FILE = "mix.txt";
 
@@ -92,7 +96,7 @@ final class WatchView extends UIElement {
     private final Button later = new Button("Shift+Enter  queue");
     private final UIElement screensHead = heading("Screens", null);
     private final UIElement queueHead = heading("Up next", queued);
-    private final UIText queueEmpty = new UIText("Shift+Enter on a link puts it here");
+    private final UIText queueEmpty = new UIText("Drag a video here, or Shift+Enter on a link");
     private final UIText moreTitle = new UIText("");
     private final UIText moreAbout = new UIText("");
     private final UIElement moreHead = part("watch-panel-head");
@@ -134,6 +138,26 @@ final class WatchView extends UIElement {
     /* One row a video, kept: a row made again would slide in again */
     private final Map<Video, UIElement> rows = new HashMap<>();
     private String moreShows = "";
+
+    /* A queued entry's row and the name in it, by link and which of its repeats: kept, so a move slides it */
+    private record Queued(UIElement row, UIText name) {
+    }
+
+    private final Map<String, Queued> queuedRows = new HashMap<>();
+    private final DragReorder reorder;
+    @Nullable
+    private UIElement pressed;
+    /* The row a drag brought into the queue, which becomes the entry's own */
+    @Nullable
+    private Queued landed;
+    @Nullable
+    private CgMediaRef landedRef;
+    private boolean dragged;
+    /* The queue as it will be once the server has done what was just asked, and as it was when asked */
+    @Nullable
+    private List<CgMediaRef> predicted;
+    private List<CgMediaRef> asWas = List.of();
+    private long askedAt;
     @Nullable
     private CgMediaRef watched;
     /* Bumped by what the side shows that no list of it says */
@@ -222,6 +246,7 @@ final class WatchView extends UIElement {
         moreAbout.addClass("watch-panel-about");
         moreHead.append(moreTitle, moreAbout);
         side.append(screensHead, screens, queueHead, queue, queueEmpty, moreHead, more);
+        reorder = new DragReorder(queue, side);
         readKept();
 
         // The row is not this element: a window lays its content's root out as a column
@@ -376,16 +401,139 @@ final class WatchView extends UIElement {
         return true;
     }
 
-    /* A press on a video in the side: behind what is up, or up where nothing is */
-    private void choose(Video video) {
-        titles.put(video.ref(), video.title());
-        if (party != null ? !party.ref().isNone() : current != null) {
-            enter(video.link(), true);
+    // ── The queue ────────────────────────────────────────────────────────────
+
+    private List<CgMediaRef> queueNow() {
+        List<CgMediaRef> real = party != null ? party.queued() : mine;
+        if (predicted != null && (party == null || !real.equals(asWas) || System.nanoTime() - askedAt > SERVER_ANSWERS)) {
+            predicted = null;
+        }
+        return predicted != null ? predicted : real;
+    }
+
+    private void predict(List<CgMediaRef> next) {
+        asWas = List.copyOf(party.queued());
+        predicted = next;
+        askedAt = System.nanoTime();
+    }
+
+    private void move(int from, int to) {
+        if (party == null) {
+            mine.add(to, mine.remove(from));
         } else {
-            link.setText(video.link());
-            submit(false);
+            List<CgMediaRef> next = new ArrayList<>(party.queued());
+            if (from >= next.size()) return;
+            next.add(Math.min(to, next.size() - 1), next.remove(from));
+            tell(() -> party.move(from, to));
+            predict(next);
+        }
+    }
+
+    /* A press on a queued entry: it plays, and those ahead of it are passed over */
+    private void jump(int index) {
+        if (index < 0 || index >= queueNow().size()) return;
+        if (party == null) {
+            CgMediaRef ref = mine.get(index);
+            mine.subList(0, index + 1).clear();
+            open(ref);
+            return;
+        }
+        CgPartyView to = party;
+        List<CgMediaRef> next = new ArrayList<>(to.queued());
+        chosen.add(next.get(index));
+        tell(() -> to.jump(index));
+        predict(new ArrayList<>(next.subList(index + 1, next.size())));
+    }
+
+    /* A press on a video in the side: it plays, and the queue stays */
+    private void playNow(Video video) {
+        titles.put(video.ref(), video.title());
+        if (party != null) {
+            chosen.add(video.ref());
+            tell(() -> party.play(video.link()));
+        } else if (address(video.ref()).isEmpty()) {
+            enter(video.link(), false);
+        } else {
+            open(video.ref());
         }
         sideVersion++;
+    }
+
+    /* A video from the side dropped into the queue */
+    private void add(Video video, int at) {
+        CgMediaRef ref = video.ref();
+        titles.put(ref, video.title());
+        landedRef = ref;
+        if (party != null) {
+            CgPartyView to = party;
+            List<CgMediaRef> next = new ArrayList<>(to.queued());
+            next.add(Math.min(at, next.size()), ref);
+            tell(() -> to.queue(at, ref));
+            // With nothing on it goes up instead, which the server says
+            if (!to.ref().isNone()) predict(next);
+        } else if (current != null) {
+            mine.add(Math.min(at, mine.size()), ref);
+        } else {
+            drop();
+            current = ref;
+        }
+    }
+
+    private boolean overQueue(float x, float y) {
+        return side.containsSurfacePoint(x, y) && moreHead.toLocal(x, y).y < 0;
+    }
+
+    private Queued queuedRow(CgMediaRef ref, boolean thumbs) {
+        // What a playlist said of it, where it came from one
+        Video known = Stream.concat(mix.stream(), recent.stream()).filter(v -> v.ref().equals(ref)).findFirst().orElse(null);
+        UIElement row = row(ref, titles.getOrDefault(ref, ""), known == null ? site(ref) : known.channel(),
+                known == null ? "" : known.length(), thumbs);
+        row.addClass("watch-pick");
+        row.addClass("watch-queued");
+        row.onMouseDown.connect(event -> {
+            if (event.getButtonId() != 0 || predicted != null) return;
+            pressed = row;
+            reorder.press(row, event.getPosition().x(), event.getPosition().y(), this::move);
+        });
+        row.onMouseUp.connect(event -> {
+            if (event.getButtonId() == 0 && !reorder.swallowClick() && pressed == row) {
+                jump(queue.children().indexOf(row));
+            }
+        });
+        return new Queued(row, (UIText) ((UIElement) row.children().get(2)).children().get(0));
+    }
+
+    private void drawQueue(List<CgMediaRef> next, boolean thumbs) {
+        List<UIElement> rows = new ArrayList<>(next.size());
+        Set<String> kept = new HashSet<>();
+        Map<CgMediaRef, Integer> repeats = new HashMap<>();
+        for (CgMediaRef ref : next) {
+            if (thumbs) askTitle(ref);
+            String key = ref.toString() + thumbs + repeats.merge(ref, 1, Integer::sum);
+            Queued queued = queuedRows.get(key);
+            if (queued == null) {
+                if (landed != null && ref.equals(landedRef)) {
+                    queued = landed;
+                    landed = null;
+                } else {
+                    queued = queuedRow(ref, thumbs);
+                }
+                queuedRows.put(key, queued);
+            }
+            String title = titles.getOrDefault(ref, "");
+            say(queued.name(), title.isEmpty() ? name(ref) : title);
+            kept.add(key);
+            rows.add(queued.row());
+        }
+        queuedRows.keySet().retainAll(kept);
+        reorder.rearrange(() -> {
+            for (UIElement row : List.copyOf(queue.children())) {
+                if (!rows.contains(row)) row.removeSelf();
+            }
+            for (int i = 0; i < rows.size(); i++) {
+                if (i >= queue.children().size() || queue.children().get(i) != rows.get(i)) queue.insertAt(i, rows.get(i));
+            }
+        });
     }
 
     // ── Beside it ────────────────────────────────────────────────────────────
@@ -723,8 +871,17 @@ final class WatchView extends UIElement {
     }
 
     private void drawSide() {
+        // The rows are the hand's while one is held
+        if (reorder.isDragging()) {
+            dragged = true;
+            return;
+        }
+        if (dragged) {
+            dragged = false;
+            sideShows = "";
+        }
         List<CgPartyView> all = CgWatchParties.views();
-        List<CgMediaRef> next = party != null ? party.queued() : mine;
+        List<CgMediaRef> next = queueNow();
         CgMediaRef up = party == null ? current : party.ref();
         /* A site is only asked for a thumbnail once the viewer has said yes to it */
         boolean thumbs = party == null || party.status() == CgPartyView.Status.OPEN;
@@ -750,11 +907,7 @@ final class WatchView extends UIElement {
         }
 
         queued.setText(next.isEmpty() ? "" : String.valueOf(next.size()));
-        queue.removeAll();
-        for (CgMediaRef ref : next) {
-            if (thumbs) askTitle(ref);
-            queue.append(row(ref, titles.getOrDefault(ref, ""), site(ref), "", thumbs));
-        }
+        drawQueue(next, thumbs);
         queueEmpty.setDisplayed(next.isEmpty());
         drawMore(up);
     }
@@ -793,12 +946,22 @@ final class WatchView extends UIElement {
         }
     }
 
-    /* A row that a press queues */
+    /* A row that a press plays and a drag queues */
     private UIElement picked(Video video) {
         UIElement row = row(video.ref(), video.title(), video.channel(), video.length(), true);
         row.addClass("watch-pick");
         row.onMouseDown.connect(event -> {
-            if (event.getButtonId() == 0) choose(video);
+            if (event.getButtonId() != 0) return;
+            pressed = row;
+            reorder.lend(row, event.getPosition().x(), event.getPosition().y(), () -> {
+                queueEmpty.setDisplayed(false);
+                landed = queuedRow(video.ref(), true);
+                say(landed.name(), video.title());
+                return landed.row();
+            }, this::overQueue, at -> add(video, at));
+        });
+        row.onMouseUp.connect(event -> {
+            if (event.getButtonId() == 0 && !reorder.swallowClick() && pressed == row) playNow(video);
         });
         return row;
     }
