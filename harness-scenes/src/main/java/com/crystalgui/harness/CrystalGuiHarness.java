@@ -67,7 +67,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
     public void registerScenes(SceneRegistry reg) {
         studioGameFolder();
         reg.register(
-            SceneDescriptor.builder("cgui-picture-effects")
+            SceneDescriptor.builder("cgui-picture-effects").uiOnly()
                 .description("A picture's outline, glows and shadows from its silhouette: CgCanvas.pictureEffects on a star")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -88,7 +88,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
             () -> new CgUiTextRasterScene()
         );
         reg.register(
-            SceneDescriptor.builder("cgui-text-motion")
+            SceneDescriptor.builder("cgui-text-motion").uiOnly()
                 .description("The gate for moving text: every letter follows its box's transform, and lands as it was")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -98,7 +98,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
             () -> new CgUiTextMotionScene()
         );
         reg.register(
-            SceneDescriptor.builder("cgui-color-glyphs")
+            SceneDescriptor.builder("cgui-color-glyphs").uiOnly()
                 .description("Colour fonts' painted glyphs, the GPU's drawing against the CPU raster's")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -109,7 +109,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
             () -> new CgColorGlyphScene()
         );
         reg.register(
-            SceneDescriptor.builder("cgui-picture-zoom")
+            SceneDescriptor.builder("cgui-picture-zoom").uiOnly()
                 .description("A star file and an icon, stroked and glowing, magnified 5x into one PNG")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -156,7 +156,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-project-files")
+            SceneDescriptor.builder("cgui-project-files").uiOnly()
                 .description("Every kind of file an editor project can hold, loaded as @project:path and reloaded on save")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -180,7 +180,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-spring-interruptions")
+            SceneDescriptor.builder("cgui-spring-interruptions").uiOnly()
                 .description("What an interrupted transition keeps of its speed: a row per case, each sent elsewhere at 0.3 s")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -192,7 +192,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-watch-party")
+            SceneDescriptor.builder("cgui-watch-party").uiOnly()
                 .description("A watch party's screen in the world, driven by the Watch Together app (F4, or the launcher)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -203,7 +203,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-sequence-hud")
+            SceneDescriptor.builder("cgui-sequence-hud").uiOnly()
                 .description("A HUD keeping time with a sequence: group and sequence effects on its playhead, sought back at 3.5 s")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -215,7 +215,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-exit-animations")
+            SceneDescriptor.builder("cgui-exit-animations").uiOnly()
                 .description("Removals that wait for an exit: a toast that leaves, one added back, one whose box goes")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -227,7 +227,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-svg")
+            SceneDescriptor.builder("cgui-svg").uiOnly()
                 .description("SVG as elements: shapes styled by CSS inside an svg (-Dcrystalgui.harness.svg.exit=true ends it)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -251,7 +251,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-materials")
+            SceneDescriptor.builder("cgui-materials").uiOnly()
                 .description("UI materials behind boxes from CSS: material() as a background, rounded and bordered, an overlay, under a gradient")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -263,7 +263,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-styling")
+            SceneDescriptor.builder("cgui-styling").uiOnly()
                 .description("CrystalGUI stylesheet test: selectors, combinators, pseudo-classes, transitions")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -368,7 +368,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-visual-layers")
+            SceneDescriptor.builder("cgui-visual-layers").uiOnly()
                 .description("CrystalGUI Visual Layers: opacity isolation + overflow:hidden mask/scissor, minimal side-by-side on/off comparisons")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -380,7 +380,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-text")
+            SceneDescriptor.builder("cgui-text").uiOnly()
                 .description("CrystalGUI UIText: auto-sizing, wrapping, font-family fallback, a live bound text (SPACE to cycle)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -404,7 +404,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-client-surface")
+            SceneDescriptor.builder("cgui-client-surface").uiOnly()
                 .description("One document drawing another's surface in one firing: the client's root in a surface of its own, a shell document's frame showing its picture; captures 'probe'")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -428,7 +428,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-text-gamma")
+            SceneDescriptor.builder("cgui-text-gamma").uiOnly()
                 .description("Text gamma and contrast: off, Chromium, strong, heavy, and the default fading strong into heavy by size, on the UI faces, dark and light panels, UI scale 1 and 2 (G cycles, S toggles scale)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -440,7 +440,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-themes")
+            SceneDescriptor.builder("cgui-themes").uiOnly()
                 .description("Themes side by side in one document: a panel in the player's theme, one in Crystal Light, and one in Crystal Light with Crystal Dark inside it (T swaps the themed ones)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -452,7 +452,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-new-gallery")
+            SceneDescriptor.builder("cgui-new-gallery").uiOnly()
                 .description("M6 NEW ENGINE: every ported widget in one scrolling column, over UIDocument + the box tree -- the counterpart to cgui-gallery, and the only thing that can see whether a ported widget actually DRAWS")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -464,7 +464,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-desktop")
+            SceneDescriptor.builder("cgui-desktop").uiOnly()
                 .description("CrystalOS on the harness's desktop over an empty world: stacking windows, drag, resize, cascade, the taskbar, per-window modality, maximise, Crystal as a window; Escape is game mode")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -514,7 +514,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-svg-icon")
+            SceneDescriptor.builder("cgui-svg-icon").uiOnly()
                 .description("Every shipped icon in a labelled grid -- red = failed to load, amber = drew nothing. Scroll to scale.")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -526,7 +526,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-icon-sheet")
+            SceneDescriptor.builder("cgui-icon-sheet").uiOnly()
                 .description("SVG files side by side on light and dark, from the list -Dcrystalgui.iconsheet names")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -562,7 +562,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-timeline")
+            SceneDescriptor.builder("cgui-timeline").uiOnly()
                 .description("CrystalGUI timeline primitives: 10,000 spans and 600 frame bars — wheel zoom, drag pan, frame stepping, range selection")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
@@ -577,7 +577,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         // Deliberately no defaultWidth/defaultHeight — nothing reads SceneDescriptor's, and the
         // gallery's root is `width: 100%`, so `--width=1000 --height=700` gives it more room.
         reg.register(
-            SceneDescriptor.builder("cgui-gallery")
+            SceneDescriptor.builder("cgui-gallery").uiOnly()
                 .description("CrystalGUI gallery: every widget, one page each, with a live theme toggle")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)

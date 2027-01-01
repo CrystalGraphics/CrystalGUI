@@ -6,6 +6,7 @@ import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.UiScale;
 import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgraphics.lifecycle.CgLifecycleListener;
+import com.crystalgraphics.loading.CgLoadingScreen;
 import com.crystalgraphics.loading.task.CgLoadPlan;
 import com.crystalgraphics.mc.CgReloadListener;
 import com.crystalgui.app.screens.InventoryScreen;
@@ -101,8 +102,10 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
             return true;
         }).start();
         // Its first paint rehearsed into a hidden target, out of the open animation. After the engine's programs,
-        // which its canvas's glass and text use.
-        plan.task("crystalgui:desktop-warm").after("crystalgui:desktop", "crystalgraphics:programs").render(task -> {
+        // which its canvas's glass and text use, unless the screen doesn't wait for them: the draws then build their own.
+        String[] after = CgLoadingScreen.waitsFor("crystalgraphics:programs")
+                ? new String[] {"crystalgui:desktop", "crystalgraphics:programs"} : new String[] {"crystalgui:desktop"};
+        plan.task("crystalgui:desktop-warm").after(after).render(task -> {
             return !CgUiScreen.isInstalled() || CgUiScreen.rehearseStep();
         }).start();
     }
