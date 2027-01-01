@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Starts the GL debug harness with java directly, so a launch costs no Gradle.
 
-    python -I tools/quicktest/harness.py --build --mode=cgui-desktop   # after editing code: Gradle builds, then launches
+    python -I tools/quicktest/harness.py --build --mode=cgui-desktop   # after editing code: compiles, then launches
     python -I tools/quicktest/harness.py --mode=cgui-desktop           # what is built already, at once
+    python -I tools/quicktest/harness.py --check                       # does it compile? builds and exits
     python -I tools/quicktest/harness.py -Dcrystalgui.paint.idleSkip=false -Xlog:gc --mode=cgui-gallery --rhi=vulkan
 
--D, -X and agents go to the JVM, everything else to the harness. A -P (cgExample, harness.assetRoots,
-harness.extraClasspath) goes to Gradle and builds: what it changes stays until the next build. Without --build it runs what the last Gradle build of any
-kind left, and says so where a source file is newer. It reads a copy of the build, as runHarness does, so a build
-beside it breaks neither. --downlevel still needs runHarness (-Pharness.downlevel).
+-D, -X and agents go to the JVM, everything else to the harness. --build compiles with javac (fastbuild.py); Gradle
+runs the first time, after a build file changes, with --gradle, and for a -P (cgExample, harness.assetRoots,
+harness.extraClasspath), which stays until Gradle next builds. Without --build it runs what was last built, and says so
+where a source file is newer. It reads a copy of the build, as runHarness does, so a build beside it breaks neither.
+--downlevel still needs runHarness (-Pharness.downlevel).
 """
 import contextlib
 import json
@@ -20,6 +22,10 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import fastbuild  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 LAUNCH = ROOT / "build" / "harness-launch.json"
 COPIES = ROOT / "build" / "run-copies"
@@ -28,7 +34,7 @@ TABLE = ROOT / ".gradle" / "output-locks.txt"
 
 def build(properties):
     wrapper = str(ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew"))
-    done = subprocess.run([wrapper, "-q", "--console=plain", "--no-configuration-cache", "-I",
+    done = subprocess.run([wrapper, "-q", "--console=plain", "-I",
                            str(ROOT / "tools/quicktest/harness.gradle"), ":gl-debug-harness:writeHarnessLaunch", *properties], cwd=ROOT)
     if done.returncode:
         sys.exit("harness: the build failed")
@@ -37,7 +43,7 @@ def build(properties):
 def stale(classpath):
     """Whether a Java source is newer than everything built for the run."""
     built = 0.0
-    for entry in classpath:
+    for entry in [*classpath, str(fastbuild.FAST)]:
         path = Path(entry)
         if ROOT in path.parents and path.exists():
             files = path.rglob("*.class") if path.is_dir() else [path]
@@ -169,19 +175,33 @@ def copy(classpath, into):
 def main():
     args = sys.argv[1:]
     properties = [a for a in args if a.startswith("-P")]
-    built = "--build" in args or bool(properties)
-    if built or not LAUNCH.exists():
+    built = "--build" in args or "--gradle" in args or "--check" in args or bool(properties)
+    reason = None
+    if not LAUNCH.exists():
+        reason = "nothing is built yet"
+    elif built:
+        reason = "asked" if properties or "--gradle" in args else fastbuild.needs_gradle(str(LAUNCH))
+    if reason:
+        print(f"harness: building with Gradle ({reason})", flush=True)
         build(properties)
     launch = json.loads(LAUNCH.read_text(encoding="utf-8"))
+    if built and not reason:
+        try:
+            fastbuild.build(launch)
+        except fastbuild.Failed as failed:
+            sys.exit(f"harness: the build failed: {failed}")
+    if "--check" in args:
+        return
     if not built:
         newer = stale(launch["classpath"])
         if newer:
             print(f"harness: {os.path.relpath(newer, ROOT)} is newer than the build; --build to include it")
     jvm = [a for a in args if a.startswith(("-D", "-X", "-javaagent", "-agentlib"))]
-    rest = [a for a in args if a != "--build" and a not in jvm and a not in properties]
+    rest = [a for a in args if a not in ("--build", "--gradle") and a not in jvm and a not in properties]
     into = COPIES / f"instant-{int(time.time() * 1000):x}"
     with reading(launch["classpath"]):
-        classpath = os.pathsep.join(copy(launch["classpath"], into)).replace("\\", "/")
+        entries = copy(launch["classpath"], into)
+        classpath = os.pathsep.join(fastbuild.ahead(str(LAUNCH), launch, into) + entries).replace("\\", "/")
         options = own_copies(launch["jvmArgs"], jvm, into)
     # An argument file: the classpath alone is longer than Windows lets a command be
     with tempfile.NamedTemporaryFile("w", suffix=".args", delete=False, encoding="utf-8") as listed:

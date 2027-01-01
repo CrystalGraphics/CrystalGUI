@@ -103,12 +103,14 @@ gives you a real GL surface. What it cannot see is anything that crosses the loa
 
 ```bash
 python -I tools/quicktest/harness.py --build --mode=cgui-gallery            # start here: builds, then launches
-python -I tools/quicktest/harness.py --mode=cgui-gallery --rhi=vulkan       # no Java changed: no Gradle at all
+python -I tools/quicktest/harness.py --mode=cgui-gallery --rhi=vulkan       # no Java changed: what is built
+python -I tools/quicktest/harness.py --check                                # does it compile? use this, not Gradle
 python -I tools/quicktest/harness.py --list                                 # all scenes
 ```
 
-**Launch with `harness.py`, not `runHarness`.** Assets hot reload from the source folders with no build; `--build` is
-for Java changes. Flags and the one thing still needing Gradle: `gl-debug-harness/AGENTS.md`.
+**Launch with `harness.py`, not `runHarness`, and check a compile with `--check`, not `gradlew compileJava`.** A Gradle
+build takes minutes and slows every other session; these compile only what changed. Assets hot reload from the source
+folders with no build; `--build` is for Java changes. Flags and the one thing still needing Gradle: `gl-debug-harness/AGENTS.md`.
 
 The harness is LWJGL 3 and GLFW; `--rhi=gl|vulkan` picks the device, `gl` by default —
 `gl-debug-harness/AGENTS.md` § *`--rhi`*.
