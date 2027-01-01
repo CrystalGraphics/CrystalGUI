@@ -2,6 +2,7 @@ package com.crystalgui.workbench.editor;
 
 import com.crystalgui.workbench.preview.FilePreview;
 import com.crystalgui.workbench.preview.PictureHover;
+import com.crystalgui.workbench.preview.PreviewLayout;
 import com.crystalgui.workbench.preview.PreviewSplit;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.BytesDocumentModel;
@@ -132,7 +133,10 @@ public final class TextFileKind {
                     WorkbenchSettings.applyTo(workbench, created);
                     workbench.textEditorMade(created, document.resource());
                     TextEditorView text = new TextEditorView(created);
-                    return preview == null ? text : new PreviewSplit(text, preview, WorkbenchSettings.previewLayout(workbench),
+                    // An empty file, such as one just made, has nothing to preview: it opens in the editor
+                    PreviewLayout opensAs = model.buffer().length() == 0
+                            ? PreviewLayout.TEXT : WorkbenchSettings.previewLayout(workbench);
+                    return preview == null ? text : new PreviewSplit(text, preview, opensAs,
                             chosen -> WorkbenchSettings.keepPreviewLayout(workbench, chosen),
                             WorkbenchSettings.previewBelow(workbench), below -> WorkbenchSettings.keepPreviewBelow(workbench, below));
                 });
