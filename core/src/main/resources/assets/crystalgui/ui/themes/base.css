@@ -844,10 +844,15 @@ theme {
 
     /* Windows */
     --window-glass: var(--glass);
-    /* Crystal's windows are square, with no line or shadow */
+    /* Crystal's windows are square. Windows 11's shadow: deep under the focused window, about 60% of it under the rest, each
+       with a hairline edge so two dark windows stay apart */
     --window-radius: 0;
     --window-outline: none;
-    --window-shadow: none;
+    --window-edge: light-dark(#0000002E, #FFFFFF1F);
+    --window-shadow: 0 0 0 1px var(--window-edge), 0 2px 14px light-dark(#00000033, #00000073),
+            0 18px 44px light-dark(#0000005C, #000000A6);
+    --window-shadow-inactive: 0 0 0 1px var(--window-edge), 0 1px 8px light-dark(#0000001F, #00000045),
+            0 11px 26px light-dark(#00000037, #00000064);
     --window-title-height: 40px;
     --window-bg: var(--surface-panel);
     --window-fg: var(--fg);

@@ -1195,6 +1195,7 @@ Islands Dark's own colours.
 | `--window-close-motion` | `var(--motion-leave)` | base.css |
 | `--window-control-hover-bg` | `rgb(from var(--fg) r g b / 14%)` | base.css |
 | `--window-control-hover-fg` | `var(--fg)` | base.css |
+| `--window-edge` | `light-dark(#0000002E, #FFFFFF1F)` | base.css |
 | `--window-fg` | `var(--fg)` | base.css |
 | `--window-glass` | `var(--glass)` | base.css |
 | `--window-glass-tint` | `light-dark(rgb(from var(--surface-base) r g b / 65%), rgb(from var(--surface-panel) r g b / 40%))` | base.css |
@@ -1216,7 +1217,8 @@ Islands Dark's own colours.
 | `--window-outline` | `none` | base.css |
 | `--window-radius` | `0` | base.css |
 | `--window-restore-motion` | `450ms cubic-bezier(0.3, 0, 0.15, 1)` | base.css |
-| `--window-shadow` | `none` | base.css |
+| `--window-shadow` | `0 0 0 1px var(--window-edge), 0 2px 14px light-dark(#00000033, #00000073), 0 18px 44px light-dark(#0000005C, #000000A6)` | base.css |
+| `--window-shadow-inactive` | `0 0 0 1px var(--window-edge), 0 1px 8px light-dark(#0000001F, #00000045), 0 11px 26px light-dark(#00000037, #00000064)` | base.css |
 | `--window-title-active-fg` | `var(--fg)` | base.css |
 | `--window-title-bg` | `var(--surface-base)` | base.css |
 | `--window-title-glass-tint` | `light-dark(#FFFFFF1C, rgb(from var(--fg) r g b / 11%))` | base.css |
