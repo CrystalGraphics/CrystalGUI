@@ -253,7 +253,7 @@ theme {
     --dialog-title-fg: var(--fg);
     --dialog-backdrop: light-dark(#00000040, #00000080);
     --dialog-radius: var(--window-radius);
-    --dialog-shadow: var(--shadow-popup);
+    --dialog-shadow: var(--window-shadow);
     /* What a click a modal refused sounds like: system-alert, none, or a sound of yours in quotes */
     --dialog-blocked-sound: system-alert;
     --dialog-glass: none;
@@ -273,7 +273,7 @@ theme {
     /* Without the fallback, for a surface that gives its own: the projects window */
     --confirmation-glass-filter: blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint));
     --confirmation-glass-tint: rgb(from var(--surface-base) r g b / 78%);
-    --confirmation-shadow: var(--menu-shadow);
+    --confirmation-shadow: var(--window-shadow);
     --confirmation-fg: var(--fg);
     /* See-through, so its edge reads light over a white page as over a dark one */
     --confirmation-border: rgb(from var(--fg) r g b / 25%);
@@ -858,8 +858,8 @@ theme {
     --window-outline: none;
     --window-edge: light-dark(#0000002E, #FFFFFF1F);
     /* The edge's line is an inactive window's. The focused one keeps its layer, clear, so the line fades between them */
-    --window-shadow: 0 0 0 1px transparent, 0 2px 14px light-dark(#00000033, #00000073),
-            0 18px 44px light-dark(#0000005C, #000000A6);
+    --window-shadow: 0 0 0 1px transparent, 0 2px 14px light-dark(#00000033, #00000086),
+            0 8px 28px 2px light-dark(#0000005C, #000000C0);
     --window-shadow-inactive: 0 0 0 1px var(--window-edge), 0 1px 8px light-dark(#0000001F, #00000045),
             0 11px 26px light-dark(#00000037, #00000064);
     --window-title-height: 40px;

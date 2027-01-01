@@ -349,7 +349,7 @@ Islands Dark's own colours.
 | `--confirmation-glass-filter` | `blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint))` | base.css |
 | `--confirmation-glass-tint` | `rgb(from var(--surface-base) r g b / 78%)` | base.css |
 | `--confirmation-location-fg` | `rgb(from var(--fg) r g b / 60%)` | base.css |
-| `--confirmation-shadow` | `var(--menu-shadow)` | base.css |
+| `--confirmation-shadow` | `var(--window-shadow)` | base.css |
 | `--confirmation-wide-glass` | `blur(30px) saturate(1.6) tint(var(--confirmation-wide-glass-tint)) fallback(var(--surface-base))` | base.css |
 | `--confirmation-wide-glass-tint` | `rgb(from var(--surface-base) r g b / 82%)` | base.css |
 | `--decoration-added` | `#81B88B` | base.css |
@@ -380,7 +380,7 @@ Islands Dark's own colours.
 | `--dialog-pulse-border` | `var(--accent)` | base.css |
 | `--dialog-pulse-glow` | `rgb(from var(--dialog-pulse-border) r g b / 65%)` | base.css |
 | `--dialog-radius` | `var(--window-radius)` | base.css |
-| `--dialog-shadow` | `var(--shadow-popup)` | base.css |
+| `--dialog-shadow` | `var(--window-shadow)` | base.css |
 | `--dialog-title-bg` | `var(--surface-base)` | base.css |
 | `--dialog-title-fg` | `var(--fg)` | base.css |
 | `--diff-added-bg` | `light-dark(#2DA44E26, #2EA04326)` | base.css |
@@ -1223,7 +1223,7 @@ Islands Dark's own colours.
 | `--window-outline` | `none` | base.css |
 | `--window-radius` | `var(--radius-card)` | base.css |
 | `--window-restore-motion` | `450ms cubic-bezier(0.3, 0, 0.15, 1)` | base.css |
-| `--window-shadow` | `0 0 0 1px transparent, 0 2px 14px light-dark(#00000033, #00000073), 0 18px 44px light-dark(#0000005C, #000000A6)` | base.css |
+| `--window-shadow` | `0 0 0 1px transparent, 0 2px 14px light-dark(#00000033, #00000086), 0 8px 28px 2px light-dark(#0000005C, #000000C0)` | base.css |
 | `--window-shadow-inactive` | `0 0 0 1px var(--window-edge), 0 1px 8px light-dark(#0000001F, #00000045), 0 11px 26px light-dark(#00000037, #00000064)` | base.css |
 | `--window-title-active-fg` | `var(--fg)` | base.css |
 | `--window-title-bg` | `var(--surface-base)` | base.css |
