@@ -31,8 +31,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What painting loads before the first frame, each off the render thread: the default font, then the shipped icons and
- * the stylesheets' glyphs. A load task's step, waiting a frame at a time; the GPU half is the desktop's rehearsal.
+ * What painting loads before the first frame: the default font, then the shipped icons and the stylesheets' glyphs,
+ * those two off the render thread. A load task's step, waiting a frame at a time; the GPU half is the desktop's rehearsal.
  *
  * <pre>{@code
  * plan.task("crystalgui:paint").render(UiPaintWarmup.preload(UiScale.desktop())).start();   // CgUiClientLifecycle.onLoad
@@ -47,8 +47,11 @@ import java.util.Set;
 public final class UiPaintWarmup implements CgLoadStep {
 
 
-    /** How long a warm waits for the sheets' families at most, so a font that never settles cannot hold the loading screen. */
-    static final long GLYPH_WAIT_NANOS = 5_000_000_000L;
+    /**
+     * How long a warm waits for the sheets' families at most, so a font that never settles cannot hold the loading
+     * screen. A host that would rather show the desktop sooner sets 0: the warm carries on behind it.
+     */
+    static final long GLYPH_WAIT_NANOS = Long.getLong("crystalgui.paint.glyphWaitMillis", 5_000L) * 1_000_000L;
 
     /**
      * The face anything drawing text without the cascade gets: {@code StylePropertyRegistry.FONT_FAMILY}'s order, so
@@ -59,8 +62,6 @@ public final class UiPaintWarmup implements CgLoadStep {
     @Nullable
     private static volatile CgFont defaultFont;
 
-    @Nullable
-    private CgJob<CgFont> font;
     @Nullable
     private CgJob<?> glyphs;
     private long glyphsDeadline;
@@ -82,20 +83,15 @@ public final class UiPaintWarmup implements CgLoadStep {
 
     @Override
     public boolean step(CgLoadTask task) {
-        if (font == null) {
-            font = CgJob.lane(CgJobLane.BACKGROUND).named("cgui default font").run(UiPaintWarmup::defaultFont);
-        }
-        if (!font.isDone()) {
-            task.nextFrame();
-            return false;
-        }
         if (glyphsDeadline == 0L) {
+            // Here, not on a job: it takes a few ms, and as a job it waited up to 1.8 s behind other loading
+            defaultFont();
             preloadIcons();
             glyphs = warmGlyphs(uiScale);
             glyphsDeadline = System.nanoTime() + GLYPH_WAIT_NANOS;
             task.progress(0.5f);
         }
-        if (glyphs != null && !glyphs.isDone() && System.nanoTime() <= glyphsDeadline) {
+        if (glyphs != null && !glyphs.isDone() && System.nanoTime() < glyphsDeadline) {
             task.nextFrame();
             return false;
         }
@@ -201,7 +197,7 @@ public final class UiPaintWarmup implements CgLoadStep {
             for (int cssPx : cssSizes) effective[next++] = Math.round(cssPx * uiScale);
 
             // Resolving a family opens its files in FreeType, at every size: the cache is keyed by size.
-            return CgJob.lane(CgJobLane.BACKGROUND).named("cgui glyph warm").run(() -> {
+            return CgJob.lane(CgJobLane.LATENCY).named("cgui glyph warm").run(() -> {
                 try {
                     for (List<String> stack : families) {
                         CgFontFamily family = null;
