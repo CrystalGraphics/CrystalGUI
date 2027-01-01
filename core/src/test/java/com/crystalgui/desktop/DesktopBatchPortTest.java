@@ -363,6 +363,30 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
      * placed, so the misplacement became an invisible frame instead of a visible one and every test that
      * settled for a couple of frames went green.</p>
      */
+    /** As an OS's: it leaves its window, keeps its width past the edge and is still there to be pressed. */
+    @Test
+    public void anOwnedDialogDragsOutOfItsWindow() {
+        ColumnBoxes.remove(document);
+        WindowFrame frame = open("Owner");
+        frame.moveTo(300, 200).resizeTo(300, 200);
+        Dialog dialog = new Dialog("Owned");
+        frame.attachOwned(dialog);
+        dialog.show();
+        frame();
+        float width = boxOf(dialog).width();
+
+        dialog.moveTo(-200, 40);
+        frame();
+        frame();
+
+        Box self = boxOf(dialog);
+        assertEquals("still held against its window", -200f, self.x(), 0.5f);
+        assertEquals("squeezed by its window's edge", width, self.width(), 0.5f);
+        move(self.worldX() + 4f, self.worldY() + 4f);
+        frame();
+        assertTrue("nothing to press outside the window", partOf(document.input().hoverTarget(), dialog));
+    }
+
     @Test
     public void anOwnedModalIsCentredOnItsWindowOnTheFirstFrame() {
         ColumnBoxes.remove(document);

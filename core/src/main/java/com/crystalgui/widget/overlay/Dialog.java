@@ -814,6 +814,7 @@ public class Dialog extends UIElement {
      */
     public Dialog moveTo(float left, float top) {
         placed = true;
+        keepWidth();
         applyPosition(left, top);
         return this;
     }
@@ -1041,6 +1042,7 @@ public class Dialog extends UIElement {
 
         dragStartLeft = posLeft;
         dragStartTop = posTop;
+        keepWidth();
 
         // Positional drag, zero threshold: a window must track the very first pixel, and there is no
         // competing click interpretation on a title bar to protect.
@@ -1053,7 +1055,7 @@ public class Dialog extends UIElement {
     }
 
     /**
-     * Writes the position, clamped so a caption's worth stays inside the containing block.
+     * Writes the position, clamped so a caption's worth stays inside the work area.
      *
      * <p>Clamping is ours — no spec covers it, because the web has no movable window. It matches what
      * OS window managers do, and the alternative (proportional re-anchoring) can drift a window
@@ -1067,6 +1069,14 @@ public class Dialog extends UIElement {
      * writes. Keeping the two consistent means one rule covers both: user-driven geometry is inline,
      * so an author's {@code !important} still wins.</p>
      */
+    /** A moved box as wide as it was: left to itself, one pushed past its container's edge wraps narrower. */
+    private void keepWidth() {
+        Box self = box();
+        if (self == null || self.width() <= 0f) return;
+        float width = self.width();
+        StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.width(width));
+    }
+
     private void applyPosition(float left, float top) {
         // THE CONTAINING BLOCK IS THE BOX'S HOST, and asking the box is what makes that true for every
         // case at once: a free dialog is hosted where `promoteIfFree` put it -- a desktop's overlay
@@ -1091,17 +1101,30 @@ public class Dialog extends UIElement {
         // before its first layout would otherwise be pinned to the corner and stay there, which is
         // the shape the standing row warns about -- "zero-sized" and "never laid out" are different
         // facts and only one of them is a constraint.
-        if (containerBox != null && self != null && self.width() > 0f && caption > 0f
-                && containerBox.width() > 0f && containerBox.height() > 0f) {
+        // Where it may be dragged: the work area, whoever hosts it. An owned dialog leaves its window as an OS's
+        // does, and still moves, stacks and closes with it
+        Box area = containerBox;
+        float areaX = 0f;
+        float areaY = 0f;
+        UIDocument document = document();
+        Box work = owned && document != null ? document.workArea().box() : null;
+        if (work != null && containerBox != null) {
+            Vector2f at = Box.originIn(containerBox, work);
+            area = work;
+            areaX = at.x;
+            areaY = at.y;
+        }
+        if (area != null && self != null && self.width() > 0f && caption > 0f
+                && area.width() > 0f && area.height() > 0f) {
             // A CAPTION'S WORTH STAYS, which is a window's rule and not a dialog's own -- so it is
             // WindowClamp's, stated once for both. Fully inside was the obvious rule and the wrong one:
             // a dialog wider than the panel it covers could not be pushed aside to read what is under
             // its right-hand half, because the only way to do that is to let its left overhang.
-            clampedLeft = WindowClamp.left(left, self.width(), containerBox.width(), caption);
+            clampedLeft = WindowClamp.left(left + areaX, self.width(), area.width(), caption) - areaX;
             // NEVER the moving exception. That headroom exists so a dragged caption can reach the top
             // edge and trigger a snap zone; a dialog has none to reach, so letting its title bar leave
             // the top would only make it undraggable.
-            clampedTop = WindowClamp.top(top, containerBox.height(), caption, false);
+            clampedTop = WindowClamp.top(top + areaY, area.height(), caption, false) - areaY;
         }
         final float writtenLeft = clampedLeft;
         final float writtenTop = clampedTop;
