@@ -502,7 +502,7 @@ public class UILinkCard extends UIElement {
         stop();
         if (fresh) {
             // The channel's picture comes after the rest: a card taken down in between still lacks it
-            channelPicture(load);
+            if (found.authorPicture().isEmpty()) channelPicture(load);
             return;
         }
         if (WebLink.of(CgWeb.address(href)) == null) return;
@@ -533,6 +533,7 @@ public class UILinkCard extends UIElement {
                 String known = RememberedPreviews.icon(YOUTUBE);
                 answer = keepingPicture(answer);
                 answered(answer.withIcon(known != null ? known : found.icon()));
+                // Re-read each time, as a page is: a channel's new picture has a new address
                 channelPicture(mine);
                 if (!RememberedPreviews.iconChecked(YOUTUBE)) siteIcon(YOUTUBE, mine);
             }, () -> readPage(from, mine));
@@ -572,7 +573,7 @@ public class UILinkCard extends UIElement {
 
     private void channelPicture(int mine) {
         String page = found.authorPage();
-        if (!found.authorPicture().isEmpty() || !page.startsWith("https://www.youtube.com/")) return;
+        if (!page.startsWith("https://www.youtube.com/")) return;
         read(page, mine, html -> CgJob.run(() -> LinkPreview.page(html, page).picture()).then(face -> {
             if (mine != load || face.isEmpty()) return;
             LinkPreview with = found.withAuthorPicture(face);
