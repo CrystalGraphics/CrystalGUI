@@ -63,6 +63,7 @@ dialog {
         justify-content: space-between;
         align-items: center;
         padding-left: 12px;
+        border-radius: var(--dialog-radius) var(--dialog-radius) 0 0;
         background: var(--dialog-title-bg);
         color: var(--dialog-title-fg);
         cursor: default;
@@ -84,7 +85,8 @@ dialog {
             align-self: stretch;
             box-sizing: border-box;
             padding: 4px 8px;
-            border-radius: 0;
+            /* It is in the dialog's corner, so its hover fill follows it */
+            border-radius: 0 var(--dialog-radius) 0 0;
             background: transparent;
             overlay: icon("crystalgui:actions/close");
             overlay-origin: content-box;
@@ -108,6 +110,7 @@ dialog {
         display: flex;
         flex-direction: column;
         padding: 12px;
+        border-radius: 0 0 var(--dialog-radius) var(--dialog-radius);
         /* None along the top, where the title bar already ends */
         outline: var(--border-width) solid var(--dialog-edge);
         outline-offset: 0 -2px -2px -2px;

@@ -265,6 +265,15 @@ window:state(page-glass) {
     overlay: icon("crystalgui:actions/close");
 }
 
+/* It is in the window's corner, so its hover fill follows it */
+.window-controls > .window-close {
+    border-radius: 0 var(--window-radius) 0 0;
+
+    window:is(:state(maximized), :state(fullscreen), :state(immersive)) & {
+        border-radius: 0;
+    }
+}
+
 .window-action:hover,
 .window-action:state(on) {
     background-color: var(--hover-bg);
