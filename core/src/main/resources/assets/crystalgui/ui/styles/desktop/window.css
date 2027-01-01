@@ -266,10 +266,8 @@ window:state(page-glass) {
     overlay: icon("crystalgui:actions/close");
 }
 
-/* It is in the window's corner, so its hover fill follows it. Its cross sits over the activity bar's icons */
+/* It is in the window's corner, so its hover fill follows it */
 .window-controls > .window-close {
-    padding-left: calc(var(--window-control-width) - var(--activity-bar-width) / 2 - 10px);
-    padding-right: calc(var(--activity-bar-width) / 2 - 10px);
     border-radius: 0 var(--window-radius) 0 0;
 
     window:is(:state(maximized), :state(fullscreen), :state(immersive)) & {

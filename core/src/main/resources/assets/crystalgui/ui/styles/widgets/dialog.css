@@ -28,15 +28,25 @@ dialog {
     box-shadow: var(--dialog-rest-shadow);
     color: var(--dialog-fg);
     cursor: auto;
+    /* It arrives and leaves as a window does (desktop/window-motion.css) */
     opacity: 0;
-    transform: scale(1);
-    transition: transform var(--motion-move-fast),
+    transform: scale(0.95);
+    transition: transform var(--window-close-motion),
                 outline-color var(--motion-fade-fast),
-                opacity var(--motion-fade),
-                display var(--motion-fade) allow-discrete;
+                opacity var(--window-close-motion),
+                display var(--window-close-motion) allow-discrete;
 
     &:state(shown) {
         opacity: 1;
+        transform: scale(1);
+        transition: transform var(--window-open-motion),
+                    outline-color var(--motion-fade-fast),
+                    opacity var(--motion-fade-fast),
+                    display var(--window-open-motion) allow-discrete;
+    }
+
+    &:state(closing) {
+        transform: scale(0.8);
     }
 
     &:state(pulse) {

@@ -26623,6 +26623,7 @@ com/crystalgui/widget/overlay/Dialog
   field public,static,final BACKDROP_CLASS Ljava/lang/String;
   field public,static,final CLOSE_CLASS Ljava/lang/String;
   field public,static,final CLOSE_REQUESTED Lcom/crystalgui/ui/contract/Event;
+  field public,static,final CLOSING_STATE Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FLOATING_CLASS Ljava/lang/String;

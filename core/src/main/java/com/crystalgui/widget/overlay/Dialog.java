@@ -132,6 +132,9 @@ public class Dialog extends UIElement {
      */
     public static final String OPEN_STATE = "shown";
 
+    /** From a close until the next show: a sheet's way to leave differently from how it arrives. */
+    public static final String CLOSING_STATE = "closing";
+
     /** {@code :state(pulse)}, on a modal once a click was swallowed by it: the sheet's pulse plays under it. */
     public static final String PULSE_STATE = "pulse";
 
@@ -666,8 +669,14 @@ public class Dialog extends UIElement {
         boolean showing = open && presented;
         // A CLASS as well as the display write, because a stylesheet cannot see an IMPORTANT-origin
         // layout value. @see #OPEN_STATE
-        if (showing) revealAfterLayout();
-        else setState(OPEN_STATE, false);
+        if (showing) {
+            // While it still has no box, so nothing moves from how it left
+            setState(CLOSING_STATE, false);
+            revealAfterLayout();
+        } else if (hasState(OPEN_STATE)) {
+            setState(CLOSING_STATE, true);
+            setState(OPEN_STATE, false);
+        }
 
         // UNHITTABLE THE MOMENT IT STOPS SHOWING, which `display: none` used to do on its own and no
         // longer does: the sheet's fade names `display` in its transition list, so the box stays laid
