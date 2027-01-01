@@ -105,6 +105,8 @@ public final class CgUiImagePainter {
     /** One handle a path, whatever pictures cut it; released by {@link #forgetResources}. */
     private static final Map<String, CgImage> IMAGES = new ConcurrentHashMap<>();
     private static final Map<CgUiImage.Sheet, CgBrush> SHEETS = new ConcurrentHashMap<>();
+    /** One a path, replaced when the file is saved over. Threads: concurrent. */
+    private static final Map<String, Thumb> THUMBNAILS = new ConcurrentHashMap<>();
     /** Weak, so a set of arguments no style holds any more is forgotten: a value brings neither its key nor itself. */
     private static final Map<CgUiImage.Material, MaterialBrush> MATERIALS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -143,6 +145,10 @@ public final class CgUiImagePainter {
         MaterialArguments.forget();
         IMAGES.values().removeIf(image -> {
             image.release();
+            return true;
+        });
+        THUMBNAILS.values().removeIf(thumb -> {
+            thumb.image.release();
             return true;
         });
         SHEETS.clear();
@@ -410,6 +416,13 @@ public final class CgUiImagePainter {
             }
             case CgUiImage.Picture p -> picture(canvas, p, rendering, x, y, width, height,
                     CgColor.multiplyArgb(CgColor.multiplyArgb(p.tint(), color), pictureTint), radii, border);
+            case CgUiImage.Thumbnail t -> {
+                if (!thumbnail(canvas, t, x, y, width, height, color, pictureTint, radii)) {
+                    paint(ctx, t.otherwise(), x, y, width, height, color, pictureTint, rendering, radii, border);
+                } else {
+                    borderOnly(canvas, x, y, width, height, radii, border);
+                }
+            }
             case CgUiImage.Tiled t -> {
                 tiled(canvas, t, rendering, x, y, width, height,
                         CgColor.multiplyArgb(color, pictureTint), radii);
@@ -876,6 +889,54 @@ public final class CgUiImagePainter {
         if (x == CgUiImage.Repeat.REPEAT && y == CgUiImage.Repeat.STRETCH) return CgTiling.REPEAT_X;
         if (x == CgUiImage.Repeat.STRETCH && y == CgUiImage.Repeat.REPEAT) return CgTiling.REPEAT_Y;
         return tiling(x, x);
+    }
+
+    /** Draws {@code t}'s picture; false while there is none to draw yet. */
+    private static boolean thumbnail(CgCanvas canvas, CgUiImage.Thumbnail t, float x, float y, float w, float h,
+                                     int color, int tint, @Nullable CgCornerRadii radii) {
+        if (CgTextMaterials.vector(t.path())) {
+            SvgPicture svg = SvgPicture.of(t.path());
+            if (svg == null) {
+                if (SvgPicture.loading(t.path())) canvas.loading();
+                return false;
+            }
+            canvas.image(CgBrush.svg(svg).color(color).tint(tint), x, y, w, h);
+            return true;
+        }
+        Thumb thumb = THUMBNAILS.get(t.path());
+        if (thumb == null || thumb.modified < t.modified()) {
+            // Released first: a handle still held would answer with the old file
+            if (thumb != null) thumb.image.release();
+            thumb = new Thumb(CgImages.of(t.path()), t.modified());
+            THUMBNAILS.put(t.path(), thumb);
+        }
+        CgImage image = thumb.image;
+        int wide = image.width(), tall = image.height();
+        if (wide <= 0 || tall <= 0) {
+            if (image.error() == null) canvas.loading();
+            return false;
+        }
+        int side = Math.min(wide, tall);
+        if (thumb.brush == null) {
+            thumb.brush = CgBrush.image(image).region((wide - side) / 2, (tall - side) / 2, side, side);
+        }
+        shape(canvas.box(x, y, w, h).tint(tint).fill(thumb.brush), radii, null).draw();
+        // The size the canvas asked for, to know whether that drew
+        float scale = Math.max(w, h) * canvas.deviceScale() / side;
+        CgImage drawn = image.sized(wide * scale, tall * scale);
+        return drawn.loaded() || drawn.standIn() != null;
+    }
+
+    private static final class Thumb {
+        final CgImage image;
+        final long modified;
+        @Nullable
+        CgBrush brush;
+
+        Thumb(CgImage image, long modified) {
+            this.image = image;
+            this.modified = modified;
+        }
     }
 
     private static Picture resolve(CgUiImage.Picture p) {

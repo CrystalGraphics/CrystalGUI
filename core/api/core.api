@@ -11617,6 +11617,7 @@ com/crystalgui/render/image/CgUiImage
   method public,static percent (F)Ljava/lang/String;
   method public,static quote (Ljava/lang/String;)Ljava/lang/String;
   method public,static svg (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage$Icon;
+  method public,static thumbnail (Ljava/lang/String;JLcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/render/image/CgUiImage$Thumbnail;
 com/crystalgui/render/image/CgUiImage$Change
   access public,final,record
   extends java/lang/Record
@@ -11948,6 +11949,18 @@ com/crystalgui/render/image/CgUiImage$Sheet
   method public element ()Ljava/lang/String;
   method public sheet ()Ljava/lang/String;
   method public sliceScale ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/render/image/CgUiImage$Thumbnail
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/render/image/CgUiImage
+  method public <init> (Ljava/lang/String;JLcom/crystalgui/render/image/CgUiImage;)V
+  method public css ()Ljava/lang/String;
+  method public modified ()J
+  method public otherwise ()Lcom/crystalgui/render/image/CgUiImage;
+  method public path ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -25318,6 +25331,7 @@ com/crystalgui/widget/display/SymbolIcon
   method public showPicture (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public,static classFor (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
+  field public,static,final THUMBNAIL_STATE Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Ljava/lang/String;
   method public,static stateFor (Lcom/crystalgui/text/lang/SymbolKind;)Ljava/lang/String;
 com/crystalgui/widget/display/TimelineAxis

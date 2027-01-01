@@ -1,7 +1,7 @@
 /* Symbol icon: what kind of name something is in code, such as a class or a method. Lists, tabs and trees share it.
  *
  *   symbolicon              :state(method), :state(enum-member)... one for each kind, and :state(abstract).
- *                           :state(picture) for a file's own icon
+ *                           :state(picture) for a file's own icon, :state(thumbnail) for a picture showing itself
  *     ::part(static-mark)   drawn over the picture
  *     ::part(final-mark)
  *     ::part(runnable-mark)
@@ -18,6 +18,14 @@ symbolicon,
     width: 24px;
     height: 24px;
     margin-right: 8px;
+}
+
+/* A picture showing itself: smaller, as a line icon's drawing is, with its margins making up the box */
+symbolicon:state(thumbnail) {
+    width: 18px;
+    height: 18px;
+    margin: 3px 11px 3px 3px;
+    border-radius: var(--radius-small);
 }
 
 /* On a confirmation's tile: larger, and no room left for a label beside it. Here, as this sheet's layer wins */

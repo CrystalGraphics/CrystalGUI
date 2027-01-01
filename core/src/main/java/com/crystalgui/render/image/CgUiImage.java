@@ -39,7 +39,8 @@ import dev.vfyjxf.taffy.style.CalcExpression;
  */
 public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiImage.Gradient, CgUiImage.Grid,
         CgUiImage.Picture, CgUiImage.Sheet, CgUiImage.Icon, CgUiImage.Mark, CgUiImage.Painted, CgUiImage.Paint,
-        CgUiImage.CrossFade, CgUiImage.Change, CgUiImage.Layers, CgUiImage.Material, CgUiImage.ImageSet, CgUiImage.Tiled {
+        CgUiImage.CrossFade, CgUiImage.Change, CgUiImage.Layers, CgUiImage.Material, CgUiImage.ImageSet, CgUiImage.Tiled,
+        CgUiImage.Thumbnail {
 
     /** CSS's {@code none}. */
     None NONE = None.NONE;
@@ -90,6 +91,26 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         return new Icon(path, false, 0xFFFFFFFF, false, 0f, null);
     }
 
+    /**
+     * A picture file on this computer as its own small icon, drawing {@code otherwise} until it has decoded, or if it
+     * cannot. Set from Java; it has no CSS.
+     *
+     * <pre>{@code
+     * long saved = Files.getLastModifiedTime(file).toMillis();
+     * element.generalStyle(g -> g.background(CgUiImage.thumbnail(file.toString(), saved, CgUiImage.findIcon(icon))));
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Cropped square from the middle, rounded by the element's corners, and decoded no larger than drawn. An
+     *       SVG is drawn whole.</li>
+     *   <li>Pass the file's modified time: a later one reads the file again.</li>
+     *   <li>{@code image-animation: stopped} holds an animated one on its first frame.</li>
+     * </ul>
+     */
+    static Thumbnail thumbnail(String path, long modified, CgUiImage otherwise) {
+        return new Thumbnail(path, modified, otherwise);
+    }
+
     static Mark mark(CgUiMark mark) {
         return new Mark(mark);
     }
@@ -136,6 +157,14 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         @Override
         public String css() {
             return "none";
+        }
+    }
+
+    /** {@link #thumbnail}. */
+    record Thumbnail(String path, long modified, CgUiImage otherwise) implements CgUiImage {
+        @Override
+        public String css() {
+            throw new UnsupportedOperationException("a thumbnail is set from Java: it has no CSS");
         }
     }
 
