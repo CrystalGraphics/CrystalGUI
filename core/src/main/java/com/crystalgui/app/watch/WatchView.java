@@ -129,7 +129,10 @@ final class WatchView extends UIElement {
         quiet(skip, this::skip);
         quiet(upNext, () -> setState("narrow-side", !hasState("narrow-side")));
         UIElement byline = part("watch-byline");
-        byline.append(siteIcon, by, chip, skip, upNext);
+        // The channel over how it is watched, where a video page has its subscribers
+        UIElement who = part("watch-who");
+        who.append(by, chip);
+        byline.append(siteIcon, who, skip, upNext);
         now.append(title, byline);
 
         UIElement main = part("watch-main");
@@ -408,7 +411,10 @@ final class WatchView extends UIElement {
         boolean marked = playing != null && ref.kind() == CgMediaRef.Kind.YOUTUBE;
         say(by, author.isEmpty() ? site(ref) : marked ? author : author + " · " + site(ref));
         siteIcon.setDisplayed(marked);
-        if (marked) siteIcon.src().set("https://www.youtube.com/favicon.ico");
+        /* The channel's face; the site's where there is none */
+        String face = marked ? playing.authorPicture() : "";
+        siteIcon.setState("face", !face.isEmpty());
+        if (marked) siteIcon.src().set(face.isEmpty() ? "https://www.youtube.com/favicon.ico" : face);
         say(where, party == null ? "Watching alone"
                 : "Watching together · Screen " + (CgWatchParties.views().indexOf(party) + 1));
         skip.setText((party != null ? party.queued() : mine).isEmpty() ? "Stop" : "Skip");

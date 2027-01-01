@@ -9,8 +9,8 @@
  *       .watch-stage
  *         .watch-screen         the card: video.watch-video
  *         .watch-middle         .watch-card (.watch-card-title, -body, -buttons)
- *       .watch-now              .watch-title over .watch-byline (.watch-site-icon, .watch-by, .watch-chip (.watch-dot),
- *                               .watch-quiet)
+ *       .watch-now              .watch-title over .watch-byline (.watch-site-icon, .watch-who of .watch-by
+ *                               over .watch-chip (.watch-dot), .watch-quiet)
  *     .watch-side               .watch-heading (.watch-count), .watch-list of .watch-row (:state(shown))
  *                               and .watch-item (-backdrop > -glow, .watch-thumb, -name, -from)
  */
@@ -242,18 +242,35 @@
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    height: 28px;
+    height: 40px;
+}
+
+.watch-who {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 0;
+    flex-grow: 1;
+    gap: 2px;
 }
 
 .watch-site-icon {
     width: 16px;
     height: 16px;
     object-fit: contain;
+
+    &:state(face) {
+        width: 40px;
+        height: 40px;
+        margin-right: 4px;
+        border-radius: 50%;
+        overflow: hidden;
+        object-fit: cover;
+    }
 }
 
 .watch-by {
-    width: 0;
-    flex-grow: 1;
+    width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -266,9 +283,7 @@
     flex-direction: row;
     align-items: center;
     gap: 8px;
-    height: 28px;
-    padding-inline: 8px;
-    color: rgb(from var(--fg) r g b / 75%);
+    color: rgb(from var(--fg) r g b / 60%);
 
     /* A text takes its own size, not this one's */
     > text {
