@@ -150,6 +150,9 @@ a line still saying Shift after the keys had changed.
 
 ## Executing
 
+**Essential: build as fast as this machine allows. Never spawn another agent, subagent or workflow unless the user
+specifically tells you to**, however large the step. Speed comes from the rules below, never from skipping a proof.
+
 When the user says to start, invoke the `loop` skill (self-paced) with the plan as its prompt, and keep going until the
 plan is completely finished or they tell you to stop. A blocked step is noted and the next one taken; questions are
 decided, not waited on.
@@ -175,16 +178,43 @@ the step table and tell the user the workflow.
 2. **Write the whole batch before testing any of it.**
 3. **Test once a batch**, with one command naming every class it affects.
 4. **Long jobs run in the background** (native builds, tests, harness runs) while you write the next batch.
-5. **No subagents on shared files.**
-6. **Keep a live task list** the user can watch, and mark each step in the plan as its batch passes.
-7. **Commit each batch** that passed, by the user's commit rules.
-8. **Close once, at the end**: one harness or end-to-end run, `/rv`, the report.
+5. **Keep a live task list** the user can watch, and mark each step in the plan as its batch passes.
+6. **Commit each batch** that passed, by the user's commit rules.
+7. **Close once, at the end**: one harness or end-to-end run, `/rv`, the report.
 
 A step the plan marks as a risk is proven on its own before a batch leans on it. For a layout or UI bug, print the real
 layout boxes before changing anything: guessing from pictures costs run after run.
 
 *Here:* the eleven steps of a media engine's first two milestones went in a few batches, in a fraction of the time the
 user expected from one step at a time.
+
+### Execution rules
+
+**Never wait**
+- A build, test or run goes in the background while you write the next thing. No sleeping or polling loops.
+- Start your build beside others; never wait for another session's. A slower machine for a while is fine.
+- **Time a small slice before a long run.** A script that is too slow is fixed before it is run again.
+
+**Do it once**
+- **List what a step keeps, rewrites and deletes** before its first line. Replacing: the new code passes first, and the
+  old is deleted in the same step.
+- **Stuck is two fixes based on two different causes.** Then write it down and take the next step; no third guess.
+- **A correction fixes the whole kind of mistake**, everywhere it appears, not only the case pointed at.
+
+**Trust the result**
+- **Read the log before saying how a run ended.** An exit code of 0 can hide a crash.
+- In a shared checkout, check for others' edits, commit by exact path, and leave it compiling at every pause.
+- **Close with the user's own test list**: what to try, in order, with the program restarted for them.
+
+### In this repository
+
+CrystalGUI and CrystalGraphics; their `AGENTS.md` has the commands.
+
+- **Never Gradle** to build, test or run: `CrystalGraphics/tools/devbuild/`'s `tests.py` (name the classes),
+  `harness.py` and `mc.py`. Gradle only where they fail, and say so.
+- **`checkAllTargets` once**, only for finished work on a Minecraft host.
+- **Build against the harness, not Minecraft.** A game launch costs about 50 to 70 harness runs, so it waits for the
+  close.
 
 **The loop is a safety net, never the pace.** It only wakes you if you have stopped by mistake.
 
