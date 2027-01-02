@@ -3,6 +3,7 @@ package com.crystalgui.screen;
 import com.crystalgraphics.input.CgInputSurface;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.world.placement.CgPlacement;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.desktop.window.WindowChrome;
@@ -61,6 +62,7 @@ final class WorldFrame implements ApplicationFrame {
     private volatile float corners;
 
     private static final int MOST_PIXELS = 2560;
+    private static final long LONGEST_LEAVE_NANOS = 1_000_000_000L;
 
     private static final AtomicInteger UP = new AtomicInteger();
     /* The frame showing each application's document on a wall. Render thread */
@@ -167,7 +169,7 @@ final class WorldFrame implements ApplicationFrame {
                 build(kind);
                 shown = new CgDocumentContent(panel, cssWidth).relayouts();
             }
-            if (width == drawnAt) return;
+            if (width == drawnAt || closed) return;   // closing, its application is no longer this panel's to size
             drawnAt = width;
             document.showAt(width / (float) cssWidth);
         }
@@ -259,6 +261,7 @@ final class WorldFrame implements ApplicationFrame {
         document.keepThemed(window);
         panel.append(window);
         document.showPopupsIn(panel);
+        window.animator().playOpen();
     }
 
     private static Button action(String style, String tip, Runnable pressed) {
@@ -299,10 +302,24 @@ final class WorldFrame implements ApplicationFrame {
         if (!hidden) setShown(false);
     }
 
+    /* Minimised and restored with the window's own motions, which with no taskbar here are its close and open */
     private void setShown(boolean shown) {
         hidden = !shown;
         CgHostThread.RENDER.run(() -> {
-            if (component != null) component.visible(shown);
+            CgWidgetComponent on = component;
+            if (on == null) return;
+            if (shown) {
+                on.visible(true);
+                on.interactive(WorldDesktop.within(8, on.placement()));
+                if (framed != null) framed.animator().playRestore();
+            } else if (framed == null) {
+                on.visible(false);
+            } else {
+                on.interactive(0);
+                framed.animator().playMinimize(() -> {
+                    if (hidden) on.visible(false);
+                });
+            }
         });
         visible.accept(shown);
     }
@@ -320,7 +337,7 @@ final class WorldFrame implements ApplicationFrame {
         closed = true;
         UP.decrementAndGet();
         CgHostThread.RENDER.run(() -> {
-            if (component != null) component.remove();
+            if (component != null) goOut(component);
             component = null;
             // Placed again, its application is the newer frame's to size and to place sounds from
             if (STANDING.remove(document, this)) {
@@ -328,6 +345,29 @@ final class WorldFrame implements ApplicationFrame {
                 document.document().soundsAt(null);
                 document.document().fullscreen().elsewhere(null);
             }
+        });
+    }
+
+    /*
+     * Takes the panel down once its window has played off. Removed from the host's frame, never from inside the panel's
+     * own paint, and after a second regardless: a panel out of sight is not painted, and its motion never lands. Render
+     * thread.
+     */
+    private void goOut(CgWidgetComponent going) {
+        // Closed by its own button, the window has already played out
+        if (hidden || framed == null || framed.document() == null) {
+            going.remove();
+            return;
+        }
+        going.interactive(0);
+        boolean[] played = new boolean[1];
+        framed.animator().playLeave(() -> played[0] = true);   // holds at its end, until removed
+        long until = System.nanoTime() + LONGEST_LEAVE_NANOS;
+        Connection[] waiting = new Connection[1];
+        waiting[0] = CgUiScreen.onHostFrame(() -> {
+            if (!played[0] && System.nanoTime() < until) return;
+            waiting[0].disconnect();
+            going.remove();
         });
     }
 
