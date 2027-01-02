@@ -3,6 +3,7 @@ package com.crystalgui.screen;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import com.crystalgui.world.PanelContent;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.world.DesktopWall;
@@ -29,7 +30,6 @@ import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.viewport.CgUiViewport;
 import java.util.List;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -65,6 +65,14 @@ public final class WorldDesktop {
     private static final String FOLLOW_APP = "application.panelFollows", HOLD_APP = "application.panelInHand";
     private static final String FOLLOW = "desktop.wallFollows", IN_HAND = "desktop.wallInHand";
     private static final String TAKE = "desktop.takeFromWorld";
+    private static final String WINDOW_APP = "application.panelToWindow";
+    /* The World submenu of an application's menus, and of the desktop's; either is left out while it has no rows */
+    private static final MenuId APP_WORLD = MenuId.of("world/application")
+            .nestedIn(MenuId.TASKBAR_ENTRY, "World", "3_world", 10)
+            .nestedIn(MenuId.APPLICATION, "World", "3_world", 10)
+            .nestedIn(MenuId.WINDOW_SYSTEM, "World", "3_world", 10);
+    private static final MenuId DESKTOP_WORLD = MenuId.of("world/desktop")
+            .nestedIn(MenuId.DESKTOP_CONTEXT, "World", "3_world", 10);
     private static final float REACH = 8, HELD_WIDTH = 4.8f, APP_WIDTH = 3.2f;
 
     /* Render thread */
@@ -299,6 +307,12 @@ public final class WorldDesktop {
         });
     }
 
+    /* One application off its panel, back in a window. The shell's thread */
+    private static void toWindow(@Nullable ApplicationKind kind) {
+        Application app = panelOf(kind) == null ? null : placeable(kind);
+        if (app != null) CgUiScreen.desktop().applicationHost().present(app, Presentation.WINDOW);
+    }
+
     /* Every application on a panel, back in a window. The shell's thread */
     private static void bringBack() {
         Desktop desktop = CgUiScreen.desktop();
@@ -313,8 +327,7 @@ public final class WorldDesktop {
     /* A row in an application's menus, shown while it is on a panel */
     private static Command appRow(String id, String label, int order) {
         return Command.of(id, label)
-                .menu(MenuId.TASKBAR_ENTRY, "3_world", order)
-                .menu(MenuId.APPLICATION, "3_world", order)
+                .menu(APP_WORLD, "2_on", order)
                 .shownWhen(context -> panelOf(context.data().get(ApplicationKind.DATA_KEY)) != null);
     }
 
@@ -330,13 +343,13 @@ public final class WorldDesktop {
         Commands registry = Commands.process();
         if (registry.contains(PUT)) return;
         registry.register(Command.of(PUT_APP, "Put in World")
-                .menu(MenuId.TASKBAR_ENTRY, "3_world", 10)
-                .menu(MenuId.APPLICATION, "3_world", 10)
-                .menu(MenuId.WINDOW_SYSTEM, "3_world", 10)
+                .menu(APP_WORLD, "1_put", 10)
                 .run(context -> holdApp(context.data().get(ApplicationKind.DATA_KEY)))
                 .shownWhen(context -> placeable(context.data().get(ApplicationKind.DATA_KEY)) != null)
                 .enabledWhen(context -> CgPlacing.current() == null
                         && placeable(context.data().get(ApplicationKind.DATA_KEY)) != null));
+        registry.register(appRow(WINDOW_APP, "Show in a Window", 10)
+                .run(context -> toWindow(context.data().get(ApplicationKind.DATA_KEY))));
         registry.register(appRow(FOLLOW_APP, "Panel Follows Me", 20)
                 .run(context -> {
                     WorldFrame panel = panelOf(context.data().get(ApplicationKind.DATA_KEY));
@@ -356,34 +369,34 @@ public final class WorldDesktop {
                     return panel != null && panel.held();
                 }));
         registry.register(Command.of(FOLLOW, "Desktop Follows Me")
-                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 22)
+                .menu(DESKTOP_WORLD, "1_put", 20)
                 .run(context -> carry(!following, false))
                 .shownWhen(context -> up)
                 .toggledWhen(context -> following));
         registry.register(Command.of(IN_HAND, "Hold Desktop in Hand")
-                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 23)
+                .menu(DESKTOP_WORLD, "1_put", 30)
                 .run(context -> carry(false, !held))
                 .shownWhen(context -> up)
                 .toggledWhen(context -> held));
         registry.register(Command.of(BRING_BACK, "Bring Panels Back")
-                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 25)
+                .menu(DESKTOP_WORLD, "2_all", 10)
                 .run(context -> bringBack())
                 .enabledWhen(context -> WorldFrame.anyUp()));
         registry.register(Command.of(PUT, "Put Desktop in the World")
-                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 10)
+                .menu(DESKTOP_WORLD, "1_put", 10)
                 .run(context -> hold())
                 .enabledWhen(context -> CgPlacing.current() == null));
         registry.register(Command.of(TAKE, "Take Desktop out of the World")
-                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 20)
+                .menu(DESKTOP_WORLD, "1_put", 15)
                 .run(context -> takeDown())
                 .enabledWhen(context -> up));
         // Any viewer may put every panel out of sight, a server's included
         registry.register(Command.of(HIDE, "Hide Panels in the World")
-                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 30)
+                .menu(DESKTOP_WORLD, "2_all", 20)
                 .run(context -> hidePanels(true))
                 .enabledWhen(context -> !hidden));
         registry.register(Command.of(SHOW, "Show Panels in the World")
-                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 40)
+                .menu(DESKTOP_WORLD, "2_all", 30)
                 .run(context -> hidePanels(false))
                 .enabledWhen(context -> hidden));
     }
@@ -391,9 +404,11 @@ public final class WorldDesktop {
     /* The panel's content: the shell's own viewport, framed here while no screen frames it */
     private static final class Panel implements CgWidgetContent {
 
+        /* The shell's desktop as the panel draws it, made once: a new one would be recorded every frame */
         @Nullable
-        private CgTexture behind;
-        private int width, height;
+        private PanelContent page;
+        /* The width the desktop is laid out at on the wall, the first picture's */
+        private int layoutWidth;
         @Nullable
         private CgPlacement at;
 
@@ -414,39 +429,16 @@ public final class WorldDesktop {
                         desktop.arrive();
                     });
                 }
-                this.behind = backdrop;
-                this.width = width;
-                this.height = height;
-                CgUiViewport.Content whole = CgUiScreen.content(CgUiScreen.Mode.DESKTOP);
+                if (page == null) {
+                    page = new PanelContent(CgUiScreen.content(CgUiScreen.Mode.DESKTOP));
+                    layoutWidth = width;
+                }
                 shell.presenter().composites(false);
-                shell.frame(frame, shell.advance(), width, height, over(whole));
+                page.sized(width, height, layoutWidth, backdrop).show(shell, frame);
                 shell.presenter().composites(true);
             }
             CgCanvasFrame shown = shell.presenter().presented();
             return shown == null ? null : shown.picture();
-        }
-
-        /* The desktop over the world behind the panel, which its glass then filters as it does the game's */
-        private CgUiViewport.Content over(CgUiViewport.Content whole) {
-            return new CgUiViewport.Content() {
-                @Override
-                public boolean frame(float deltaSeconds, int width, int height) {
-                    return whole.frame(deltaSeconds, width, height);
-                }
-
-                @Override
-                public void paint(CgUiPaintContext ctx) {
-                    if (behind != null) {
-                        ctx.canvas().box(0, 0, Panel.this.width, Panel.this.height).fill(behind).draw();
-                    }
-                    whole.paint(ctx);
-                }
-
-                @Override
-                public void readouts(Readouts out) {
-                    whole.readouts(out);
-                }
-            };
         }
 
         @Override
@@ -457,7 +449,7 @@ public final class WorldDesktop {
         @Override
         public boolean mouse(CgSystemInput.Mouse.Event event) {
             CgUiViewport shell = walled();
-            return shell != null && shell.consumeMouseEvent(event);
+            return shell != null && page != null && shell.consumeMouseEvent(page.toPage(event));
         }
 
         @Override

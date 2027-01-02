@@ -25,6 +25,8 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.world.CgDocumentContent;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -61,6 +63,8 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     private static final int MOST_PIXELS = 2560;
 
     private static final AtomicInteger UP = new AtomicInteger();
+    /* The frame showing each application's document on a wall. Render thread */
+    private static final Map<AppDocument, WorldFrame> STANDING = new HashMap<>();
 
     /* Whether an application is on a panel, which keeps its documents framed */
     static boolean anyUp() {
@@ -113,6 +117,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
                     stands.placement()).pixels(pixels).backdrop(true).interactive(8);
             // The application's own document is where its widgets are, not the panel's
             document.document().soundsAt(stands.placement());
+            STANDING.put(document, frame);
         });
         visible.accept(true);
         return frame;
@@ -128,6 +133,8 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         private final int cssWidth;
         @Nullable
         private CgDocumentContent shown;
+        /* The width its application was last told to draw for */
+        private int drawnAt;
 
         Panel(ApplicationKind kind, int cssWidth) {
             this.kind = kind;
@@ -139,7 +146,13 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         public CgTexture draw(CgStageFrame stage, int width, int height, @Nullable CgTexture backdrop) {
             if (shown == null) {
                 build(kind);
-                shown = new CgDocumentContent(panel, cssWidth);
+                shown = new CgDocumentContent(panel, cssWidth).relayouts();
+            }
+            // Its page is a picture its own document draws: told the panel's pixels, or it is stretched as it nears
+            if (width != drawnAt) {
+                drawnAt = width;
+                document.showAt(width / (float) cssWidth);
+
             }
             CgTexture picture = shown.draw(stage, width, height, backdrop);
             if (framed != null && framed.box() != null) {
@@ -293,9 +306,12 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         CgHostThread.RENDER.run(() -> {
             if (component != null) component.remove();
             component = null;
-            document.showAt(0);
+            // Placed again, its application is the newer frame's to size and to place sounds from
+            if (STANDING.remove(document, this)) {
+                document.showAt(0);
+                document.document().soundsAt(null);
+            }
         });
-        document.document().soundsAt(null);
         document.execute(() -> {
             document.closeCaption(caption);
             document.removeClient(client);

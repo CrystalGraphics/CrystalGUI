@@ -40,6 +40,8 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
     private static final boolean DROP = Boolean.getBoolean("crystalgui.harness.backdrop.drop");
     /* Where the drag presses and releases, x,y;x,y in window pixels */
     private static final String PATH = System.getProperty("crystalgui.harness.backdrop.dropPath", "640,120;640,640");
+    /* The application alone on its wall, placed once and the sign out of the way: what is photographed and profiled */
+    private static final boolean ALONE = Boolean.getBoolean("crystalgui.harness.backdrop.alone");
     private static final boolean SCREEN = Boolean.getBoolean("crystalgui.harness.backdrop.screen");
     private static final boolean CARRY = Boolean.getBoolean("crystalgui.harness.backdrop.carry");
     private static final boolean PUT = Boolean.getBoolean("crystalgui.harness.backdrop.put");
@@ -135,9 +137,10 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
         if (APP && frames == 40) {
             CgUiScreen.close();
             CrystalCinema.KIND.open().inWorld(new CgPlacement(0, 2.4, -1.5, 0, 0, 7, 3.94f), 960).show();
-            CgUiScreen.run(() -> CgUiScreen.desktop().applications().running(CrystalCinema.KIND)
+            if (!ALONE) CgUiScreen.run(() -> CgUiScreen.desktop().applications().running(CrystalCinema.KIND)
                     .forEach(app -> CgUiScreen.desktop().applicationHost().present(app, Presentation.WORLD)));
         }
+        if (ALONE && frames == 1) panel.at(stands.moved(0, -1000, 0));
         // An application of one button on a panel of its own, straight ahead: its input goes through the portal
         if (APP_CLICK && frames == 5) {
             ApplicationKind kind = ApplicationKind.define("cgui_harness:panel_button").title("Button").launch(app -> {

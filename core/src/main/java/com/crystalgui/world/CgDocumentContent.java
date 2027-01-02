@@ -1,7 +1,6 @@
 package com.crystalgui.world;
 
 import com.crystalgraphics.world.placement.CgPlacement;
-import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.render.stage.CgStageFrame;
@@ -32,22 +31,27 @@ public final class CgDocumentContent implements CgWidgetContent {
 
     private final UIDocument document;
     private final CgUiViewport viewport;
-    private final CgUiViewport.Content content;
+    private final PanelContent content;
     private final int cssWidth;
-    @Nullable
-    private CgTexture backdrop;
-    private int width, height;
+    /** The width its page is laid out at, the first picture's; 0 before one. */
+    private int layoutWidth;
+    private boolean relayouts;
 
     public CgDocumentContent(UIDocument document, int cssWidth) {
         this.document = document;
         this.cssWidth = cssWidth;
         viewport = CgUiViewport.open(document, CgUiViewport.Threading.INLINE, "world widget");
         viewport.presenter().composites(false);
-        content = CgUiViewport.Content.whole(document, paint -> {
-            if (backdrop != null) {
-                paint.canvas().box(0, 0, width, height).fill(backdrop).draw();
-            }
-        }, null);
+        content = new PanelContent(CgUiViewport.Content.whole(document));
+    }
+
+    /**
+     * Lays the page out again at each width its panel asks for, not once: for one holding a portal, whose application
+     * draws its own picture for the room it is given, so stretching would lay it out in another.
+     */
+    public CgDocumentContent relayouts() {
+        relayouts = true;
+        return this;
     }
 
     /** Runs {@code change} on the document. */
@@ -57,20 +61,18 @@ public final class CgDocumentContent implements CgWidgetContent {
 
     @Override
     @Nullable
-    public CgTexture draw(CgStageFrame frame, int width, int height, @Nullable CgTexture behind) {
-        this.width = width;
-        this.height = height;
-        backdrop = behind;
-        float zoom = width / (float) cssWidth;
-        viewport.run(() -> document.styles().setZoom(zoom, 1f));
-        viewport.frame(frame, viewport.advance(), width, height, content);
-        CgCanvasFrame shown = viewport.presenter().presented();
-        return shown == null ? null : shown.picture();
+    public CgTexture draw(CgStageFrame frame, int width, int height, @Nullable CgTexture backdrop) {
+        if (layoutWidth == 0 || relayouts && width != layoutWidth) {
+            layoutWidth = width;
+            float zoom = width / (float) cssWidth;
+            viewport.run(() -> document.styles().setZoom(zoom, 1f));
+        }
+        return content.sized(width, height, layoutWidth, backdrop).show(viewport, frame);
     }
 
     @Override
     public boolean mouse(CgSystemInput.Mouse.Event event) {
-        return viewport.consumeMouseEvent(event);
+        return viewport.consumeMouseEvent(content.toPage(event));
     }
 
     @Override

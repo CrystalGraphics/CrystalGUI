@@ -31713,3 +31713,31 @@ com/crystalgui/workbench/view/ViewId
   method public id ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/workbench/view/ViewId;
+
+com/crystalgui/world/CgDocumentContent
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgraphics/widget/CgWidgetContent
+  method public <init> (Lcom/crystalgui/ui/dom/UIDocument;I)V
+  method public close ()V
+  method public composition (Ljava/lang/String;I)Z
+  method public draw (Lcom/crystalgraphics/render/stage/CgStageFrame;IILcom/crystalgraphics/api/texture/CgTexture;)Lcom/crystalgraphics/api/texture/CgTexture;
+  method public execute (Ljava/lang/Runnable;)V
+  method public key (Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard$Event;)Z
+  method public mouse (Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse$Event;)Z
+  method public placed (Lcom/crystalgraphics/world/placement/CgPlacement;)V
+  method public relayouts ()Lcom/crystalgui/world/CgDocumentContent;
+com/crystalgui/world/PanelContent
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/viewport/CgUiViewport$Content
+  method public <init> (Lcom/crystalgui/viewport/CgUiViewport$Content;)V
+  method public failed (Ljava/lang/Throwable;)V
+  method public frame (FII)Z
+  method public holds (Lcom/crystalgui/render/CgUiPaintContext;)Z
+  method public paint (Lcom/crystalgui/render/CgUiPaintContext;)V
+  method public pictureVersion ()J
+  method public readouts (Lcom/crystalgui/viewport/Readouts;)V
+  method public show (Lcom/crystalgui/viewport/CgUiViewport;Lcom/crystalgraphics/render/stage/CgStageFrame;)Lcom/crystalgraphics/api/texture/CgTexture;
+  method public sized (IIILcom/crystalgraphics/api/texture/CgTexture;)Lcom/crystalgui/world/PanelContent;
+  method public toPage (Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse$Event;)Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse$Event;
