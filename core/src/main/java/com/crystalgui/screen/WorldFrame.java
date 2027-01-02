@@ -142,7 +142,10 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
                 shown = new CgDocumentContent(panel, cssWidth);
             }
             CgTexture picture = shown.draw(stage, width, height, backdrop);
-            if (framed != null && framed.box() != null) corners = corners(framed);
+            if (framed != null && framed.box() != null) {
+                corners = corners(framed);
+                if (component != null) component.radius(corners);
+            }
             return picture;
         }
 
