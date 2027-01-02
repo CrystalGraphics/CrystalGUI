@@ -1,5 +1,8 @@
 package com.crystalgui.world;
 
+import com.crystalgraphics.input.CgPointerSource;
+import com.crystalgraphics.input.CgPick;
+import com.crystalgraphics.input.CgInputSurface;
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.world.placement.CgPlacement;
@@ -89,19 +92,41 @@ public final class CgDocumentContent implements CgWidgetContent {
     }
 
     @Override
-    public boolean mouse(CgSystemInput.Mouse.Event event) {
-        return viewport.consumeMouseEvent(content.toPage(event));
+    public CgInputSurface input() {
+        return input;
     }
 
-    @Override
-    public boolean key(CgSystemInput.Keyboard.Event event) {
-        return viewport.consumeKeyboardEvent(event);
-    }
+    private final CgInputSurface input = new CgInputSurface() {
+        @Override
+        public void pick(float x, float y, CgPick out) {
+            out.here();
+        }
 
-    @Override
-    public boolean composition(String text, int caret) {
-        return viewport.consumeComposition(text, caret);
-    }
+        @Override
+        public void pointer(CgSystemInput.Mouse.Event event, CgPointerSource source) {
+            viewport.consumeMouseEvent(content.toPage(event));
+        }
+
+        @Override
+        public void pointerLeft(CgPointerSource source) {
+            viewport.consumeMouseEvent(new CgSystemInput.Mouse.Event(-1_000_000, -1_000_000, 0, 0, -1, false, 0f, -1L));
+        }
+
+        @Override
+        public void cancel(CgPointerSource source) {
+            viewport.execute(() -> document.input().cancelPointer());
+        }
+
+        @Override
+        public boolean key(CgSystemInput.Keyboard.Event event) {
+            return viewport.consumeKeyboardEvent(event);
+        }
+
+        @Override
+        public boolean composition(String text, int caret) {
+            return viewport.consumeComposition(text, caret);
+        }
+    };
 
     @Override
     public void placed(CgPlacement at) {

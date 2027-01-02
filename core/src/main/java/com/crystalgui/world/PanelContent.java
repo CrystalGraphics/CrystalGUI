@@ -1,5 +1,6 @@
 package com.crystalgui.world;
 
+import com.crystalgraphics.input.CgSurfaceMapping;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.texture.CgTexture;
@@ -73,6 +74,25 @@ public final class PanelContent implements CgUiViewport.Content {
         return new CgSystemInput.Mouse.Event(Math.round(event.x() / scale), Math.round(event.y() / scale),
                 Math.round(event.dx() / scale), Math.round(event.dy() / scale), event.button(), event.state(),
                 event.wheelDelta(), event.millis());
+    }
+
+    /** From the panel's drawn pixels to the page's, following its size. */
+    public CgSurfaceMapping pageMapping() {
+        return new CgSurfaceMapping() {
+            @Override
+            public boolean in(float x, float y, float[] out) {
+                out[0] = x / scale;
+                out[1] = y / scale;
+                return true;
+            }
+
+            @Override
+            public boolean out(float x, float y, float[] out) {
+                out[0] = x * scale;
+                out[1] = y * scale;
+                return true;
+            }
+        };
     }
 
     @Override

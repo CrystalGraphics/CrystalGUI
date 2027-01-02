@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import java.util.function.Consumer;
 import com.crystalgraphics.input.CgInputSurface;
 import com.crystalgraphics.input.CgPick;
 import com.crystalgraphics.input.CgPointerSource;
@@ -23,18 +24,22 @@ final class ShellSurface implements CgInputSurface {
 
     private final Supplier<CgUiViewport> viewport;
     private final BooleanSupplier open, front;
-    private final Runnable blurred;
+    private final boolean bare;
+    private final Consumer<Boolean> focused;
 
     /**
      * @param open    whether the desktop takes input at all
      * @param front   whether it is the screen in front, so even its bare background is its own
-     * @param blurred a press went elsewhere after one here
+     * @param bare    whether its bare background is its own even with no backdrop layer, as on a wall
+     * @param focused hears a press arrive here, and one go elsewhere
      */
-    ShellSurface(Supplier<CgUiViewport> viewport, BooleanSupplier open, BooleanSupplier front, Runnable blurred) {
+    ShellSurface(Supplier<CgUiViewport> viewport, BooleanSupplier open, BooleanSupplier front, boolean bare,
+                 Consumer<Boolean> focused) {
         this.viewport = viewport;
         this.open = open;
         this.front = front;
-        this.blurred = blurred;
+        this.bare = bare;
+        this.focused = focused;
     }
 
     @Override
@@ -43,6 +48,7 @@ final class ShellSurface implements CgInputSurface {
         if (shell == null || !open.getAsBoolean()) return;
         HitRegions frozen = shell.readout(DesktopContent.HIT_REGIONS);
         if (frozen != null) frozen.pick(x, y, out);
+        if (bare && !out.found()) out.here();
     }
 
     @Override
@@ -64,7 +70,19 @@ final class ShellSurface implements CgInputSurface {
 
     @Override
     public void focus(boolean held) {
-        if (!held) blurred.run();
+        focused.accept(held);
+    }
+
+    @Override
+    public boolean key(CgSystemInput.Keyboard.Event event) {
+        CgUiViewport shell = viewport.get();
+        return shell != null && shell.consumeKeyboardEvent(event);
+    }
+
+    @Override
+    public boolean composition(String text, int caret) {
+        CgUiViewport shell = viewport.get();
+        return shell != null && shell.consumeComposition(text, caret);
     }
 
     /** The bare desktop: this surface's, only while it is in front and nothing further forward took the point. */

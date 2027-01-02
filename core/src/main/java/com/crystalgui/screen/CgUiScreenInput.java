@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.input.CgHostInput;
 import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.platform.input.CgInputListener;
 import com.crystalgraphics.input.CgInputRouter;
@@ -41,15 +42,18 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
 
     /** Whether a press has landed inside a pinned window more recently than outside one, over another screen. */
     private volatile boolean keyboardIsOurs;
+    private boolean windowFocused;
 
     private final CgInputRouter router = CgInputRouter.host();
     private final ShellSurface shell = new ShellSurface(CgUiScreen::viewport, CgUiScreenInput::takesPointer,
-            () -> CgUiScreen.mode().coversSurface(), this::pressedElsewhere);
+            () -> CgUiScreen.mode().coversSurface(), false, this::keyboardMoved);
 
     CgUiScreenInput() {
         // The desktop in front of the world; its bare background behind it, where nothing else took the point
         router.layer(0, shell);
         router.layer(200, shell.backdrop());
+        CgHostInput.listen();
+        CgHostInput.ignorePointerWhile(CgUiScreen::hostPointerHeld);
     }
 
     /** The desktop was taken down: nothing of ours holds the keyboard. Hot keys and keys left stay with their owners. */
@@ -67,18 +71,22 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
 
     @Override
     public boolean mouseMoved(CgSystemInput.Mouse.Event e) {
-        pointer(e, HostPointer.NO_BUTTON, false, 0f);
-        return false;
+        return false;   // CgHostInput has fed the router
     }
 
     @Override
     public boolean mouseButton(CgSystemInput.Mouse.Event e) {
-        return pointer(e, e.button(), e.state(), 0f);
+        return swallowed();
     }
 
     @Override
     public boolean scrolled(CgSystemInput.Mouse.Event e) {
-        return pointer(e, HostPointer.NO_BUTTON, false, e.wheelDelta());
+        return swallowed();
+    }
+
+    /* What no surface took, over a screen of ours, is nobody else's either */
+    private static boolean swallowed() {
+        return CgUiScreen.hostPointerHeld() || CgUiScreen.mode().coversSurface();
     }
 
     @Override
@@ -109,11 +117,6 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         return keyboard(e);
     }
 
-    private boolean pointer(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
-        if (CgUiScreen.hostPointerHeld()) return true;
-        return route(e, button, pressed, wheel);
-    }
-
     private boolean route(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
         if (!takesPointer()) return false;
         long millis = button < 0 && wheel == 0f ? -1L : e.millis();
@@ -121,9 +124,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
                 HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, millis));
         // A screen of ours has the pointer; over another's, what no window took is that screen's
         if (CgUiScreen.mode() != CgUiScreen.Mode.OVERLAY) return true;
-        if (button < 0 && wheel == 0f) return false;
-        if (pressed && taken) keyboardIsOurs = true;
-        return taken;
+        return taken && (button >= 0 || wheel != 0f);
     }
 
     /* Over a screen not ours, only while the mouse is free */
@@ -136,12 +137,12 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         };
     }
 
-    /* A press that was not on the desktop, over another screen: what held the keys here lets them go */
-    private void pressedElsewhere() {
+    /* A press gave the desktop the keyboard, or one elsewhere took it: over another screen, that is who has it */
+    private void keyboardMoved(boolean here) {
         UIDocument document = CgUiScreen.document();
         if (document == null || CgUiScreen.mode() != CgUiScreen.Mode.OVERLAY) return;
-        keyboardIsOurs = false;
-        document.execute(() -> pressedOutside(document));
+        keyboardIsOurs = here;
+        if (!here) document.execute(() -> pressedOutside(document));
     }
 
     private boolean keyboard(CgSystemInput.Keyboard.Event e) {
@@ -167,7 +168,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         if (CgUiScreen.hostPointerHeld() || CgInput.pointerGrabbed()) return;
         float[] at = new float[2];
         if (!CgInput.pointerPosition(at)) return;
-        pointer(new CgSystemInput.Mouse.Event(Math.round(at[0]), Math.round(at[1]), 0, 0, -1, false, 0f,
+        route(new CgSystemInput.Mouse.Event(Math.round(at[0]), Math.round(at[1]), 0, 0, -1, false, 0f,
                 System.currentTimeMillis()), -1, false, 0f);
     }
 
@@ -218,8 +219,10 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
 
     /** Once a frame: what moved under a still pointer, and a window that lost focus. */
     void frame() {
-        if (!CgInput.windowFocused()) router.cancelAll();
-        else router.frame();
+        boolean focused = CgInput.windowFocused();
+        if (windowFocused && !focused) router.cancelAll();   // releases that may never come
+        windowFocused = focused;
+        router.frame();
     }
 
     @Override

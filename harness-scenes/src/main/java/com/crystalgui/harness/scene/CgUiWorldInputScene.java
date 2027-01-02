@@ -1,5 +1,8 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgraphics.input.CgPointerSource;
+import com.crystalgraphics.input.CgPick;
+import com.crystalgraphics.input.CgInputSurface;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.collision.CgCollisionWorld;
@@ -211,19 +214,38 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
             return true;
         }
 
+        private final CgInputSurface input = new CgInputSurface() {
+            @Override
+            public void pick(float atX, float atY, CgPick out) {
+                out.here();
+            }
+
+            @Override
+            public void pointer(CgSystemInput.Mouse.Event event, CgPointerSource source) {
+                mouse(event);
+            }
+
+            @Override
+            public boolean key(CgSystemInput.Keyboard.Event event) {
+                return Recorder.this.key(event);
+            }
+        };
+
         @Override
-        public boolean mouse(CgSystemInput.Mouse.Event event) {
+        public CgInputSurface input() {
+            return input;
+        }
+
+        private void mouse(CgSystemInput.Mouse.Event event) {
             if (event.button() == CgMouseCodes.LEFT_BUTTON) left++;
             else if (event.button() == CgMouseCodes.RIGHT_BUTTON) right++;
             else {
                 x = event.x();
                 y = event.y();
             }
-            return true;
         }
 
-        @Override
-        public boolean key(CgSystemInput.Keyboard.Event event) {
+        private boolean key(CgSystemInput.Keyboard.Event event) {
             if (event.key() == CgKeyCodes.KEY_NONE && event.character() != 0) {
                 typed++;
                 return true;

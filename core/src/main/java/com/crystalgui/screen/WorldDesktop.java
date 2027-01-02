@@ -1,5 +1,8 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.input.CgSurfaceMapping;
+import com.crystalgraphics.input.CgPick;
+import com.crystalgraphics.input.CgInputSurface;
 import com.crystalgraphics.world.placement.client.CgEye;
 import com.crystalgraphics.render.view.CgView;
 import java.util.function.Predicate;
@@ -7,8 +10,6 @@ import com.crystalgui.desktop.DesktopCommands;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
-import com.crystalgraphics.input.CgInputRouter;
-import com.crystalgraphics.input.CgPointerSource;
 import com.crystalgui.world.PanelContent;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -20,7 +21,6 @@ import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.job.reply.CgReply;
-import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgraphics.render.host.CgHostFrame;
@@ -424,14 +424,23 @@ public final class WorldDesktop {
         /* The shell's desktop as the panel draws it, made once: a new one would be recorded every frame */
         @Nullable
         private PanelContent page;
-        /* The wall's own: its desktop, and the applications shown in it */
-        private final CgInputRouter router = new CgInputRouter();
+        /* The wall's desktop: the shell's document and the applications shown in it */
+        private final ShellSurface shellSurface = new ShellSurface(Panel::walled, () -> true, () -> true, true, held -> { });
+        private final CgInputSurface input = new CgInputSurface() {
+            @Override
+            public void pick(float x, float y, CgPick out) {
+                if (page == null) return;
+                CgSurfaceMapping toPage = page.pageMapping();
+                float[] at = new float[2];
+                toPage.in(x, y, at);
+                out.child(shellSurface, toPage);
+            }
 
-        {
-            ShellSurface shell = new ShellSurface(Panel::walled, () -> true, () -> true, () -> { });
-            router.layer(0, shell);
-            router.layer(200, shell.backdrop());
-        }
+            @Override
+            public boolean focusable() {
+                return false;
+            }
+        };
         /* The width the desktop is laid out at on the wall, the first picture's */
         private int layoutWidth;
         @Nullable
@@ -472,21 +481,8 @@ public final class WorldDesktop {
         }
 
         @Override
-        public boolean mouse(CgSystemInput.Mouse.Event event) {
-            CgUiViewport shell = walled();
-            return shell != null && page != null && router.pointer(CgPointerSource.MOUSE, page.toPage(event));
-        }
-
-        @Override
-        public boolean key(CgSystemInput.Keyboard.Event event) {
-            CgUiViewport shell = walled();
-            return shell != null && shell.consumeKeyboardEvent(event);
-        }
-
-        @Override
-        public boolean composition(String text, int caret) {
-            CgUiViewport shell = walled();
-            return shell != null && shell.consumeComposition(text, caret);
+        public CgInputSurface input() {
+            return input;
         }
 
         /* The shell, while the panel is what frames it; null while a screen of its own does */

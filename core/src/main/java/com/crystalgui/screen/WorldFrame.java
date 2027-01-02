@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.input.CgInputSurface;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgui.widget.overlay.Tooltip;
@@ -8,7 +9,6 @@ import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.widget.CgWidgetContent;
 import com.crystalgraphics.render.stage.CgStageFrame;
-import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.widget.CgWidgetComponent;
 import com.crystalgui.application.Application;
@@ -176,18 +176,9 @@ final class WorldFrame implements ApplicationFrame {
         }
 
         @Override
-        public boolean mouse(CgSystemInput.Mouse.Event event) {
-            return shown != null && shown.mouse(event);
-        }
-
-        @Override
-        public boolean key(CgSystemInput.Keyboard.Event event) {
-            return shown != null && shown.key(event);
-        }
-
-        @Override
-        public boolean composition(String text, int caret) {
-            return shown != null && shown.composition(text, caret);
+        @Nullable
+        public CgInputSurface input() {
+            return shown == null ? null : shown.input();
         }
 
         @Override
