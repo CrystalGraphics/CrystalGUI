@@ -1,11 +1,6 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
-import com.crystalgraphics.api.font.CgFont;
-import com.crystalgraphics.api.font.CgFontStyle;
-import com.crystalgraphics.api.font.CgGenericFamily;
-import com.crystalgraphics.api.font.CgSystemFontFace;
-import com.crystalgraphics.api.font.CgSystemFonts;
 import com.crystalgraphics.api.mesh.CgMesh;
 import com.crystalgraphics.api.mesh.CgMeshShapes;
 import com.crystalgraphics.collision.CgCollisionWorld;
@@ -27,8 +22,7 @@ import com.crystalgraphics.render.scene.component.CgQuadComponent;
 import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.world.placement.CgPlacementFeel;
 import com.crystalgraphics.world.placement.CgPlacementRules;
-import com.crystalgraphics.world.placement.client.CgPlacementControls;
-import com.crystalgraphics.world.placement.client.CgPlacementGhost;
+import com.crystalgraphics.world.placement.client.CgPlacing;
 import com.crystalgraphics.world.placement.session.CgPlaced;
 import com.crystalgraphics.world.placement.session.CgPlacementSession;
 import com.crystalgraphics.world.placement.solve.CgPlacements;
@@ -82,10 +76,9 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
     private final CgPlacementFeel feel = new CgPlacementFeel();
     private final CgCollisionWorld world = CgCollisionWorld.of(new Blocks(), CgEntityQuery.NONE);
 
+    @Nullable
     private CgPlacementSession session;
     private CgInputStage.Registration emptyHanded;
-    private CgPlacementControls controls;
-    private CgPlacementGhost ghost;
     private Screen lifted;
     private float lastWidth = 5;
     private long feelRead;
@@ -142,6 +135,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         }
         readFeel();
         emptyHanded = CgInputStage.WORLD.register(10, this);
+        CgPlacing.world(() -> world);
         pickUp(null);
     }
 
@@ -158,7 +152,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         if (session != null) return;
         lifted = existing;
         if (existing != null) existing.quad.visible(false);
-        session = CgPlacementSession.pick(rules)
+        session = CgPlacing.hold(CgPlacementSession.pick(rules)
                 .feel(feel)
                 .width(lastWidth)
                 .from(existing == null ? null : existing.at)
@@ -168,10 +162,8 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
                     lifted.move(at);
                     return CgReply.of(lifted);
                 })
-                .onEnd(this::putDown)
-                .start();
-        controls = CgPlacementControls.attach(session);
-        ghost = new CgPlacementGhost(CgScene.client(), CgUiWorldPlacementScene::picture, font());
+                .onEnd(this::putDown), CgUiWorldPlacementScene::picture)
+                .session();
     }
 
     private void putDown(CgPlacementSession ended) {
@@ -180,38 +172,13 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         }
         if (lifted != null) lifted.quad.visible(true);
         lifted = null;
-        ghost.remove();
-        ghost = null;
         session = null;
-    }
-
-    @Nullable
-    private static CgFont font() {
-        CgSystemFonts fonts = CgSystemFonts.get();
-        CgSystemFontFace face = fonts.generic(CgGenericFamily.SANS_SERIF, CgFontStyle.REGULAR);
-        return face == null ? null : fonts.load(face, CgFontStyle.REGULAR, 48);
-    }
-
-    /* The eye and where it looks, from the camera's own vector: no yaw convention to convert */
-    private float yaw() {
-        Vector3f look = camera.getLookVector();
-        return (float) Math.toDegrees(Math.atan2(look.x, look.z));
-    }
-
-    private float pitch() {
-        return (float) Math.toDegrees(-Math.asin(camera.getLookVector().y));
     }
 
     @Override
     public void render(HarnessContext ctx, FrameInfo frame) {
         frames++;
         if (frames % 30 == 0) readFeel();
-        if (session != null) {
-            session.update(frame.getDeltaTime(), world, camera.getPosX(), camera.getPosY(), camera.getPosZ(), yaw(),
-                    pitch());
-            if (session != null) ghost.show(session, camera.getPosX(), camera.getPosY(), camera.getPosZ());
-        }
-        if (controls != null) controls.update();
         HarnessWorld.fire(ctx, camera.getViewMatrix(), ctx.getProjection());
         if (SHOTS) shots(ctx);
     }
@@ -344,7 +311,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
 
     @Override
     public void dispose() {
-        if (controls != null) controls.close();
+        if (session != null) session.cancel();
         if (emptyHanded != null) emptyHanded.close();
     }
 
