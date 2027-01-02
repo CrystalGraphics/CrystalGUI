@@ -15,6 +15,7 @@ import com.crystalgraphics.platform.world.CgEntityQuery;
 import com.crystalgraphics.platform.world.CgWorldQuery;
 import com.crystalgraphics.world.placement.client.CgPlacing;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.TextField;
 import com.crystalgui.app.cinema.CrystalCinema;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
@@ -36,6 +37,8 @@ import com.crystalgui.world.CgDocumentContent;
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
+    private static final boolean FOCUS = Boolean.getBoolean("crystalgui.harness.backdrop.focus");
+    private TextField typed;
     private static final boolean DESKTOP = Boolean.getBoolean("crystalgui.harness.backdrop.desktop");
     private static final boolean APP_CLICK = Boolean.getBoolean("crystalgui.harness.backdrop.appClick");
     private static final boolean CLICK = Boolean.getBoolean("crystalgui.harness.backdrop.click");
@@ -162,6 +165,36 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 150, 0, 0));
         }
         if (APP_CLICK && frames == 400) ctx.getArtifactService().requestCapture("app-clicked");
+        // Focus: use the sign's button's panel, then click and type through the mouse
+        if (FOCUS && frames == 5) {
+            TextField box = new TextField();
+            box.layout(layout -> layout.widthPercent(40).height(40));
+            typed = box;
+            UIDocument document = new UIDocument();
+            UiThemeManager.getInstance().installInto(document.styles());
+            box.onTextChanged.connect(text -> System.out.println("[panel] typed " + text));
+            document.append(box);
+            panel.at(stands.moved(0, -1000, 0));
+            CgWidgetComponent.world(new CgDocumentContent(document, 640), new CgPlacement(0, 2, 2, 0, 0, 3, 1.7f))
+                    .pixels(640).interactive(8);
+        }
+        if (FOCUS && frames == 40) {
+            camera.setYaw(0);
+            camera.setPitch(0);
+        }
+        if (FOCUS && (frames == 60 || frames == 62)) {
+            CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 1, frames == 60, 0, 0));
+        }
+        if (FOCUS && (frames == 90 || frames == 93)) {
+            // The box is at the panel's top left: the mouse over it, in window pixels
+            CgInputStage.SCREEN.mouseButton(new CgSystemInput.Mouse.Event(500, 262, 0, 0, 0, frames == 90, 0, 0));
+        }
+        if (FOCUS && frames == 120) {
+            for (char c : "hi".toCharArray()) {
+                CgInputStage.SCREEN.character(new CgSystemInput.Keyboard.Event(c, 0, true, false, 0));
+            }
+        }
+        if (FOCUS && frames == 160) ctx.getArtifactService().requestCapture("focus");
         // The desktop with an application open, closed, then on a panel of its own
         if (DESKTOP && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
         if (DESKTOP && frames == 60) {
@@ -219,6 +252,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
+        if (FOCUS) return frames < 170;
         if (DESKTOP) return frames < 310;
         if (APP_CLICK) return frames < 410;
         if (CLICK) return frames < 130;

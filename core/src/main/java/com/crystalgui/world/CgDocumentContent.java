@@ -73,6 +73,16 @@ public final class CgDocumentContent implements CgWidgetContent {
     }
 
     @Override
+    public boolean key(CgSystemInput.Keyboard.Event event) {
+        return viewport.consumeKeyboardEvent(event);
+    }
+
+    @Override
+    public boolean composition(String text, int caret) {
+        return viewport.consumeComposition(text, caret);
+    }
+
+    @Override
     public void close() {
         viewport.close();
     }

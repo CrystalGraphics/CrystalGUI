@@ -184,8 +184,26 @@ public final class WorldDesktop {
 
         @Override
         public boolean mouse(CgSystemInput.Mouse.Event event) {
-            CgUiViewport shell = CgUiScreen.shell();
-            return shell != null && CgUiScreen.mode() == CgUiScreen.Mode.NONE && shell.consumeMouseEvent(event);
+            CgUiViewport shell = walled();
+            return shell != null && shell.consumeMouseEvent(event);
+        }
+
+        @Override
+        public boolean key(CgSystemInput.Keyboard.Event event) {
+            CgUiViewport shell = walled();
+            return shell != null && shell.consumeKeyboardEvent(event);
+        }
+
+        @Override
+        public boolean composition(String text, int caret) {
+            CgUiViewport shell = walled();
+            return shell != null && shell.consumeComposition(text, caret);
+        }
+
+        /* The shell, while the panel is what frames it; null while a screen of its own does */
+        @Nullable
+        private static CgUiViewport walled() {
+            return CgUiScreen.mode() == CgUiScreen.Mode.NONE ? CgUiScreen.shell() : null;
         }
 
         @Override
