@@ -143,5 +143,15 @@ a line still saying Shift after the keys had changed.
 ## Executing
 
 When the user says to start, invoke the `loop` skill (self-paced) with the plan as its prompt, and keep going until the
-plan is completely finished or they tell you to stop. Each tick: the next step, its proof, commit (by the user's commit
-rules), mark it in the plan. A blocked step is noted and the next one taken; questions are decided, not waited on.
+plan is completely finished or they tell you to stop. Each step: build, prove, commit (by the user's commit rules), mark
+it in the plan. A blocked step is noted and the next one taken; questions are decided, not waited on.
+
+**The loop is a safety net, never the pace.** It only wakes you if you have stopped by mistake.
+
+- Finish a step and start the next **in the same turn**. Never end a turn, or report and stop, while there is work you
+  can do.
+- Arm the wakeup once and keep working. A long run goes in the background while you take the next thing.
+- End the turn only when everything is done, or all that is left waits on the user or on a run with nothing beside it.
+
+*Here:* a world UI run ended its turn after nearly every step and sat about 20 minutes each time until the loop woke it,
+hours in all, with the next step already known.
