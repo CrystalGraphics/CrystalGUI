@@ -120,6 +120,7 @@ final class ApplicationDocuments implements AppDocuments {
 
     ApplicationDocuments() {
         ZoomCommands.register();
+        WorldDesktop.registerCommands();
     }
 
     @Override

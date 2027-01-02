@@ -1,0 +1,196 @@
+package com.crystalgui.screen;
+
+import com.crystalgraphics.api.canvas.CgCanvasFrame;
+import com.crystalgraphics.api.texture.CgTexture;
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.job.reply.CgReply;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.render.stage.CgRenderStage;
+import com.crystalgraphics.render.stage.CgStageFrame;
+import com.crystalgraphics.render.host.CgHostFrame;
+import com.crystalgraphics.render.host.CgStageHost;
+import com.crystalgraphics.widget.CgWidgetComponent;
+import com.crystalgraphics.widget.CgWidgetContent;
+import com.crystalgraphics.world.placement.CgPlacement;
+import com.crystalgraphics.world.placement.CgPlacementRules;
+import com.crystalgraphics.world.placement.session.CgPlacementSession;
+import com.crystalgraphics.world.placement.client.CgPlacing;
+import com.crystalgraphics.world.placement.session.CgPlaced;
+import com.crystalgui.core.command.Command;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.MenuId;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.viewport.CgUiViewport;
+import com.crystalgui.viewport.Readouts;
+
+import javax.annotation.Nullable;
+
+/**
+ * The desktop on a panel in the world: the same windows, taskbar and launcher, at the screen's own size so nothing
+ * moves, used with the crosshair. Only its player sees it.
+ *
+ * <pre>{@code
+ * WorldDesktop.hold();                 // pick a wall with the ghost, as a screen is placed
+ * WorldDesktop.hang(placement);        // or put it somewhere from code
+ * WorldDesktop.takeDown();
+ * }</pre>
+ *
+ * <ul>
+ *   <li>While the desktop's own screen is up, the panel shows the same picture as the screen.</li>
+ *   <li>With windows pinned over the game, it shows what the game's screen shows: the pinned windows.</li>
+ * </ul>
+ */
+public final class WorldDesktop {
+
+    private static final String PUT = "desktop.putInWorld";
+    private static final String TAKE = "desktop.takeFromWorld";
+    private static final float REACH = 8, HELD_WIDTH = 4.8f;
+
+    /* Render thread */
+    @Nullable
+    private static CgWidgetComponent component;
+    private static volatile boolean up;
+
+    private WorldDesktop() {
+    }
+
+    public static boolean isUp() {
+        return up;
+    }
+
+    /** Puts it on a panel at {@code at}, moving it if it is up. Its picture is the screen's size, so keep that shape. */
+    public static void hang(CgPlacement at) {
+        up = true;
+        CgHostThread.RENDER.run(() -> {
+            if (!up) return;
+            if (component != null && component.state() == CgWidgetComponent.State.LIVE) {
+                component.at(at);
+                return;
+            }
+            component = CgWidgetComponent.world(new Panel(), at)
+                    .pixels(CgStageHost.frame(CgRenderStage.HUD).width()).backdrop(true).interactive(REACH);
+        });
+    }
+
+    public static void takeDown() {
+        up = false;
+        CgHostThread.RENDER.run(() -> {
+            if (component != null) component.remove();
+            component = null;
+        });
+    }
+
+    /** Closes the desktop's screen and holds it to place in the world; cancelled, the screen opens again. */
+    public static void hold() {
+        CgHostThread.CLIENT.run(() -> {
+            if (CgPlacing.current() != null) return;
+            if (CgUiScreen.isOpen()) CgUiScreen.close();
+            CgHostFrame screen = CgStageHost.frame(CgRenderStage.HUD);
+            CgPlacing.hold(CgPlacementSession.pick(CgPlacementRules.of(screen.width() / (float) screen.height()))
+                    .width(HELD_WIDTH)
+                    .target(at -> {
+                        hang(at);
+                        return CgReply.of(PLACED);
+                    })
+                    .onEnd(session -> {
+                        if (session.state() != CgPlacementSession.State.PLACED) CgUiScreen.open();
+                    }), (canvas, width, height) -> canvas.box(0, 0, width, height).fill(0xB0101820).draw());
+        });
+    }
+
+    private static final CgPlaced PLACED = new CgPlaced() {
+        @Override
+        public void move(CgPlacement to) {
+            hang(to);
+        }
+
+        @Override
+        public void remove() {
+            takeDown();
+        }
+    };
+
+    /* The desktop's right-click rows */
+    static void registerCommands() {
+        Commands registry = Commands.process();
+        if (registry.contains(PUT)) return;
+        registry.register(Command.of(PUT, "Put Desktop in the World")
+                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 10)
+                .run(context -> hold())
+                .enabledWhen(context -> CgPlacing.current() == null));
+        registry.register(Command.of(TAKE, "Take Desktop out of the World")
+                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 20)
+                .run(context -> takeDown())
+                .enabledWhen(context -> up));
+    }
+
+    /* The panel's content: the shell's own viewport, framed here while no screen frames it */
+    private static final class Panel implements CgWidgetContent {
+
+        @Nullable
+        private CgTexture behind;
+        private int width, height;
+
+        @Override
+        @Nullable
+        public CgTexture draw(CgStageFrame frame, int width, int height, @Nullable CgTexture backdrop) {
+            CgUiViewport shell = CgUiScreen.shell();
+            if (shell == null) return null;
+            if (CgUiScreen.mode() == CgUiScreen.Mode.NONE) {
+                Desktop desktop = CgUiScreen.desktop();
+                // Closing the screen takes the desktop off its document: put it back for the panel
+                if (!Boolean.TRUE.equals(shell.readout(DesktopContent.ATTACHED))) {
+                    CgUiScreen.execute(() -> {
+                        if (desktop.parent() != null) return;
+                        desktop.resume();
+                        desktop.arrive();
+                    });
+                }
+                this.behind = backdrop;
+                this.width = width;
+                this.height = height;
+                CgUiViewport.Content whole = CgUiScreen.content(CgUiScreen.Mode.DESKTOP);
+                shell.presenter().composites(false);
+                shell.frame(frame, shell.advance(), width, height, over(whole));
+                shell.presenter().composites(true);
+            }
+            CgCanvasFrame shown = shell.presenter().presented();
+            return shown == null ? null : shown.picture();
+        }
+
+        /* The desktop over the world behind the panel, which its glass then filters as it does the game's */
+        private CgUiViewport.Content over(CgUiViewport.Content whole) {
+            return new CgUiViewport.Content() {
+                @Override
+                public boolean frame(float deltaSeconds, int width, int height) {
+                    return whole.frame(deltaSeconds, width, height);
+                }
+
+                @Override
+                public void paint(CgUiPaintContext ctx) {
+                    if (behind != null) {
+                        ctx.canvas().box(0, 0, Panel.this.width, Panel.this.height).fill(behind).draw();
+                    }
+                    whole.paint(ctx);
+                }
+
+                @Override
+                public void readouts(Readouts out) {
+                    whole.readouts(out);
+                }
+            };
+        }
+
+        @Override
+        public boolean mouse(CgSystemInput.Mouse.Event event) {
+            CgUiViewport shell = CgUiScreen.shell();
+            return shell != null && CgUiScreen.mode() == CgUiScreen.Mode.NONE && shell.consumeMouseEvent(event);
+        }
+
+        @Override
+        public void close() {
+            up = false;
+        }
+    }
+}

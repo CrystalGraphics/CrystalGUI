@@ -1225,7 +1225,7 @@ public final class CgUiScreen {
         Mode now = mode;
         long frameIndex = CgFrameClock.frameIndex();
         // With nothing of the desktop up, an application on a panel in the world still needs its frames
-        if (now == Mode.NONE && !screenStage && paintedFrame != frameIndex && WorldFrame.anyUp()) {
+        if (now == Mode.NONE && !screenStage && paintedFrame != frameIndex && (WorldFrame.anyUp() || WorldDesktop.isUp())) {
             paintedFrame = frameIndex;
             appDocuments.frame(stage);
             return;
@@ -1256,6 +1256,16 @@ public final class CgUiScreen {
     }
 
     // ── For the package ─────────────────────────────────────────────────────────────────────────
+
+    /* The shell's viewport, and what it paints in a mode: for the desktop on a panel in the world */
+    @Nullable
+    static CgUiViewport shell() {
+        return viewport;
+    }
+
+    static CgUiViewport.Content content(Mode mode) {
+        return contents[mode.ordinal()];
+    }
 
     @Nullable
     static ScreenUp screenUp() {

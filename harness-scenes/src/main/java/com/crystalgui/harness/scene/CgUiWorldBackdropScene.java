@@ -20,6 +20,7 @@ import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.screen.CgUiScreen;
+import com.crystalgui.screen.WorldDesktop;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.ui.dom.UIDocument;
@@ -35,6 +36,7 @@ import com.crystalgui.world.CgDocumentContent;
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
+    private static final boolean DESKTOP = Boolean.getBoolean("crystalgui.harness.backdrop.desktop");
     private static final boolean APP_CLICK = Boolean.getBoolean("crystalgui.harness.backdrop.appClick");
     private static final boolean CLICK = Boolean.getBoolean("crystalgui.harness.backdrop.click");
     private static final float yawTo = Float.parseFloat(System.getProperty("crystalgui.harness.backdrop.yaw", "0"));
@@ -160,6 +162,14 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 150, 0, 0));
         }
         if (APP_CLICK && frames == 400) ctx.getArtifactService().requestCapture("app-clicked");
+        // The desktop with an application open, closed, then on a panel of its own
+        if (DESKTOP && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (DESKTOP && frames == 60) {
+            CgUiScreen.close();
+            panel.at(stands.moved(0, -1000, 0));
+        }
+        if (DESKTOP && frames == 120) WorldDesktop.hang(new CgPlacement(0, 2.3, 1.5, 0, 0, 5.4f, 3.0375f));
+        if (DESKTOP && frames == 300) ctx.getArtifactService().requestCapture("desktop");
         // The crosshair on the button, and a press as a host sends one
         if (CLICK && frames == 60) {
             camera.setYaw(yawTo);
@@ -201,6 +211,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
+        if (DESKTOP) return frames < 310;
         if (APP_CLICK) return frames < 410;
         if (CLICK) return frames < 130;
         if (APP) return frames < 410;
