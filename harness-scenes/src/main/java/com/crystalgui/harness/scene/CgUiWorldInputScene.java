@@ -29,7 +29,7 @@ import javax.annotation.Nullable;
  */
 public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
 
-    private static final int CENTRE_X = 800, CENTRE_Y = 450;
+    private static final int CENTRE_X = 800, CENTRE_Y = 450, TASKBAR_Y = 885;
 
     private final Recorder panel = new Recorder();
     private CgWidgetComponent component;
@@ -79,6 +79,38 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
             case 130 -> key(CgKeyCodes.KEY_ESCAPE);
             case 136 -> {
                 check("Escape then leaves the panel", !CgScreens.anyOpen(), "screen still open");
+            }
+            // The desktop, over the same panel: bare desktop lets the mouse through, the taskbar does not
+            case 140 -> key(CgKeyCodes.KEY_ESCAPE);
+            case 200 -> {
+                panel.left = 0;
+                click(CENTRE_X, CENTRE_Y);
+            }
+            case 206 -> {
+                check("a click on bare desktop reaches the panel", CgScreens.anyOpen() && panel.left == 2,
+                        "screen " + CgScreens.anyOpen() + ", " + panel.left + " events");
+                type('a');
+            }
+            case 212 -> check("the panel clicked has the keyboard", panel.typed == 1, panel.typed + " characters");
+            case 214 -> key(CgKeyCodes.KEY_ESCAPE);
+            case 220 -> {
+                check("Escape leaves the panel before the desktop", CgScreens.anyOpen(), "the desktop closed");
+                type('b');
+            }
+            case 226 -> {
+                check("a panel left has no keyboard", panel.typed == 1, panel.typed + " characters");
+                click(CENTRE_X, CENTRE_Y);
+            }
+            case 228 -> {
+                panel.left = 0;
+                click(CENTRE_X, TASKBAR_Y);
+            }
+            case 232 -> {
+                check("the taskbar is in front of a panel", panel.left == 0, panel.left + " events");
+                type('c');
+            }
+            case 238 -> {
+                check("a click elsewhere takes the keyboard back", panel.typed == 1, panel.typed + " characters");
                 System.out.println("[input] " + (failed == 0 ? "all passed" : failed + " failed"));
             }
             default -> {
@@ -89,6 +121,17 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
 
     private static void button(int button, boolean pressed) {
         HarnessWindow.script(new CgSystemInput.Mouse.Event(CENTRE_X, CENTRE_Y, 0, 0, button, pressed, 0f,
+                System.currentTimeMillis()));
+    }
+
+    private static void click(int x, int y) {
+        long now = System.currentTimeMillis();
+        HarnessWindow.script(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.LEFT_BUTTON, true, 0f, now));
+        HarnessWindow.script(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.LEFT_BUTTON, false, 0f, now));
+    }
+
+    private static void type(char typed) {
+        HarnessWindow.script(new CgSystemInput.Keyboard.Event(typed, CgKeyCodes.KEY_NONE, true, false,
                 System.currentTimeMillis()));
     }
 
@@ -120,7 +163,7 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
-        return frames < 150;
+        return frames < 250;
     }
 
     @Override
@@ -131,7 +174,7 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
     /* What reached the panel. Its first Escape is used, as a panel with a menu open uses it */
     private static final class Recorder implements CgWidgetContent {
 
-        private int x = -1, y = -1, width, left, right, escapes;
+        private int x = -1, y = -1, width, left, right, escapes, typed;
 
         @Override
         @Nullable
@@ -161,6 +204,10 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
 
         @Override
         public boolean key(CgSystemInput.Keyboard.Event event) {
+            if (event.key() == CgKeyCodes.KEY_NONE && event.character() != 0) {
+                typed++;
+                return true;
+            }
             if (event.key() != CgKeyCodes.KEY_ESCAPE || !event.pressed() || escapes > 0) return false;
             escapes++;
             return true;

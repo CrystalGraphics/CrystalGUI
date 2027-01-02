@@ -175,6 +175,28 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
 
     // ── On the desktop's screen, and by hand ────────────────────────────────────────────────────
 
+    /* Whether anything but the empty desktop is at this place: a window, the taskbar, a menu, a screen's frame */
+    boolean covers(float x, float y) {
+        CgUiViewport viewport = CgUiScreen.viewport();
+        UIDocument document = CgUiScreen.document();
+        if (viewport == null || document == null) return false;
+        if (viewport.isSequenced()) {
+            HitRegions frozen = regions(viewport);
+            return frozen.pointerCaptured() || frozen.takes(x, y);
+        }
+        if (document.input().pointerCaptureTarget() != null) return true;
+        Box box = document.boxes().hitTest(x, y, each -> document.focus().isInert(each.node()));
+        if (box == null) return false;
+        UIElement hit = box.node();
+        Desktop desktop = Desktop.ifPresent(document);
+        if (desktop == null) return true;
+        // Bare desktop: the window layer, the desktop itself and whatever holds it
+        for (UIElement walk = desktop.windowLayer(); walk != null; walk = walk.composedParent()) {
+            if (walk == hit) return false;
+        }
+        return true;
+    }
+
     @Override
     public boolean consumeMouseEvent(CgSystemInput.Mouse.Event event) {
         CgUiViewport viewport = CgUiScreen.viewport();

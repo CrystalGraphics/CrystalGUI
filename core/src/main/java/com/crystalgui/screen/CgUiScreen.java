@@ -235,6 +235,11 @@ public final class CgUiScreen {
             close();
         }
 
+        @Override
+        public boolean covers(float x, float y) {
+            return input().covers(x, y);
+        }
+
         /** It covers the window, so the HUD drawn over screens (1.21.6 to 26.0) would land on it. */
         @Override
         public boolean hidesHud() {
@@ -286,6 +291,11 @@ public final class CgUiScreen {
         @Override
         public boolean textInputArea(float[] out) {
             return OWNER.textInputArea(out);
+        }
+
+        @Override
+        public boolean covers(float x, float y) {
+            return OWNER.covers(x, y);
         }
 
         @Override
