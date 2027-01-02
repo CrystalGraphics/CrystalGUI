@@ -33,6 +33,7 @@ import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.render.CgUiPaintContext;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -1075,6 +1076,26 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             if (!anyButtonDown()) releasePointerCapture();
         }
         return false;
+    }
+
+    /**
+     * Takes the press away with no release, and so no click, as a browser's {@code pointercancel}: the window lost
+     * focus, or what showed this document went. A drag in progress is cancelled.
+     *
+     * <pre>{@code
+     * document.input().cancelPointer();
+     * }</pre>
+     */
+    public void cancelPointer() {
+        try (UIDocument.Running ignored = document.makeCurrent()) {
+            Drag drag = mode(Drag.class);
+            if (drag != null) drag.cancel();
+            deactivate();
+            pressTarget = null;
+            releasePointerCapture();
+            Arrays.fill(buttons, null);
+            Arrays.fill(polledButtons, false);
+        }
     }
 
     /** {@code :active} is on what is pressed and on every element round it, as in a browser. */
