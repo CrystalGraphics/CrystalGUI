@@ -560,8 +560,9 @@ public final class AppDocument implements ApplicationDocument {
      */
     public ClientRoot openClient(UIElement content) {
         ClientRoot client = new ClientRoot();
-        client.setContent(content);
+        // IN THE DOCUMENT FIRST: content moved between clients must never leave it, or it disconnects
         addClient(client);
+        client.setContent(content);
         return client;
     }
 

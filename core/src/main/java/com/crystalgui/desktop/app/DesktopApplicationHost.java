@@ -240,10 +240,14 @@ public final class DesktopApplicationHost implements ApplicationHost {
         if (own != null && !own.answers()) return;
         UIElement content = own == null ? application.content() : own.ask(application::content);
         if (content == null) return;
+        // PARKED, SO IT NEVER LEAVES THE TREE: a view that disconnects lets go of what it holds, as a video does its
+        // player. It moves to a holding client, and from there to the next host's.
+        ClientRoot parked = own == null ? null : own.ask(() -> own.openClient(content));
         // RELEASED FIRST, which lets its client go; the next host's client takes the same view.
         if (was instanceof WindowHost window) window.release();
         else if (was instanceof Releasable other) other.release();
         show(application, own, content, as, () -> runtime.applications().forget(application));
+        if (parked != null) own.execute(() -> own.removeClient(parked));
         // TO A WINDOW, WHICH IS ON THE DESKTOP: with its own screen closed the window would be hidden with the rest.
         if (as == Presentation.WINDOW && screens != null) screens.showDesktop();
     }

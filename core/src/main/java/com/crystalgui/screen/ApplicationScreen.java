@@ -217,7 +217,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             layer.append(content);
         } else {
             // CENTRED IN ITS CLIENT, at its own size, unless it fills: a portal has no size but the one it is given.
-            client = document.ask(() -> document.openClient(kind.screen().filling() ? content : centred(content)));
+            client = document.ask(() -> kind.screen().filling() ? document.openClient(content) : centred(content));
             portal = document.portalTo(client);
             layer.append(portal);
             // ITS POPUPS IN THE SHELL'S TOP LAYER, as a window's are.
@@ -285,11 +285,13 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         frame.around(slot.x() + at[0], slot.y() + at[1], at[2], at[3]);
     }
 
-    private static UIElement centred(UIElement content) {
+    /* The box is in the document before it takes the content, which must not leave it */
+    private ClientRoot centred(UIElement content) {
         UIElement centre = new UIElement();
         centre.addClass(ClientRoot.CENTRED);
+        ClientRoot opened = document.openClient(centre);
         centre.append(content);
-        return centre;
+        return opened;
     }
 
     /** The client's thread. */
