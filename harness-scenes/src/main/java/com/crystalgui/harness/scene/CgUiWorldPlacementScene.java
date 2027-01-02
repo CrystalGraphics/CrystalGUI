@@ -26,6 +26,14 @@ import com.crystalgraphics.world.placement.client.CgPlacing;
 import com.crystalgraphics.world.placement.session.CgPlaced;
 import com.crystalgraphics.world.placement.session.CgPlacementSession;
 import com.crystalgraphics.world.placement.solve.CgPlacements;
+import com.crystalgraphics.media.CgWorldScreen;
+import com.crystalgui.app.cinema.CrystalCinema;
+import com.crystalgui.application.Application;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.screen.CgUiScreen;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -54,11 +62,13 @@ import javax.annotation.Nullable;
  * down. The feel numbers are read from {@code harness-output/cgui-world-placement/feel.properties} whenever it changes.
  *
  * <p>{@code -Dcrystalgui.harness.placement.shots=true} looks at a wall, the floor, the pillar and open air by itself,
- * photographs each and exits.</p>
+ * photographs each and exits. F4 opens Crystal Cinema, whose "Put in world" hangs its video here;
+ * {@code .placement.appShots=true} does that by itself with the link it was last given, photographs and exits.</p>
  */
 public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInputListener {
 
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.harness.placement.shots");
+    private static final boolean APP_SHOTS = Boolean.getBoolean("crystalgui.harness.placement.appShots");
     private static final Path FEEL = Paths.get("harness-output", "cgui-world-placement", "feel.properties");
 
     /* Each is x0, y0, z0, x1, y1, z1 in blocks, the upper bound excluded */
@@ -136,7 +146,8 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         readFeel();
         emptyHanded = CgInputStage.WORLD.register(10, this);
         CgPlacing.world(() -> world);
-        pickUp(null);
+        ctx.getUi().bind(CgKeyCodes.KEY_F4, CrystalCinema.KIND);
+        if (!APP_SHOTS) pickUp(null);
     }
 
     private static void picture(CgCanvas canvas, int width, int height) {
@@ -181,6 +192,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         if (frames % 30 == 0) readFeel();
         HarnessWorld.fire(ctx, camera.getViewMatrix(), ctx.getProjection());
         if (SHOTS) shots(ctx);
+        if (APP_SHOTS) appShots(ctx);
     }
 
     // ── Empty-handed ─────────────────────────────────────────────────────────
@@ -289,6 +301,55 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         if (frames == step * 6) ctx.getArtifactService().requestCapture("placed");
     }
 
+    private int pressed, hung;
+    private volatile boolean asked;
+
+    /* The app, its button, and the screen it hangs */
+    private void appShots(HarnessContext ctx) {
+        if (frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (!asked && frames > 60 && frames % 60 == 0) {
+            CgUiScreen.run(() -> {
+                for (Application app : CgUiScreen.desktop().applications().running(CrystalCinema.KIND)) {
+                    UIElement view = app.content();
+                    UIDocument theirs = view == null ? null : view.document();
+                    if (theirs == null) continue;
+                    // The app's tree is its own document's to touch
+                    theirs.execute(() -> {
+                        Button button = find(view, "Put in world");
+                        if (button == null) return;
+                        button.onPressed.emit();
+                        asked = true;
+                    });
+                }
+            });
+        }
+        if (asked && pressed == 0 && CgPlacing.current() != null) {
+            pressed = frames;
+            look(0, 2.2f, 2, 0, 0);
+        }
+        // A video takes seconds to be found and to show its first frame
+        if (pressed > 0 && frames == pressed + 600) ctx.getArtifactService().requestCapture("app-held");
+        if (pressed > 0 && frames == pressed + 605 && CgPlacing.current() != null) {
+            CgPlacing.current().session().confirm();
+            hung = frames;
+        }
+        if (hung > 0 && frames == hung + 300) ctx.getArtifactService().requestCapture("app-hung");
+        if (frames % 300 == 0) System.out.println("[placement] frame " + frames + " pressed " + pressed + " hung "
+                + hung + " screens " + CgWorldScreen.all().size());
+    }
+
+    @Nullable
+    private static Button find(UIElement in, String words) {
+        if (in instanceof Button button && words.equals(button.getText())) return button;
+        for (var child : in.children()) {
+            if (child instanceof UIElement element) {
+                Button found = find(element, words);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     @Override
     public boolean editorEnvironment() {
         return true;
@@ -306,6 +367,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
 
     @Override
     public boolean isRunning() {
+        if (APP_SHOTS) return (hung == 0 || frames < hung + 310) && frames < 3000;
         return !SHOTS || frames < 380;
     }
 

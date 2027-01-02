@@ -98,6 +98,7 @@ final class CinemaView extends UIElement {
     private final UIElement screens = new UIElement();
     private final UIElement queue = new UIElement();
     private final Button upNext = new Button("Up next");
+    private final Button toWorld = new Button("Put in world");
     private final Button play = new Button("Enter  play");
     private final Button later = new Button("Shift+Enter  queue");
     private final UIElement screensHead = heading("Screens", null);
@@ -115,16 +116,8 @@ final class CinemaView extends UIElement {
     private UIMedia.Remote remote;
 
     /* Alone: the player is this app's */
-    @Nullable
-    private CgMediaPlayer own;
-    @Nullable
-    private CompletableFuture<CgMediaResolvers.Found> looking;
-    /* The link this app plays on its own */
-    @Nullable
-    private CgMediaRef current;
-    private final List<CgMediaRef> mine = new ArrayList<>();
-    private String failure = "";
-    /* The link last entered, which stays in the field */
+    /* What plays with no watch party near: the window's no more than a placed screen's */
+    private final CinemaPlayback playback = CinemaPlayback.SHARED;
     private String sent = "";
     /* The kept link, still to be entered: on the first frame, which knows whether a party is near */
     private boolean restoring;
@@ -232,10 +225,11 @@ final class CinemaView extends UIElement {
         // Only in a window too narrow to keep the side beside the video
         quiet(upNext, () -> setState("side-open", !hasState("side-open")));
         upNext.addClass("cinema-side-toggle");
+        quiet(toWorld, this::putInWorld);
         UIElement byline = part("cinema-byline");
         UIElement who = part("cinema-who");
         who.append(by);
-        byline.append(siteIcon, who, upNext);
+        byline.append(siteIcon, who, toWorld, upNext);
         now.append(title, byline);
 
         UIElement main = part("cinema-main");
@@ -276,10 +270,12 @@ final class CinemaView extends UIElement {
             if (document != null) document.scheduler().every(this, seconds -> frame());
         });
         whileConnected(() -> {
+            playback.hold();
             Connection closed = () -> {
                 video.follow(null, null);
                 glow.follow(null, null);
-                drop();
+                // A screen in the world holds it too, and plays on
+                playback.release();
             };
             return closed;
         });
@@ -292,7 +288,6 @@ final class CinemaView extends UIElement {
         if (near != party) {
             party = near;
             remote = near == null ? null : controls(near);
-            failure = "";
             if (near != null) drop();
         }
         if (restoring) {
@@ -317,8 +312,8 @@ final class CinemaView extends UIElement {
             glow.follow(party.media(), remote);
         } else {
             alone();
-            video.follow(own, null);
-            glow.follow(own, null);
+            video.follow(playback.player(), null);
+            glow.follow(playback.player(), null);
         }
         drawWaiting();
         drawNow();
@@ -398,13 +393,13 @@ final class CinemaView extends UIElement {
         } else if (ref.kind() == CgMediaRef.Kind.HOSTED || ref.kind() == CgMediaRef.Kind.RELAYED) {
             complain("That plays only at a watch party's screen");
             return false;
-        } else if (later && current != null) {
-            mine.add(ref);
+        } else if (later && playback.current() != null) {
+            playback.queue().add(ref);
         } else if (address(ref).isEmpty()) {
             open(ref);   // nothing to make a card of
         } else {
             drop();
-            current = ref;
+            playback.cue(ref);
         }
         return true;
     }
@@ -412,7 +407,7 @@ final class CinemaView extends UIElement {
     // ── The queue ────────────────────────────────────────────────────────────
 
     private List<CgMediaRef> queueNow() {
-        List<CgMediaRef> real = party != null ? party.queued() : mine;
+        List<CgMediaRef> real = party != null ? party.queued() : playback.queue();
         if (predicted != null && (party == null || !real.equals(asWas) || System.nanoTime() - askedAt > SERVER_ANSWERS)) {
             predicted = null;
         }
@@ -427,7 +422,7 @@ final class CinemaView extends UIElement {
 
     private void move(int from, int to) {
         if (party == null) {
-            mine.add(to, mine.remove(from));
+            playback.queue().add(to, playback.queue().remove(from));
         } else {
             List<CgMediaRef> next = new ArrayList<>(party.queued());
             if (from >= next.size()) return;
@@ -441,8 +436,8 @@ final class CinemaView extends UIElement {
     private void jump(int index) {
         if (index < 0 || index >= queueNow().size()) return;
         if (party == null) {
-            CgMediaRef ref = mine.get(index);
-            mine.subList(0, index + 1).clear();
+            CgMediaRef ref = playback.queue().get(index);
+            playback.queue().subList(0, index + 1).clear();
             open(ref);
             return;
         }
@@ -479,7 +474,7 @@ final class CinemaView extends UIElement {
         queuedRows.values().removeIf(each -> each.row() == row);
         row.removeSelf();
         if (party == null) {
-            mine.remove(index);
+            playback.queue().remove(index);
             return;
         }
         CgPartyView to = party;
@@ -516,11 +511,11 @@ final class CinemaView extends UIElement {
             tell(() -> to.queue(at, ref));
             // With nothing on it goes up instead, which the server says
             if (!to.ref().isNone()) predict(next);
-        } else if (current != null) {
-            mine.add(Math.min(at, mine.size()), ref);
+        } else if (playback.current() != null) {
+            playback.queue().add(Math.min(at, playback.queue().size()), ref);
         } else {
             drop();
-            current = ref;
+            playback.cue(ref);
         }
     }
 
@@ -671,8 +666,8 @@ final class CinemaView extends UIElement {
 
     /* What has played here, once it has a name to keep it under */
     private void remember() {
-        CgMediaPlayer playing = party != null ? party.media() : own;
-        CgMediaRef ref = party == null ? current : party.ref();
+        CgMediaPlayer playing = party != null ? party.media() : playback.player();
+        CgMediaRef ref = party == null ? playback.current() : party.ref();
         if (playing == null || ref == null || playing.paused() || ref.equals(watched)) return;
         String at = address(ref), name = video.title();
         double seconds = playing.duration();
@@ -776,25 +771,25 @@ final class CinemaView extends UIElement {
     /* The card's play */
     private void begin() {
         if (party != null) tell(party::play);
-        else if (current != null && own == null && looking == null) open(current);
+        else if (playback.current() != null && playback.player() == null && !playback.looking()) open(playback.current());
     }
 
     /* The card reads whatever is up, shown or not: it names the channel and holds the link to its page */
     private void drawWaiting() {
-        CgMediaRef ref = party == null ? current : party.ref();
+        CgMediaRef ref = party == null ? playback.current() : party.ref();
         String link = ref == null ? "" : address(ref);
         /* Reading a link reaches its site: somebody else's only once the viewer has said yes to it */
         boolean asked = party == null || party.status() == CgPartyView.Status.OPEN
                 || party.status() == CgPartyView.Status.LOOKING;
         waiting.href(asked ? link : "");
-        boolean unstarted = party == null ? own == null && looking == null && failure.isEmpty()
+        boolean unstarted = party == null ? playback.player() == null && !playback.looking() && playback.failure().isEmpty()
                 : party.waiting() && (party.status() == CgPartyView.Status.OPEN
                         // The card needs only the link: no waiting for the video to be looked up
                         || party.status() == CgPartyView.Status.LOOKING);
         boolean shown = !link.isEmpty() && unstarted;
         waiting.setDisplayed(shown);
-        /* The link's picture lights the window until the film has one of its own, once it may be asked for */
-        CgMediaPlayer film = party == null ? own : party.media();
+        /* The link's picture lights the window until the film has one of its playback.player(), once it may be asked for */
+        CgMediaPlayer film = party == null ? playback.player() : party.media();
         boolean dark = film == null || party != null && party.waiting()
                 || film.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0;
         String art = !link.isEmpty() && asked && dark ? waiting.preview().picture() : "";
@@ -814,53 +809,27 @@ final class CinemaView extends UIElement {
 
     private void open(CgMediaRef ref) {
         drop();
-        current = ref;
-        try {
-            switch (ref.kind()) {
-                case ASSET -> start(CgMedia.open(ref.value()));
-                case WEB -> start(CgMedia.openPublic(ref.value(), lines()));
-                default -> looking = CgMediaResolvers.resolve(ref);
-            }
-        } catch (RuntimeException failed) {
-            failure = String.valueOf(failed.getMessage());
-        }
-    }
-
-    private static int lines() {
-        return (int) CgGraphicsSettings.MEDIA_QUALITY.get();
-    }
-
-    private void start(CgMediaPlayer player) {
-        own = player;
-        player.play();
+        playback.open(ref);
     }
 
     private void alone() {
-        if (looking != null && looking.isDone()) {
-            CompletableFuture<CgMediaResolvers.Found> done = looking;
-            looking = null;
-            try {
-                CgMediaResolvers.Found found = done.join();
-                CgMediaPlayer player = CgMedia.openPublic(found.url(), lines());
-                found.prepare().accept(player);
-                start(player);
-            } catch (RuntimeException failed) {
-                Throwable why = failed.getCause() != null ? failed.getCause() : failed;
-                failure = String.valueOf(why.getMessage());
-            }
-        }
-        if (own != null && own.ended() && !mine.isEmpty()) open(mine.remove(0));
+        playback.tick();
     }
 
+    /* A screen of the viewer's own, in their world: the desktop gets out of the way until it is put down */
+    private void putInWorld() {
+        if (playback.current() == null) return;
+        if (playback.player() == null && !playback.looking()) open(playback.current());
+        tell(() -> CinemaScreens.hang(playback));
+    }
+
+    /* Lets go of the viewer's own video, for a watch party's or another link */
     private void drop() {
-        looking = null;
-        current = null;
-        failure = "";
-        if (own == null) return;
-        video.follow(null, null);
-        glow.follow(null, null);
-        own.release();
-        own = null;
+        if (playback.player() != null) {
+            video.follow(null, null);
+            glow.follow(null, null);
+        }
+        if (!playback.onAScreen()) playback.stop();
     }
 
     // ── The card over the picture ────────────────────────────────────────────
@@ -894,18 +863,18 @@ final class CinemaView extends UIElement {
                 case OPEN -> {
                 }
             }
-        } else if (!failure.isEmpty()) {
+        } else if (!playback.failure().isEmpty()) {
             title = "That didn't play";
-            body = failure;
-        } else if (looking != null) {
+            body = playback.failure();
+        } else if (playback.looking()) {
             title = "Finding the video…";
-        } else if (own == null && current == null) {
+        } else if (playback.player() == null && playback.current() == null) {
             title = "Paste a link to watch";
             body = "YouTube, or a video file on the web.";
         }
 
         // Nothing up at all: no screen to draw, only the invitation
-        setState("empty", party == null ? own == null && current == null && looking == null && failure.isEmpty()
+        setState("empty", party == null ? playback.player() == null && playback.current() == null && !playback.looking() && playback.failure().isEmpty()
                 : status == CgPartyView.Status.IDLE);
 
         // A message has the screen to itself
@@ -937,10 +906,10 @@ final class CinemaView extends UIElement {
     // ── Under it and beside it ───────────────────────────────────────────────
 
     private void drawNow() {
-        CgMediaPlayer playing = party != null ? party.media() : own;
+        CgMediaPlayer playing = party != null ? party.media() : playback.player();
         // An empty bar has no time and nothing to press, and the card has its own button
         video.controls(playing != null && !(party != null && party.waiting()));
-        CgMediaRef ref = party == null ? current : party.ref().isNone() ? null : party.ref();
+        CgMediaRef ref = party == null ? playback.current() : party.ref().isNone() ? null : party.ref();
         now.setDisplayed(ref != null);
         if (ref == null) return;
         /* Before there is a player, what the card has read of the link */
@@ -976,7 +945,7 @@ final class CinemaView extends UIElement {
         }
         List<CgPartyView> all = CgWatchParties.views();
         List<CgMediaRef> next = queueNow();
-        CgMediaRef up = party == null ? current : party.ref();
+        CgMediaRef up = party == null ? playback.current() : party.ref();
         /* A site is only asked for a thumbnail once the viewer has said yes to it */
         boolean thumbs = party == null || party.status() == CgPartyView.Status.OPEN;
         StringBuilder shows = new StringBuilder().append(System.identityHashCode(party)).append(thumbs).append(next)
@@ -986,6 +955,8 @@ final class CinemaView extends UIElement {
         sideShows = shows.toString();
 
         boolean several = all.size() > 1;
+        // A watch party's screen is already in the world
+        toWorld.setDisplayed(party == null && playback.current() != null);
         upNext.setText(next.isEmpty() ? "Up next" : "Up next · " + next.size());
         screensHead.setDisplayed(several);
         screens.setDisplayed(several);
