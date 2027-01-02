@@ -1,5 +1,6 @@
 package com.crystalgui.desktop;
 
+import com.crystalgui.desktop.window.WindowDrop;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgui.application.ApplicationKind;
@@ -174,6 +175,7 @@ public class Desktop extends UIElement implements DataProvider {
         previewStage.setInert(true);
         previewStage.set(Attribute.HIT_TRANSPARENT, true);
         overlayLayer.append(previewStage);
+        overlayLayer.append(windowDrop.element());
         // STATIC ROUTES ONLY: the service outlives a desktop's screen, so nothing it holds may name the desktop.
         NotificationService.install(runtime.notifications(), Desktop::notificationsOfRunningDocument,
                 Desktop::focusedApplicationOfRunningDocument);
@@ -593,6 +595,13 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     private final SnapPreview snapPreview = new SnapPreview(windows, windowManager, windows::hostDecoration);
+
+    /** Where a dragged window can be dropped to leave the desktop. */
+    public WindowDrop windowDrop() {
+        return windowDrop;
+    }
+
+    private final WindowDrop windowDrop = new WindowDrop();
 
     /** Keyboard Move/Size — W13c. @see WindowKeyboardMove */
     public WindowKeyboardMove keyboardMove() {

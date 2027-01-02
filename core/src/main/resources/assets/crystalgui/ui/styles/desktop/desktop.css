@@ -4,6 +4,7 @@
  *     .desktop-windows              the work area
  *       window                      window.css
  *       .snap-preview               where a dragged window would land
+ *       .window-drop                .window-drop-target, :state(over): where a dragged window leaves the desktop
  *     taskbar                       taskbar.css
  *     .desktop-overlays             the window switcher, notifications
  *
@@ -63,6 +64,28 @@ desktop {
     width: 100%;
     height: 100%;
     overflow: visible;
+}
+
+/* Centred above the taskbar while a window it takes is dragged */
+.window-drop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    display: flex;
+    justify-content: center;
+
+    .window-drop-target {
+        padding: 8px 20px;
+        border: var(--border-width) solid var(--snap-preview-border);
+        border-radius: var(--radius-pill);
+        background: var(--window-bg);
+        color: var(--fg-secondary);
+
+        &:state(over) {
+            background: var(--snap-preview-bg);
+        }
+    }
 }
 
 .snap-preview {

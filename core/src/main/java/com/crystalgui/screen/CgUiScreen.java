@@ -887,6 +887,7 @@ public final class CgUiScreen {
         connection = wire;
         made.applicationHost().useDocuments(appDocuments);
         // AN APPLICATION AS A SCREEN, OR ON THE HUD: a layer of this desktop's, under its pinned windows.
+        WorldDesktop.offerDrop(made);
         made.applicationHost().useScreens(new DesktopApplicationHost.Screens() {
             @Override
             public ApplicationFrame show(@Nullable Application application, ApplicationKind kind,

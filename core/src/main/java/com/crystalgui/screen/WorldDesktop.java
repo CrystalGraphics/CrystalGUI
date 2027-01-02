@@ -1,5 +1,7 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.world.DesktopWall;
 import com.crystalgraphics.platform.world.CgLevels;
 import com.crystalgraphics.net.object.CgNetObject;
@@ -214,9 +216,11 @@ public final class WorldDesktop {
         Application app = placeable(kind);
         if (app == null) return;
         Desktop desktop = CgUiScreen.desktop();
-        AppDocument document = (AppDocument) desktop.applications().documentOf(app);
-        float width = document.windowDeviceWidth(), height = document.windowDeviceHeight();
-        if (!(width > 0 && height > 0)) return;
+        // Its window's own size, caption and all, so the panel is the window as it is
+        WindowFrame window = DesktopApplicationHost.windowOf(app);
+        Box box = window == null ? null : window.box();
+        if (box == null || !(box.width() > 0 && box.height() > 0)) return;
+        float width = box.width(), height = box.height();
         CgPlaced placed = new CgPlaced() {
             @Override
             public void move(CgPlacement to) {
@@ -263,6 +267,13 @@ public final class WorldDesktop {
                 .menu(MenuId.TASKBAR_ENTRY, "3_world", order)
                 .menu(MenuId.APPLICATION, "3_world", order)
                 .shownWhen(context -> panelOf(context.data().get(ApplicationKind.DATA_KEY)) != null);
+    }
+
+    /* A window dragged onto the desktop's drop pill is picked up, as by its menu */
+    static void offerDrop(Desktop desktop) {
+        desktop.windowDrop().set("Put in World",
+                frame -> placeable(frame.application()) != null,
+                frame -> holdApp(frame.application()));
     }
 
     /* The desktop's right-click rows */

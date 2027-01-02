@@ -277,8 +277,9 @@ final class WindowMove {
                 // wide window leftwards puts its edge at the boundary long before the hand gets
                 // there, so an edge test snaps windows nobody was aiming at an edge with -- and a
                 // narrow one could never reach a band at all. Every desktop reads the pointer.
-                pendingSnap = snapZoneAt(mouseX, mouseY);
                 Desktop desktop = frame.desktop();
+                boolean dropping = desktop != null && desktop.windowDrop().drag(frame, bar, mouseX, mouseY);
+                pendingSnap = dropping ? null : snapZoneAt(mouseX, mouseY);
                 if (desktop != null) {
                     // The FRAME goes with it: the preview morphs out of the window being dragged and
                     // back into it, so it needs to know which one. @see com.crystalgui.desktop.SnapPreview#show
@@ -289,9 +290,17 @@ final class WindowMove {
 
             @Override
             public void onDragEnd(float mouseX, float mouseY) {
+                Desktop desktop = frame.desktop();
+                boolean dropped = desktop != null && desktop.windowDrop().end();
+                if (dropped) {
+                    pendingSnap = null;
+                    desktop.snapPreview().hide();
+                    frame.moveTo(dragStartLeft, dragStartTop);
+                }
                 commitSnap();
                 tornLoose = false;
                 frame.setMoving(false);
+                if (dropped) desktop.windowDrop().take(frame);
             }
 
             @Override
@@ -302,7 +311,10 @@ final class WindowMove {
                 tornLoose = false;
                 frame.setMoving(false);
                 Desktop desktop = frame.desktop();
-                if (desktop != null) desktop.snapPreview().hide();
+                if (desktop != null) {
+                    desktop.snapPreview().hide();
+                    desktop.windowDrop().end();
+                }
             }
         });
         // ONE FOR ONE, so a compositor may move it ahead of a busy document. Not once torn loose: that re-anchors.
