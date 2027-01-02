@@ -19,6 +19,7 @@ import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -52,7 +53,10 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     /* Render thread */
     @Nullable
     private CgWidgetComponent component;
+    @Nullable
+    private WindowFrame framed;
     private volatile boolean closed, hidden, following, held;
+    private volatile float corners;
 
     private static final int MOST_PIXELS = 2560;
 
@@ -137,7 +141,9 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
                 build(kind);
                 shown = new CgDocumentContent(panel, cssWidth);
             }
-            return shown.draw(stage, width, height, backdrop);
+            CgTexture picture = shown.draw(stage, width, height, backdrop);
+            if (framed != null && framed.box() != null) corners = corners(framed);
+            return picture;
         }
 
         @Override
@@ -161,6 +167,16 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         }
     }
 
+    /* A window's corner radius as a share of its width */
+    static float corners(WindowFrame window) {
+        float width = window.box().width();
+        return window.computedStyle().get(BorderRadiusProperties.TOP_LEFT_X).resolve(width) / width;
+    }
+
+    float corners() {
+        return corners;
+    }
+
     private void build(ApplicationKind kind) {
         panel = new UIDocument();
         UiThemeManager themes = UiThemeManager.getInstance();
@@ -168,6 +184,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         themes.followUserSettings();
         // The window it has on the desktop, standing alone: its caption, corners and glass are the theme's
         WindowFrame window = new WindowFrame(kind.displayName());
+        framed = window;
         if (kind.icon() != null) window.setIcon(kind.icon());
         window.setApplication(kind);
         window.setTheme(kind.theme());

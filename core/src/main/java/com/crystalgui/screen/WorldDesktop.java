@@ -235,18 +235,20 @@ public final class WorldDesktop {
         Desktop desktop = CgUiScreen.desktop();
         // Already on a wall it keeps its shape and size there; else its window's own, caption and all
         WorldFrame standing = panelOf(kind);
-        float width, height, blocks = APP_WIDTH;
+        float width, height, blocks = APP_WIDTH, rounded;
         if (standing != null) {
             CgPlacement at = standing.standing().placement();
             width = standing.standing().cssWidth();
             height = width * at.height() / at.width();
             blocks = at.width();
+            rounded = standing.corners();
         } else {
             WindowFrame window = DesktopApplicationHost.windowOf(app);
             Box box = window == null ? null : window.box();
             if (box == null || !(box.width() > 0 && box.height() > 0)) return;
             width = box.width();
             height = box.height();
+            rounded = WorldFrame.corners(window);
         }
         float held = blocks;
         CgPlacement was = standing == null ? null : standing.standing().placement();
@@ -289,7 +291,7 @@ public final class WorldDesktop {
                         placed.remove();
                         CgUiScreen.open();
                     }), (canvas, w, h) -> {
-            }).shows(to -> {
+            }).corners(rounded).shows(to -> {
                 WorldFrame panel = carried.get();
                 if (panel != null) panel.carried(to);
                 else if (asked.compareAndSet(false, true)) stands.accept(to);
