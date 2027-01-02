@@ -41,6 +41,14 @@ Found in the design of placing video screens in the world, by pass:
 and every pass: one implementation, and its reference for the design. Where that rule needs the user's agreement, ask;
 that one decision is not yours.
 
+**In CrystalGUI there are two references: Unreal for the CrystalGraphics side (rendering, the world, the engine),
+Chromium for the CrystalGUI side (documents, style, layout, input, windows).** A design that crosses both reads both,
+and either may speak to either. Read the source of each for **every part** of the design that is its side, not for the
+one part that first brought it to mind.
+
+*Here:* an input router was designed from Unreal's world pointer and Chromium's cross-process router, while focus, drag,
+cursor and text input, all Chromium's side, had not been read.
+
 ## Rules for the whole run
 
 - **Write into the plan as you go**, not at the end. Use the project's plan location and format, and follow its rules
