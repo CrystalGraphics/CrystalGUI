@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.desktop.window.WindowChrome;
@@ -206,6 +207,16 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         button.attachListener(pressed);
         Tooltip.attach(button, tip).addClass(Tooltip.WAIT_CLASS);
         return button;
+    }
+
+    /* Under a placement's ghost: moved with the aim, and out of the crosshair's way. Render thread */
+    void carried(CgPlacement to) {
+        if (component != null) component.at(to).interactive(0);
+    }
+
+    void letGo(CgPlacement to) {
+        following = held = false;
+        if (component != null) component.at(to).interactive(8);
     }
 
     DesktopApplicationHost.Standing standing() {

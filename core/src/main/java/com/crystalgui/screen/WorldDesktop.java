@@ -1,5 +1,8 @@
 package com.crystalgui.screen;
 
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.world.DesktopWall;
@@ -81,14 +84,20 @@ public final class WorldDesktop {
         up = true;
         following = held = false;
         remember(at);
+        stand(at, REACH);
+    }
+
+    /* The panel at {@code at}, made if there is none; reach 0 leaves it out of the crosshair's way */
+    private static void stand(CgPlacement at, float reach) {
+        up = true;
         CgHostThread.RENDER.run(() -> {
             if (!up) return;
             if (component != null && component.state() == CgWidgetComponent.State.LIVE) {
-                component.at(at);
+                component.at(at).interactive(reach);
                 return;
             }
             component = CgWidgetComponent.world(new Panel(), at)
-                    .pixels(CgStageHost.frame(CgRenderStage.HUD).width()).backdrop(true).interactive(REACH);
+                    .pixels(CgStageHost.frame(CgRenderStage.HUD).width()).backdrop(true).interactive(reach);
         });
     }
 
@@ -172,15 +181,23 @@ public final class WorldDesktop {
             if (CgPlacing.current() != null) return;
             if (CgUiScreen.isOpen()) CgUiScreen.close();
             CgHostFrame screen = CgStageHost.frame(CgRenderStage.HUD);
+            CgPlacement was = up && component != null ? component.placement() : null;
             CgPlacing.hold(CgPlacementSession.pick(CgPlacementRules.of(screen.width() / (float) screen.height()))
-                    .width(HELD_WIDTH)
+                    .width(was == null ? HELD_WIDTH : was.width())
                     .target(at -> {
                         hang(at);
                         return CgReply.of(PLACED);
                     })
                     .onEnd(session -> {
-                        if (session.state() != CgPlacementSession.State.PLACED) CgUiScreen.open();
-                    }), (canvas, width, height) -> canvas.box(0, 0, width, height).fill(0xB0101820).draw());
+                        if (session.state() == CgPlacementSession.State.PLACED) return;
+                        if (was != null) {
+                            stand(was, REACH);
+                            return;
+                        }
+                        takeDown();
+                        CgUiScreen.open();
+                    }), (canvas, width, height) -> {
+            }).shows(at -> stand(at, 0));
         });
     }
 
@@ -232,14 +249,19 @@ public final class WorldDesktop {
             height = box.height();
         }
         float held = blocks;
-        boolean fromDesktop = standing == null;
+        CgPlacement was = standing == null ? null : standing.standing().placement();
+        // The panel the aim carries: the one standing, or one made at the first aimed frame
+        AtomicReference<WorldFrame> carried = new AtomicReference<>(standing);
+        AtomicBoolean asked = new AtomicBoolean(standing != null);
+        Consumer<CgPlacement> stands = to -> CgUiScreen.execute(() -> {
+            desktop.applicationHost().stands(kind, to, Math.round(width));
+            desktop.applicationHost().present(app, Presentation.WORLD);
+            carried.set(panelOf(kind));
+        });
         CgPlaced placed = new CgPlaced() {
             @Override
             public void move(CgPlacement to) {
-                CgUiScreen.execute(() -> {
-                    desktop.applicationHost().stands(kind, to, Math.round(width));
-                    desktop.applicationHost().present(app, Presentation.WORLD);
-                });
+                stands.accept(to);
             }
 
             @Override
@@ -253,12 +275,25 @@ public final class WorldDesktop {
             CgPlacing.hold(CgPlacementSession.pick(CgPlacementRules.of(width / height))
                     .width(held)
                     .target(at -> {
-                        placed.move(at);
+                        WorldFrame panel = carried.get();
+                        if (panel != null) panel.letGo(at);
+                        else placed.move(at);
                         return CgReply.of(placed);
                     })
                     .onEnd(session -> {
-                        if (fromDesktop && session.state() != CgPlacementSession.State.PLACED) CgUiScreen.open();
-                    }), (canvas, w, h) -> canvas.box(0, 0, w, h).fill(0xB0101820).draw());
+                        if (session.state() == CgPlacementSession.State.PLACED) return;
+                        if (was != null) {
+                            if (carried.get() != null) carried.get().letGo(was);
+                            return;
+                        }
+                        placed.remove();
+                        CgUiScreen.open();
+                    }), (canvas, w, h) -> {
+            }).shows(to -> {
+                WorldFrame panel = carried.get();
+                if (panel != null) panel.carried(to);
+                else if (asked.compareAndSet(false, true)) stands.accept(to);
+            });
         });
     }
 

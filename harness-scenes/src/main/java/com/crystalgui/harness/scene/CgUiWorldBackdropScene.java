@@ -212,6 +212,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             camera.setYaw(0);
             camera.setPitch(-8);
         }
+        if (PUT && frames == 125) ctx.getArtifactService().requestCapture("holding");
         if (PUT && (frames == 130 || frames == 133)) {
             CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 130, 0, 0));
         }
