@@ -111,7 +111,7 @@ final class WorldFrame implements ApplicationFrame {
             // The application draws at the panel's pixels, or its page is laid out in a room of another size
             document.showAt(pixels / (float) stands.cssWidth());
             frame.component = CgWidgetComponent.world(frame.new Panel(kind, stands.cssWidth()),
-                    stands.placement()).pixels(pixels).backdrop(true).interactive(8);
+                    stands.placement()).pixels(pixels).backdrop(true).interactive(WorldDesktop.within(8, stands.placement()));
             // The application's own document is where its widgets are, not the panel's
             document.document().soundsAt(stands.placement());
             STANDING.put(document, frame);
@@ -266,7 +266,7 @@ final class WorldFrame implements ApplicationFrame {
 
     void letGo(CgPlacement to) {
         following = held = false;
-        if (component != null) component.at(to).interactive(8);
+        if (component != null) component.at(to).interactive(WorldDesktop.within(8, to));
     }
 
     DesktopApplicationHost.Standing standing() {

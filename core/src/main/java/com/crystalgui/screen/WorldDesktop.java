@@ -105,12 +105,17 @@ public final class WorldDesktop {
         CgHostThread.RENDER.run(() -> {
             if (!up) return;
             if (component != null && component.state() == CgWidgetComponent.State.LIVE) {
-                component.at(at).interactive(reach);
+                component.at(at).interactive(within(reach, at));
                 return;
             }
             component = CgWidgetComponent.world(new Panel(), at)
-                    .pixels(CgStageHost.frame(CgRenderStage.HUD).width()).backdrop(true).interactive(reach);
+                    .pixels(CgStageHost.frame(CgRenderStage.HUD).width()).backdrop(true).interactive(within(reach, at));
         });
+    }
+
+    /* A screen is watched from about as far off as it is wide, and stays usable from there */
+    static double within(float reach, CgPlacement at) {
+        return reach > 0 ? reach + at.width() : 0;
     }
 
     public static void takeDown() {
