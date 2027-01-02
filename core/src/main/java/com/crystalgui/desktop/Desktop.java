@@ -1257,7 +1257,8 @@ public class Desktop extends UIElement implements DataProvider {
     public void leave(Runnable done) {
         List<WindowFrame> going = new ArrayList<>();
         for (WindowFrame frame : windowManager.registry().windows()) {
-            if (frame.state() == WindowState.VISIBLE && !frame.isPinned()) going.add(frame);
+            // A closing one keeps its close: another motion would take its place, and it would never be destroyed
+            if (frame.state() == WindowState.VISIBLE && !frame.isPinned() && !frame.isClosing()) going.add(frame);
         }
         int[] left = {going.size() + 1};
         Runnable one = () -> {
@@ -1274,7 +1275,7 @@ public class Desktop extends UIElement implements DataProvider {
     public void arrive() {
         taskbar.comeOnScreen();
         for (WindowFrame frame : windowManager.registry().windows()) {
-            if (frame.state() != WindowState.VISIBLE) continue;
+            if (frame.state() != WindowState.VISIBLE || frame.isClosing()) continue;
             WindowAnimator animator = frame.animator();
             animator.releaseLeave();
             // Pinned: it stayed over the game, and never left.

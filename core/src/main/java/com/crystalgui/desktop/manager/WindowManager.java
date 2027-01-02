@@ -244,7 +244,8 @@ public final class WindowManager {
         hudMode = true;
         hiddenForHud.clear();
         for (WindowFrame frame : new ArrayList<>(registry.windows())) {
-            if (frame.isPinned() || frame.state() != WindowState.VISIBLE) continue;
+            // A closing one is left to close: hidden here, it would never be destroyed and would come back
+            if (frame.isPinned() || frame.state() != WindowState.VISIBLE || frame.isClosing()) continue;
             hiddenForHud.add(frame);
             frame.hide();
         }

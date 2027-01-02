@@ -736,7 +736,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         setState(name, true);
         List<Animation> started = new ArrayList<>();
         int[] ticks = {0};
-        Connection waiting = document.scheduler().every(this, (delta, self) -> {
+        boolean[] ran = {false};
+        // THE WAIT OUTLIVES A DETACH, and is taken up again on the way back: a desktop put away takes its windows out of
+        // the tree, and a window closing then must still be destroyed
+        Connection waiting = whileConnected(() -> ran[0] ? Connection.DISCONNECTED
+                : document().scheduler().every(this, (delta, self) -> {
             // Hooks run before the frame's style pass: the second tick is the first after one has seen the state, so
             // its animations have started
             if (++ticks[0] == 1) return;
@@ -745,8 +749,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             }
             if (before == null ? animationsPlaying() : anyPlaying(started)) return;
             self.disconnect();
+            ran[0] = true;
             if (done != null) done.run();
-        });
+        }));
         return () -> {
             waiting.disconnect();
             setState(name, false);
