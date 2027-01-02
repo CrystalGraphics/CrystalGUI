@@ -1,5 +1,7 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgraphics.world.placement.CgPlacement;
+import com.crystalgraphics.media.CgMediaScreen;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
@@ -132,6 +134,12 @@ public class UIVideo extends UIMedia {
     /** The player's picture number last asked to be drawn, and how long ago. */
     private long drawnPicture;
     private float sinceDrawn;
+    /* Places the player's sound while the document stands in the world */
+    @Nullable
+    private CgMediaScreen voice;
+    @Nullable
+    private CgMediaPlayer voiced;
+
     /** The style the picture was last fitted by. */
     @Nullable
     private ComputedStyle fittedBy;
@@ -145,6 +153,7 @@ public class UIVideo extends UIMedia {
         super(NAME);
         screen.addClass("media-screen");
         whileConnected(() -> this::bringBack);
+        whileConnected(() -> this::hushPanel);
         screen.onMouseDown.connect(event -> {
             if (event.getButtonId() != 0) return;
             UIDocument document = document();
@@ -665,6 +674,7 @@ public class UIVideo extends UIMedia {
             setState(STARTED_STATE, true);
         }
         if (started && drawn) poster.setDisplayed(false);
+        speakFromPanel(player);
         setState(LOADING_STATE, player.error() == null && !player.deferred() && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
         if (statsUp) tell(player);
         followSubtitleLook(player);
@@ -682,6 +692,22 @@ public class UIVideo extends UIMedia {
         }
         barUp = up;
         fittedBy = style;
+    }
+
+    /* On a panel in the world the film sounds from the panel, as the widgets' own sounds do */
+    private void speakFromPanel(CgMediaPlayer player) {
+        UIDocument document = document();
+        CgPlacement at = document == null ? null : document.soundsAt();
+        if (at == null || voiced != player) hushPanel();
+        if (at == null) return;
+        if (voice == null) voice = CgMediaScreen.of(voiced = player).soundOnly();
+        voice.speakerAt(at.x(), at.y(), at.z());
+    }
+
+    private void hushPanel() {
+        if (voice != null) voice.close();
+        voice = null;
+        voiced = null;
     }
 
     /** Where the film is drawn. */
