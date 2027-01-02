@@ -151,8 +151,28 @@ a line still saying Shift after the keys had changed.
 ## Executing
 
 When the user says to start, invoke the `loop` skill (self-paced) with the plan as its prompt, and keep going until the
-plan is completely finished or they tell you to stop. Each step: build, prove, commit (by the user's commit rules), mark
-it in the plan. A blocked step is noted and the next one taken; questions are decided, not waited on.
+plan is completely finished or they tell you to stop. A blocked step is noted and the next one taken; questions are
+decided, not waited on.
+
+### Build in batches
+
+**Essential: every plan with more than one step is built this way.** Before the first line of code, write the batches at
+the top of the plan and tell the user the workflow.
+
+1. **Group steps by the code they share**, not by their number. Each batch is one pass over one set of files.
+2. **Write the whole batch before testing any of it.**
+3. **Test once a batch**, with one command naming every class it affects.
+4. **Long jobs run in the background** (native builds, tests, harness runs) while you write the next batch.
+5. **No subagents on shared files.**
+6. **Keep a live task list** the user can watch, and mark each step in the plan as its batch passes.
+7. **Commit each batch** that passed, by the user's commit rules.
+8. **Close once, at the end**: one harness or end-to-end run, `/rv`, the report.
+
+A step the plan marks as a risk is proven on its own before a batch leans on it. For a layout or UI bug, print the real
+layout boxes before changing anything: guessing from pictures costs run after run.
+
+*Here:* the eleven steps of a media engine's first two milestones went in a few batches, in a fraction of the time the
+user expected from one step at a time.
 
 **The loop is a safety net, never the pace.** It only wakes you if you have stopped by mistake.
 
