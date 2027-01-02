@@ -169,6 +169,14 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             panel.at(stands.moved(0, -1000, 0));
         }
         if (DESKTOP && frames == 120) WorldDesktop.hang(new CgPlacement(0, 2.3, 1.5, 0, 0, 5.4f, 3.0375f));
+        // The crosshair on the wall desktop, and a press
+        if (DESKTOP && frames == 180 && (yawTo != 0 || pitchTo != 0)) {
+            camera.setYaw(yawTo);
+            camera.setPitch(pitchTo);
+        }
+        if (DESKTOP && (yawTo != 0 || pitchTo != 0) && (frames == 200 || frames == 203)) {
+            CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 200, 0, 0));
+        }
         if (DESKTOP && frames == 300) ctx.getArtifactService().requestCapture("desktop");
         // The crosshair on the button, and a press as a host sends one
         if (CLICK && frames == 60) {
