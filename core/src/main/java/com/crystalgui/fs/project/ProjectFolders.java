@@ -85,9 +85,11 @@ public final class ProjectFolders implements ProjectProvider {
     }
 
     private static final String JAVA_STARTER = "public class Main {\n"
+            + "\n"
             + "    public static void main(String[] args) {\n"
             + "        System.out.println(\"Hello from Java\");\n"
             + "    }\n"
+            + "\n"
             + "}\n";
 
     private static final String JS_STARTER = "console.log(\"Hello from JavaScript\");\n";
