@@ -154,10 +154,22 @@ When the user says to start, invoke the `loop` skill (self-paced) with the plan 
 plan is completely finished or they tell you to stop. A blocked step is noted and the next one taken; questions are
 decided, not waited on.
 
+### The step table
+
+**A plan opens with its steps**, before any design, so its state is the first thing read:
+
+| Step | Batch | Done when |
+|---|---|---|
+| **✅ S1** the session and its solver | 1 | recorded aim paths replay with one snap |
+| S2 the server's save | 2 | a screen survives a restart |
+
+**Mark a step ✅ yourself, in the commit that finishes it**, never later and never in a pass at the end. No ✅ without
+its *Done when* shown.
+
 ### Build in batches
 
-**Essential: every plan with more than one step is built this way.** Before the first line of code, write the batches at
-the top of the plan and tell the user the workflow.
+**Essential: every plan with more than one step is built this way.** Before the first line of code, write the batches in
+the step table and tell the user the workflow.
 
 1. **Group steps by the code they share**, not by their number. Each batch is one pass over one set of files.
 2. **Write the whole batch before testing any of it.**
