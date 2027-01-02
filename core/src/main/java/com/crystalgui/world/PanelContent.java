@@ -76,6 +76,11 @@ public final class PanelContent implements CgUiViewport.Content {
                 event.wheelDelta(), event.millis());
     }
 
+    /** What a drawn pixel of the panel is in the page's. */
+    public float toPageScale() {
+        return 1f / scale;
+    }
+
     /** From the panel's drawn pixels to the page's, following its size. */
     public CgSurfaceMapping pageMapping() {
         return new CgSurfaceMapping() {

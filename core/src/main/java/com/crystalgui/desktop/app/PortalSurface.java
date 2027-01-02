@@ -6,12 +6,13 @@ import com.crystalgraphics.input.CgPointerSource;
 import com.crystalgraphics.input.CgSurfaceMapping;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.service.CgCursorService;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
 import org.joml.Matrix4f;
-import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
@@ -34,6 +35,8 @@ final class PortalSurface implements CgInputSurface {
     private volatile Placed placed;
     /* Buttons the application holds, on the host's thread */
     private int down;
+    /* Where it last was held, in the shell's pixels */
+    private float lastX, lastY;
 
     PortalSurface(AppDocument application, UIElement slot, @Nullable ClientRoot client) {
         this.application = application;
@@ -95,20 +98,68 @@ final class PortalSurface implements CgInputSurface {
             return;
         }
         if (button && !event.state()) down--;
-        // Held: a drag of the application's own may be leaving this window, for another of its windows or another's
+        deliver(client, event);
+        // Held: a drag of the application's own may be leaving this window, its picture the shell's to draw
         Placed at = placed;
         float[] there = new float[2];
         if (at == null || !at.out(event.x(), event.y(), there)) return;
+        lastX = there[0];
+        lastY = there[1];
+        boolean released = button && !event.state();
+        shell.execute(() -> application.showGhost(shell, there[0], there[1], released));
+    }
+
+    @Override
+    @Nullable
+    public Object carrying() {
+        return down == 0 ? null : application.document().input().portableDrag();
+    }
+
+    @Override
+    public boolean sharesDragWith(CgInputSurface other) {
+        return other instanceof PortalSurface portal && portal.application == application;
+    }
+
+    @Override
+    public void carriedOver(Object payload, float x, float y) {
+        if (client != null) application.aim(client);
+        application.dragOver(payload, x, y);
+    }
+
+    @Override
+    public void carriedOut() {
+        application.dragLeave();
+    }
+
+    /* What the application does not take is offered to the desktop's own hosts for it */
+    @Override
+    public void carriedDrop(Object payload, float x, float y) {
+        UIDocument shell = slot.document();
+        if (client != null) application.aim(client);
+        application.execute(() -> {
+            if (application.document().input().foreignDrag().drop(x, y) || shell == null) return;
+            shell.execute(() -> {
+                Desktop desktop = Desktop.ifPresent(shell);
+                if (desktop != null) desktop.applicationHost().offerDropped(application, payload);
+            });
+        });
+    }
+
+    /* Let go on the bare desktop, it is opened there */
+    @Override
+    public void carryEnded(@Nullable CgInputSurface target) {
+        UIDocument shell = slot.document();
+        Object payload = application.document().input().portableDrag();
+        if (shell == null || payload == null || target instanceof PortalSurface) return;
+        float x = lastX, y = lastY;
         shell.execute(() -> {
-            application.carry(shell, there[0], there[1], button && !event.state());
-            ClientPortal under = application.portalAt(shell, there[0], there[1]);
-            if (under != null && under != slot) {
-                Vector2f moved = under.toApplication(there[0], there[1]);
-                deliver(under.client(), new CgSystemInput.Mouse.Event(Math.round(moved.x), Math.round(moved.y),
-                        event.dx(), event.dy(), event.button(), event.state(), event.wheelDelta(), event.millis()));
-            } else {
-                deliver(client, event);
+            Desktop desktop = Desktop.ifPresent(shell);
+            if (desktop == null) return;
+            Box under = shell.boxes().hitTest(x, y);
+            for (UIElement node = under == null ? null : under.node(); node != null; node = node.parentElement()) {
+                if (node instanceof ClientPortal || node instanceof WindowFrame) return;
             }
+            desktop.applicationHost().openDropped(application, payload);
         });
     }
 

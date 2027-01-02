@@ -118,6 +118,25 @@ public final class CgDocumentContent implements CgWidgetContent {
         }
 
         @Override
+        public void carriedOver(Object payload, float x, float y) {
+            viewport.execute(() -> document.input().foreignDrag().move(payload, x * scale(), y * scale()));
+        }
+
+        @Override
+        public void carriedOut() {
+            viewport.execute(() -> document.input().foreignDrag().leave());
+        }
+
+        @Override
+        public void carriedDrop(Object payload, float x, float y) {
+            viewport.execute(() -> document.input().foreignDrag().drop(x * scale(), y * scale()));
+        }
+
+        private float scale() {
+            return content.toPageScale();
+        }
+
+        @Override
         public boolean key(CgSystemInput.Keyboard.Event event) {
             return viewport.consumeKeyboardEvent(event);
         }

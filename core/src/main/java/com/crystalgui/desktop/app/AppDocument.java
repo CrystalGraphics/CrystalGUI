@@ -25,7 +25,6 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
-import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -33,7 +32,6 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.ForeignDrag;
 import com.crystalgui.ui.service.DragPresenter;
 import com.crystalgui.ui.service.DragPreview;
-import org.joml.Vector2f;
 
 /**
  * The document one application runs in, on a thread of its own: its windows' client roots live here, and the shell's
@@ -433,16 +431,6 @@ public final class AppDocument implements ApplicationDocument {
         });
     }
 
-    /** The portal of this application under a point of the shell's document, or null when none is. The shell's thread. */
-    @Nullable
-    ClientPortal portalAt(UIDocument shell, float x, float y) {
-        Box under = shell.boxes().hitTest(x, y);
-        for (UIElement node = under == null ? null : under.node(); node != null; node = node.parentElement()) {
-            if (node instanceof ClientPortal portal && portal.application() == this) return portal;
-        }
-        return null;
-    }
-
     /** Whether this application's document would take the outside drag over it, as of its last move. */
     private volatile boolean dragAccepted;
 
@@ -469,79 +457,21 @@ public final class AppDocument implements ApplicationDocument {
         execute(() -> document.input().foreignDrag().leave());
     }
 
-    /** The application whose document a drag of this one's is over, which hears it as a foreign drag. The shell's thread. */
-    @Nullable
-    private AppDocument crossing;
 
     /**
-     * The shell's thread, for each pointer event while this document holds the pointer: draws the document's running drag
-     * (its preview, wherever the pointer is) and, when it carries a value, offers it to what the pointer is over. Another
-     * application's window hears it as a drag of its own; the bare desktop on release opens it in a window of this
-     * application ({@link DesktopApplicationHost#openDropped}).
-     *
-     * <p>A drag whose payload holds nodes is not portable and never leaves; only its ghost is the shell's.</p>
+     * The picture of this document's drag, drawn by {@code shell} where the pointer is, so it can be seen outside the
+     * window it began in. The shell's thread.
      */
-    void carry(UIDocument shell, float x, float y, boolean released) {
-        DragPreview preview = document.input().dragPreview();
-        Object payload = document.input().portableDrag();
-        showGhost(shell, preview, x, y, released);
-        Desktop desktop = Desktop.ifPresent(shell);
-        if (payload == null) {
-            leaveCrossing();
-            return;
-        }
-        ClientPortal portal = null;
-        boolean chrome = false;
-        Box under = shell.boxes().hitTest(x, y);
-        for (UIElement node = under == null ? null : under.node(); node != null; node = node.parentElement()) {
-            if (node instanceof ClientPortal found) {
-                portal = found;
-                break;
-            }
-            if (node instanceof WindowFrame) chrome = true;
-        }
-        AppDocument receiver = portal == null || portal.application() == this ? null : portal.application();
-        if (receiver != crossing) {
-            leaveCrossing();
-            crossing = receiver;
-        }
-        if (receiver != null) {
-            Vector2f there = portal.toApplication(x, y);
-            float at = there.x, down = there.y;
-            if (released) {
-                crossing = null;
-                receiver.execute(() -> {
-                    boolean taken = receiver.document.input().foreignDrag().drop(at, down);
-                    if (!taken && desktop != null) shell.execute(() -> desktop.applicationHost().offerDropped(receiver, payload));
-                });
-            } else {
-                receiver.execute(() -> receiver.document.input().foreignDrag().move(payload, at, down));
-            }
-        } else if (released && portal == null && !chrome && desktop != null) {
-            desktop.applicationHost().openDropped(this, payload);
-        }
-    }
-
-    /**
-     * Draws the running drag's preview for as long as this shell carries it: the source's own is cut off at its document's
-     * edge, so the source is told to hide it ({@code handOverGhost}) and the shell's own presenter draws it, under the
-     * pointer wherever that is.
-     */
-    private void showGhost(UIDocument shell, @Nullable DragPreview preview, float x, float y, boolean released) {
+    void showGhost(UIDocument shell, float x, float y, boolean released) {
         DragPresenter presenter = shell.input().presenter();
         if (presenter == null) return;
+        DragPreview preview = document.input().dragPreview();
         if (released || preview == null) {
             presenter.hide();
             return;
         }
         document.input().handOverGhost(true);
         presenter.show(preview, x, y);
-    }
-
-    private void leaveCrossing() {
-        AppDocument was = crossing;
-        crossing = null;
-        if (was != null) was.execute(() -> was.document.input().foreignDrag().leave());
     }
 
     /** Offers the document a key. */
