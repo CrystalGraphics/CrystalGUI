@@ -67,6 +67,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private boolean sentBehind;
     /** The title bar's zoom when that was sent. */
     private float sentCaptionZoom;
+    private float deviceZoom, sentDeviceZoom;
     /** And its height at 100 %, in device pixels; 0 for one that doesn't zoom. */
     private float sentBar;
     private boolean drawnToSize;
@@ -409,7 +410,24 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
 
     /** Tells the application's document how large this window's client area is, once it has one. */
     void reportSize() {
-        if (sentWidth > 0f) appDocument.sized(this, sentWidth, sentHeight);
+        if (sentWidth <= 0f) return;
+        if (!caption) appDocument.showAt(deviceZoom);
+        appDocument.sized(this, sentWidth, sentHeight);
+    }
+
+    /**
+     * Has the application draw at {@code zoom} device pixels a unit while this shows it, as on a panel with pixels of
+     * its own; 0, as every window's does, its own.
+     *
+     * <pre>{@code
+     * ClientPortal portal = view.portal(false);
+     * portal.drawsAt(pixelsAcross / (float) cssWidth);
+     * }</pre>
+     */
+    public void drawsAt(float zoom) {
+        if (zoom == deviceZoom) return;
+        deviceZoom = zoom;
+        repaint();
     }
 
     /** The document the client lives in. */
@@ -463,10 +481,13 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         float width = box.width() * s, height = box.height() * s;
         WindowFrame frame = frame();
         float zoom = frame == null ? 0f : frame.captionZoom();
-        if (client.isShownBy(this) && (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom)) {
+        if (client.isShownBy(this) && (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom
+                || deviceZoom != sentDeviceZoom)) {
             sentWidth = width;
             sentHeight = height;
             sentCaptionZoom = zoom;
+            sentDeviceZoom = deviceZoom;
+            if (!caption) appDocument.showAt(deviceZoom);
             Box bar = caption || zoom == 0f ? null : frame.titleBar().box();
             float barAt1 = sentBar = bar == null ? 0f : bar.height() * bar.zoom() / zoom;
             appDocument.sized(this, width, height);

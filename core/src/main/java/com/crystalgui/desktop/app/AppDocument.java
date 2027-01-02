@@ -135,11 +135,16 @@ public final class AppDocument implements ApplicationDocument {
 
     /**
      * Draws the document at {@code deviceZoom} device pixels a unit in place of the desktop's, for one shown somewhere
-     * with pixels of its own, as a panel in the world; 0 goes back. Its page zoom is kept. Render thread.
+     * with pixels of its own, as a panel in the world; 0 goes back. Its page zoom is kept. Sent by the portal showing
+     * it, with its size: apart, the page is laid out for a frame in a room of the other size.
      */
-    public void showAt(float deviceZoom) {
+    void showAt(float deviceZoom) {
+        if (deviceZoom == shownAt) return;
+        shownAt = deviceZoom;
         backend.showAt(deviceZoom);
     }
+
+    private volatile float shownAt;
 
     public AppDocument(UIDocument document, Backend backend) {
         this.document = document;

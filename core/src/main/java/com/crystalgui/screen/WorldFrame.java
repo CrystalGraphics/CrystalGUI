@@ -58,6 +58,8 @@ final class WorldFrame implements ApplicationFrame {
     private CgWidgetComponent component;
     @Nullable
     private WindowFrame framed;
+    /* Render thread, as framed */
+    private ClientPortal page;
     private volatile boolean closed, hidden, following, held;
     private volatile float corners;
 
@@ -112,8 +114,6 @@ final class WorldFrame implements ApplicationFrame {
         CgHostThread.RENDER.run(() -> {
             if (frame.closed) return;
             int pixels = Math.min(MOST_PIXELS, stands.cssWidth() * 2);
-            // The application draws at the panel's pixels, or its page is laid out in a room of another size
-            document.showAt(pixels / (float) stands.cssWidth());
             frame.component = CgWidgetComponent.world(frame.new Panel(kind, stands.cssWidth()),
                     stands.placement()).pixels(pixels).backdrop(true).interactive(WorldDesktop.within(8, stands.placement()));
             // The application's own document is where its widgets are, not the panel's
@@ -171,7 +171,8 @@ final class WorldFrame implements ApplicationFrame {
             }
             if (width == drawnAt || closed) return;   // closing, its application is no longer this panel's to size
             drawnAt = width;
-            document.showAt(width / (float) cssWidth);
+            // The application draws at the panel's pixels: its portal sends the zoom with its size
+            page.drawsAt(width / (float) cssWidth);
         }
 
         private void round() {
@@ -245,6 +246,7 @@ final class WorldFrame implements ApplicationFrame {
         String server = kind.fromServer();
         if (server != null) window.markFromServer(server);
         ClientPortal portal = view.portal(false);
+        page = portal;
         portal.layout(layout -> layout.widthPercent(100).heightPercent(100));
         window.content().append(portal);
         // Until the application's first drawing, the cover a desktop window opens with
@@ -341,7 +343,6 @@ final class WorldFrame implements ApplicationFrame {
             component = null;
             // Placed again, its application is the newer frame's to size and to place sounds from
             if (STANDING.remove(document, this)) {
-                document.showAt(0);
                 document.document().soundsAt(null);
                 document.document().fullscreen().elsewhere(null);
             }
