@@ -160,12 +160,12 @@ public class ProjectWindowsTest {
     }
 
     @Test
-    public void closedTogetherAllAreReopened() {
+    public void closingEveryWindowClosesEveryProject() {
         WorkbenchApplication quest = open("quest");
         WorkbenchApplication board = open("board");
         for (Application each : List.of(quest, board)) DesktopApplicationHost.mainOf(each).frame().requestCloseWithOthers();
         frames(5);
-        assertEquals(2, toReopen().size());
+        assertEquals(List.of(), toReopen());
     }
 
     private void close(WorkbenchApplication editor) {
