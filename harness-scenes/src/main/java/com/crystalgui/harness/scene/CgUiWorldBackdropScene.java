@@ -84,7 +84,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
         }
         // Facing south, turned 25 degrees and tipped back 8
         stands = new CgPlacement(0.3, 2.2, 0, 25, 8, WIDE, TALL);
-        panel = CgWidgetComponent.world(new CgDocumentContent(sign(), 1024), stands).pixels(PX).backdrop(true)
+        panel = CgWidgetComponent.world(new CgDocumentContent(sign(), 1024), stands).pixels(Integer.getInteger("crystalgui.harness.backdrop.pixels", PX)).backdrop(true)
                 .interactive(12);
         CgPlacing.world(() -> CgCollisionWorld.of(CgWorldQuery.NONE, CgEntityQuery.NONE));
     }

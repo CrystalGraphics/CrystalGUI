@@ -56,7 +56,7 @@ public final class WorldScreenPicture implements CgMediaScreen.Picture {
         // Until the film has a picture, it shows itself
         if (!player.hasVideo()) return null;
         float zoom = player.videoHeight() > HEIGHT ? SHARP : 1f;
-        viewport.run(() -> document.styles().setZoom(zoom, zoom));
+        viewport.run(() -> document.styles().setZoom(zoom, 1f));
         viewport.frame(stage, viewport.advance(), Math.round(WIDTH * zoom), Math.round(HEIGHT * zoom), content);
         CgCanvasFrame shown = viewport.presenter().presented();
         CgTexture now = shown == null ? null : shown.picture();

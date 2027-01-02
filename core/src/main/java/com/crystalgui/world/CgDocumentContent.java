@@ -62,7 +62,7 @@ public final class CgDocumentContent implements CgWidgetContent {
         this.height = height;
         backdrop = behind;
         float zoom = width / (float) cssWidth;
-        viewport.run(() -> document.styles().setZoom(zoom, zoom));
+        viewport.run(() -> document.styles().setZoom(zoom, 1f));
         viewport.frame(frame, viewport.advance(), width, height, content);
         CgCanvasFrame shown = viewport.presenter().presented();
         return shown == null ? null : shown.picture();
