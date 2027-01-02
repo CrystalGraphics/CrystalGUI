@@ -18,7 +18,9 @@ import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ApplicationView;
+import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.desktop.window.LoadingView;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.theme.UiThemeManager;
@@ -240,9 +242,17 @@ final class WorldFrame implements ApplicationFrame {
         // THE HOST'S MARK on a server's application: on a wall it could otherwise pose as anything
         String server = kind.fromServer();
         if (server != null) window.markFromServer(server);
-        UIElement portal = view.portal(false);
+        ClientPortal portal = view.portal(false);
         portal.layout(layout -> layout.widthPercent(100).heightPercent(100));
         window.content().append(portal);
+        // Until the application's first drawing, the cover a desktop window opens with
+        if (!portal.hasDrawn()) {
+            LoadingView cover = LoadingView.cover(kind, null);
+            window.content().append(cover);
+            panel.scheduler().every(cover, seconds -> {
+                if (portal.hasDrawn() && !cover.hasState(LoadingView.LEAVING_STATE)) cover.leave();
+            });
+        }
         window.onDestroyed.connect(() -> {
             if (!closed) quit.run();
         });

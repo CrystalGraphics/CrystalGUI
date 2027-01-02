@@ -388,6 +388,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return null;
     }
 
+    /** Whether the application has drawn anything here yet: before that a wall is empty. */
+    public boolean hasDrawn() {
+        return client.picture() != null || client.wall.drawing() != null;
+    }
+
     /** Whether the client's picture was as large as this when it was last painted. */
     public boolean drawnToSize() {
         return drawnToSize;
