@@ -51,7 +51,8 @@ final class WindowHost implements ApplicationFrame {
     }
 
     /** Ends the window and keeps the application, which another host is about to show. */
-    void release() {
+    @Override
+    public void leave() {
         released = true;
         if (!isClosed()) window.destroy();
     }

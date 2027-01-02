@@ -80,6 +80,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
     /** Where each running application shows, opened by its host from its content. */
     // Threads: guarded by its own monitor; weak, so a quit application is not kept by it.
     private static final Map<Application, ApplicationFrame> FRAMES = new WeakHashMap<>();
+    /** What each application with a document of its own shows, in whichever frame; guarded by FRAMES. */
+    private static final Map<Application, ApplicationView> VIEWS = new WeakHashMap<>();
     /** Applications whose menu was paired before their frame was made; guarded by FRAMES. */
     private static final Set<Application> PAIRING = Collections.newSetFromMap(new WeakHashMap<>());
     @Nullable
@@ -96,8 +98,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
          * launch that failed, shown only to say so.
          */
         ApplicationFrame show(@Nullable Application application, ApplicationKind kind, @Nullable AppDocument document,
-                              UIElement content, Presentation presentation, Runnable quit, Consumer<Boolean> visible,
-                              Runnable evict);
+                              @Nullable ApplicationView view, UIElement content, Presentation presentation,
+                              Runnable quit, Consumer<Boolean> visible, Runnable evict);
 
         /** Puts the desktop's own screen up: an application moved from a screen to a window is seen there. */
         void showDesktop();
@@ -107,11 +109,6 @@ public final class DesktopApplicationHost implements ApplicationHost {
          * panel), or as the application's screen when {@code window} is null.
          */
         void menu(ApplicationFrame frame, @Nullable WindowFrame window, @Nullable UIDocument document);
-    }
-
-    /** A host that can let an application go without ending it, for another host to show it. */
-    public interface Releasable {
-        void release();
     }
 
     /** Where an application asked into the world is to stand. */
@@ -213,17 +210,23 @@ public final class DesktopApplicationHost implements ApplicationHost {
         UIElement content = document == null ? application.content() : document.ask(application::content);
         if (content == null) return;
         AppDocument own = document instanceof AppDocument d ? d : null;
+        if (own != null) {
+            ApplicationView view = own.ask(() -> ApplicationView.open(own, content));
+            synchronized (FRAMES) {
+                VIEWS.put(application, view);
+            }
+        }
         show(application, own, content, as == null ? Presentation.WINDOW : as, quit);
         // ASKED FOR AS A WINDOW from outside the desktop: seen there, so the desktop comes up. A desktop gesture names none.
         if (as == Presentation.WINDOW && screens != null) screens.showDesktop();
     }
 
     /**
-     * Shows a running application in another host, keeping it: its view moves, and its tree, state and document stay
-     * where they are. Showing it where it is activates it.
+     * Shows a running application in another frame: its {@link ApplicationView} stays where it is, so nothing of it
+     * restarts. Showing it where it is activates it.
      *
      * <pre>{@code
-     * host.present(app, Presentation.SCREEN);     // the window goes, the same view fills the game window
+     * host.present(app, Presentation.SCREEN);     // the window goes, a screen shows the same view
      * }</pre>
      */
     @Override
@@ -238,16 +241,13 @@ public final class DesktopApplicationHost implements ApplicationHost {
         AppDocument own = document instanceof AppDocument d ? d : null;
         // A HUNG APPLICATION STAYS WHERE IT IS: moving it waits on its thread.
         if (own != null && !own.answers()) return;
-        UIElement content = own == null ? application.content() : own.ask(application::content);
+        ApplicationView view = viewOf(application);
+        UIElement content = view == null ? application.content() : own.ask(view::content);
         if (content == null) return;
-        // PARKED, SO IT NEVER LEAVES THE TREE: a view that disconnects lets go of what it holds, as a video does its
-        // player. It moves to a holding client, and from there to the next host's.
-        ClientRoot parked = own == null ? null : own.ask(() -> own.openClient(content));
-        // RELEASED FIRST, which lets its client go; the next host's client takes the same view.
-        if (was instanceof WindowHost window) window.release();
-        else if (was instanceof Releasable other) other.release();
+        was.leave();
         show(application, own, content, as, () -> runtime.applications().forget(application));
-        if (parked != null) own.execute(() -> own.removeClient(parked));
+        // A screen put away left it hidden and suspended, and a window starts without saying it shows
+        execute(() -> runtime.applications().shown(application));
         // TO A WINDOW, WHICH IS ON THE DESKTOP: with its own screen closed the window would be hidden with the rest.
         if (as == Presentation.WINDOW && screens != null) screens.showDesktop();
     }
@@ -258,6 +258,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
         ApplicationFrame frame;
         // In the world it is drawn from its own document; one without has nothing to show there
         if (as == Presentation.WORLD && (own == null || standing.get(kind) == null)) as = Presentation.WINDOW;
+        ApplicationView view = viewOf(application);
         if (as == Presentation.WINDOW || screens == null) {
             AppContext opened = runtime.applications().contextOf(application);
             String key = kind.windowKey(opened == null ? List.of() : opened.launchedWith());
@@ -270,7 +271,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
             // OPENED WHERE ITS CONTENT LIVES, the client built on the application's own thread; setContent, which adopts
             // a content's menu bar into the caption.
             AppWindow main = own == null ? openMain(kind, null, spec, content)
-                    : own.ask(() -> openMain(kind, own, spec, content));
+                    : own.ask(() -> openMain(kind, own, spec, view));
             Runnable closed = () -> {
                 if (main.frame().closedOnItsOwn()) runtime.applications().dismiss(application);
                 else if (main.frame().closedWithOthers()) runtime.applications().dismissWithOthers(application);
@@ -281,7 +282,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
             // THE HOST'S MARK on a server's application, in the caption, the shell's own
             if (kind.fromServer() != null) main.frame().markFromServer(kind.fromServer());
         } else {
-            frame = screens.show(application, kind, own, content, as, quit, visible(application, as),
+            frame = screens.show(application, kind, own, view, content, as, quit, visible(application, as),
                     () -> execute(() -> runtime.applications().evict(application)));
         }
         if (own == null) {
@@ -383,6 +384,20 @@ public final class DesktopApplicationHost implements ApplicationHost {
         return frameOf(application) instanceof WindowHost window ? window.window().frame() : null;
     }
 
+    @Nullable
+    private static ApplicationView viewOf(Application application) {
+        synchronized (FRAMES) {
+            return VIEWS.get(application);
+        }
+    }
+
+    /* A main window around the application's view, on its thread */
+    private AppWindow openMain(ApplicationKind kind, AppDocument own, WindowSpec spec, ApplicationView view) {
+        AppWindow main = AppWindows.open(desktop, kind, own, spec, view);
+        main.adopt(view.captionClients());
+        return main;
+    }
+
     private AppWindow openMain(ApplicationKind kind, @Nullable AppDocument own, WindowSpec spec, UIElement content) {
         AppWindow main = AppWindows.open(desktop, kind, own, spec);
         main.setContent(content);
@@ -430,10 +445,13 @@ public final class DesktopApplicationHost implements ApplicationHost {
     @Override
     public void forgotten(Application application, @Nullable ApplicationDocument document) {
         ApplicationFrame frame;
+        ApplicationView view;
         synchronized (FRAMES) {
             frame = FRAMES.remove(application);
+            view = VIEWS.remove(application);
         }
         if (frame != null && !frame.isClosed()) frame.close();
+        if (view != null) view.close();
         if (!(document instanceof AppDocument own)) return;
         watched.remove(own);
         destroy(hangDialogs.remove(own));
@@ -444,7 +462,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
     public void couldntStart(ApplicationKind kind, @Nullable Presentation as, FaultReport report) {
         // ASKED FOR AS A SCREEN, said in a screen: the desktop's box would be behind no desktop at all.
         if (as != null && as != Presentation.WINDOW && screens != null) {
-            execute(() -> screens.show(null, kind, null, new UIElement(), as, () -> { }, shown -> { }, () -> { }).showFault(report));
+            execute(() -> screens.show(null, kind, null, null, new UIElement(), as, () -> { }, shown -> { }, () -> { }).showFault(report));
             return;
         }
         execute(() -> {

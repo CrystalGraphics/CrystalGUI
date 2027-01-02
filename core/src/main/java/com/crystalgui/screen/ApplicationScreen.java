@@ -19,7 +19,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.AppDocument;
-import com.crystalgui.desktop.app.ClientRoot;
+import com.crystalgui.desktop.app.ApplicationView;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -33,10 +33,10 @@ import com.crystalgui.desktop.window.LoadingView;
 
 /**
  * An application shown as a game screen, or pinned over the game on the HUD: the {@link Presentation#SCREEN} and
- * {@link Presentation#HUD} hosts. Its document stays where it runs; a full-window layer of the shell holds a portal to
- * its client, under every pinned window, so switching it to a window and back moves a portal and nothing else.
+ * {@link Presentation#HUD} hosts: a full-window layer of the shell, under every pinned window, holding a portal to the
+ * application's {@link ApplicationView}.
  */
-final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopApplicationHost.Releasable {
+final class ApplicationScreen implements ScreenUp, ApplicationFrame {
 
     /** Its layer: the whole window, its content centred. */
     static final String ROOT_CLASS = "game-screen";
@@ -73,17 +73,16 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     /** On the HUD, toggled off. */
     private boolean hudHidden;
     @Nullable
-    private ClientRoot client;
+    private final ApplicationView view;
     /** Where its content shows in the shell: what its menu's panel is, as a container application. */
     @Nullable
     private ClientPortal portal;
-    @Nullable
-    private ClientRoot actionsClient;
 
     private volatile boolean closeRequested;
     /** An open is on its way to the client's thread. */
     private volatile boolean opening;
-    private boolean released;
+    /* Given up to another frame, which the application now shows in */
+    private boolean left;
     private boolean ended;
 
     private final CgScreens.Owner owner = new CgScreens.Owner() {
@@ -96,7 +95,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
                 // THE KEYBOARD IS ITS FROM THE OPEN, as a game screen's: a number key over a slot before any click
                 if (portal != null) CgUiScreen.shellDocument().focus().requestPointerFocus(portal);
             });
-            visible.accept(true);
+            if (!left) visible.accept(true);
         }
 
         /** Closed by the player: kept and hidden, unless its kind or a close destroys it. Covered over an open menu: kept up. */
@@ -154,7 +153,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     };
 
     private ApplicationScreen(@Nullable Application application, ApplicationKind kind, Presentation presentation,
-                              @Nullable AppDocument document, Desktop desktop, Runnable quit,
+                              @Nullable AppDocument document, @Nullable ApplicationView view, Desktop desktop,
+                              Runnable quit,
                               Consumer<Boolean> visible, Runnable evict) {
         this.visible = visible;
         this.retained = new WindowRegistry.Retained() {
@@ -172,16 +172,17 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         this.kind = kind;
         this.presentation = presentation;
         this.document = document;
+        this.view = view;
         this.desktop = desktop;
         this.quit = quit;
     }
 
     /** {@link DesktopApplicationHost.Screens}: shows {@code content} as a screen or on the HUD. The shell's thread. */
     static ApplicationFrame show(@Nullable Application application, ApplicationKind kind, @Nullable AppDocument document,
-                                 UIElement content, Presentation presentation, Runnable quit,
+                                 @Nullable ApplicationView view, UIElement content, Presentation presentation, Runnable quit,
                                  Consumer<Boolean> visible, Runnable evict) {
         Desktop desktop = CgUiScreen.desktop();
-        ApplicationScreen screen = new ApplicationScreen(application, kind, presentation, document, desktop, quit,
+        ApplicationScreen screen = new ApplicationScreen(application, kind, presentation, document, view, desktop, quit,
                 visible, evict);
         screen.build(content);
         if (presentation == Presentation.HUD) CgUiScreen.showApplicationLayer(screen.layer);
@@ -203,30 +204,27 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         }
         if (document != null) document.keepThemed(layer);
         else layer.setTheme(kind.theme());
-        // ASKED WHERE THE CONTENT LIVES: what it builds there belongs to its document's sequence.
-        WindowChrome chrome = document == null ? WindowChrome.of(content) : document.ask(() -> WindowChrome.of(content));
-        UIElement actions = chrome == null ? null
-                : document == null ? chrome.captionActions() : document.ask(chrome::captionActions);
+        // A screen with no view (no document of its own, or a launch that failed) holds the content itself
+        WindowChrome chrome = view != null ? null : WindowChrome.of(content);
+        UIElement actions = view == null ? chrome == null ? null : chrome.captionActions() : null;
+        if (view != null) {
+            WindowChrome caption = view.caption();
+            if (caption != null) actions = caption.captionActions();
+        }
         // Its window, behind what it shows; not over the HUD, where an application is a bare overlay
-        if (presentation != Presentation.HUD && application != null && document != null && kind.screen().isFramed()) {
+        if (presentation != Presentation.HUD && application != null && view != null && kind.screen().isFramed()) {
             frame = new ScreenFrame(kind.displayName(), kind.icon(), this::hide);
             if (kind.screen().filling()) layer.addClass(FILLING_CLASS);
             layer.append(frame.backing());
         }
-        if (document == null) {
+        if (view == null) {
             layer.append(content);
         } else {
-            // CENTRED IN ITS CLIENT, at its own size, unless it fills: a portal has no size but the one it is given.
-            client = document.ask(() -> kind.screen().filling() ? document.openClient(content) : centred(content));
-            portal = document.portalTo(client);
+            // CENTRED, at its own size, unless it fills: a portal has no size but the one it is given.
+            portal = view.portal(!kind.screen().filling());
             layer.append(portal);
             // ITS POPUPS IN THE SHELL'S TOP LAYER, as a window's are.
             document.showPopupsIn(CgUiScreen.shellDocument());
-            // ITS CAPTION ACTIONS IN A CLIENT OF THEIR OWN, as a window adopts them, beside the switch.
-            if (actions != null) actionsClient = document.ask(() -> {
-                actions.setState(WindowFrame.ADOPTED_CHROME_STATE, true);
-                return document.openClient(actions);
-            });
         }
         if (presentation == Presentation.HUD || application == null) return;
         Button toWindow = new Button("");
@@ -236,7 +234,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         Tooltip.attach(toWindow, "Show in a window").addClass(Tooltip.WAIT_CLASS);
         if (frame != null) {
             if (kind.fromServer() != null) frame.markFromServer(kind.fromServer());
-            if (actionsClient != null) frame.addChrome(document.portalTo(actionsClient).beside(portal));
+            if (actions instanceof ClientPortal bar) frame.addChrome(bar.beside(portal));
             else if (actions != null) frame.addChrome(actions);
             frame.addButton(toWindow);
             layer.append(frame.caption());
@@ -253,7 +251,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             Tooltip.attach(mark, "From the server: " + kind.fromServer()).addClass(Tooltip.WAIT_CLASS);
             bar.append(mark);
         }
-        if (actionsClient != null) bar.append(document.portalTo(actionsClient).beside(portal));
+        if (actions instanceof ClientPortal its) bar.append(its.beside(portal));
         else if (actions != null) bar.append(actions);
         bar.append(toWindow);
         layer.append(bar);
@@ -270,8 +268,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         // Its content's own box is the application's thread's to read: this frame shows the last answer
         float shell = slot.zoom();
         document.execute(() -> {
-            UIElement centre = client.content();
-            Box shown = centre.children().isEmpty() ? null : centre.children().get(0).box();
+            UIElement content = view.content();
+            Box shown = content == null ? null : content.box();
             if (shown != null) {
                 float scale = shown.zoom() / shell;
                 measured = new float[]{shown.worldX() * scale, shown.worldY() * scale,
@@ -283,15 +281,6 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         // Content that takes the whole page leaves its window nowhere to show: it is inset, as a filling one is
         if (at[2] >= slot.width() - 0.5f || at[3] >= slot.height() - 0.5f) layer.addClass(FILLING_CLASS);
         frame.around(slot.x() + at[0], slot.y() + at[1], at[2], at[3]);
-    }
-
-    /* The box is in the document before it takes the content, which must not leave it */
-    private ClientRoot centred(UIElement content) {
-        UIElement centre = new UIElement();
-        centre.addClass(ClientRoot.CENTRED);
-        ClientRoot opened = document.openClient(centre);
-        centre.append(content);
-        return opened;
     }
 
     /** The client's thread. */
@@ -358,8 +347,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     }
 
     @Override
-    public void release() {
-        released = true;
+    public void leave() {
+        left = true;
         close();
     }
 
@@ -427,8 +416,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     @Override
     @Nullable
     public UIElement overflowing() {
-        ClientRoot shown = client;
-        return shown == null ? null : shown.overflowing();
+        return view == null ? null : view.client().overflowing();
     }
 
     // ── ScreenUp ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -489,9 +477,6 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             CgUiScreen.hideApplicationLayer(layer);
             if (document != null) document.stopTheming(layer);
         });
-        ClientRoot shown = client, actions = actionsClient;
-        if (document != null && shown != null) document.execute(() -> document.removeClient(shown));
-        if (document != null && actions != null) document.execute(() -> document.removeClient(actions));
-        if (!released) quit.run();
+        if (!left) quit.run();
     }
 }

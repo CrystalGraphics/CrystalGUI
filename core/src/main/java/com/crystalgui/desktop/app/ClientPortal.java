@@ -100,6 +100,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         } else {
             layout(l -> l.widthPercent(100f).height(0f).flexGrow(1f));
         }
+        client.shownBy(this);
         setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
         // The first window of an application is the one its popups belong to, until another takes a press.
         if (appDocument.active() == null) appDocument.activate(this);
@@ -175,6 +176,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         WindowFrame frame = frame();
         // Unheard from, the application stops painting: covered, minimised, or a desktop no longer framed
         if (box() != null && (frame == null || frame.isSeen())) appDocument.seen();
+        if (!client.isShownBy(this)) return;
         boolean behind = !CgInput.windowFocused() || frame != null && !frame.isActive();
         if (behind != sentBehind) {
             sentBehind = behind;
@@ -442,7 +444,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         float width = box.width() * s, height = box.height() * s;
         WindowFrame frame = frame();
         float zoom = frame == null ? 0f : frame.captionZoom();
-        if (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom) {
+        if (client.isShownBy(this) && (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom)) {
             sentWidth = width;
             sentHeight = height;
             sentCaptionZoom = zoom;
@@ -452,7 +454,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             appDocument.execute(() -> client.setClientSize(width, height, barAt1, zoom));
         }
         // Onto a canvas that stands in the world, its document paints there itself: a picture would be soft
-        if (ctx.direct()) {
+        if (ctx != null && ctx.direct()) {
             paintClient(ctx, s);
             return;
         }

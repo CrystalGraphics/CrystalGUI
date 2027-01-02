@@ -148,6 +148,48 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
      */
     void captionOf(Measure measure) {
         this.measure = measure;
+        // A new portal has not heard the size, which is said only as it changes
+        seenWidth = -1f;
+        seenRevision = -1L;
+    }
+
+    /* The portal last made for it: the one that sizes and places it. The shell's thread */
+    @Nullable
+    private volatile Object shownBy;
+
+    void shownBy(Object portal) {
+        shownBy = portal;
+    }
+
+    boolean isShownBy(Object portal) {
+        return shownBy == portal;
+    }
+
+    /* Its content's box while a screen shows it at its own size */
+    @Nullable
+    private UIElement centre;
+
+    /**
+     * Holds its content in the middle at the content's own size, or fills it again. The application's thread.
+     *
+     * <pre>{@code
+     * client.centred(true);    // a screen's page
+     * }</pre>
+     */
+    public void centred(boolean on) {
+        if (on == (centre != null)) return;
+        if (on) {
+            UIElement box = new UIElement();
+            box.addClass(CENTRED);
+            holder().append(box);
+            centre = box;
+            if (content != null) box.append(content);
+            return;
+        }
+        UIElement box = centre;
+        centre = null;
+        if (content != null) holder().append(content);
+        box.removeSelf();
     }
 
     /** The window's client this one's content is in the caption of; null for a client that is no caption. */
@@ -188,7 +230,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
     /** Shows {@code root} here, in place of what was. The application's thread. */
     public void setContent(@Nullable UIElement root) {
         if (content == root) return;
-        UIElement holder = holder();
+        UIElement holder = centre != null ? centre : holder();
         // ONLY WHAT IT SHOWED: the floats a workbench put over it are not its content.
         if (content != null) holder.remove(content);
         content = root;

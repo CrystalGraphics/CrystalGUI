@@ -96,9 +96,17 @@ public final class AppWindows {
 
     static AppWindow open(Desktop desktop, @Nullable ApplicationKind kind, @Nullable AppDocument document,
                           WindowSpec spec) {
+        return open(desktop, kind, document, spec, null);
+    }
+
+    /* As open, around a client the application keeps: this window draws it and leaves it standing when it goes */
+    static AppWindow open(Desktop desktop, @Nullable ApplicationKind kind, @Nullable AppDocument document,
+                          WindowSpec spec, @Nullable ApplicationView view) {
         // THE CONTENT STAYS IN ITS APPLICATION'S DOCUMENT; the frame, which is the shell's, holds a portal that shows it.
         ClientRoot client = null;
-        if (document != null) {
+        if (view != null) {
+            client = view.client();
+        } else if (document != null) {
             client = new ClientRoot();
             if (spec.content() != null) client.setContent(spec.content());
             client.setTheme(spec.theme());
@@ -106,15 +114,15 @@ public final class AppWindows {
         }
         ClientRoot shown = client;
         // BUILT ON THE SHELL'S THREAD: what a frame connects belongs to the sequence that first used it.
-        WindowFrame frame = document == null ? build(desktop, kind, null, null, spec)
-                : document.callShell(desktop.home(), () -> build(desktop, kind, document, shown, spec));
+        WindowFrame frame = document == null ? build(desktop, kind, null, null, false, spec)
+                : document.callShell(desktop.home(), () -> build(desktop, kind, document, shown, view != null, spec));
         AppWindow window = AppWindow.of(frame, desktop, document, client);
         if (client != null) client.fullscreen(window::fillScreen);
         return window;
     }
 
     private static WindowFrame build(Desktop desktop, @Nullable ApplicationKind kind, @Nullable AppDocument document,
-                                     @Nullable ClientRoot client, WindowSpec spec) {
+                                     @Nullable ClientRoot client, boolean kept, WindowSpec spec) {
         WindowFrame frame = new WindowFrame(spec.title());
         // Its owner, key and kind BEFORE it is added: the desktop places a window by its key and sizes it by its kind
         if (spec.key() != null) frame.setKey(spec.key());
@@ -129,6 +137,7 @@ public final class AppWindows {
         frame.setTitleShown(spec.titleShown());
         if (spec.pinned()) frame.setPinned(true);
         if (client != null) {
+            if (kept) document.execute(() -> client.centred(false));
             ClientPortal portal = new ClientPortal(document, client);
             frame.setContent(portal).contentDrawn(portal::drawnToSize);
         } else if (spec.content() != null) frame.setContent(spec.content());
@@ -154,7 +163,7 @@ public final class AppWindows {
             document.windowOpened(frame);
             // ITS CLIENT GOES WITH IT: a window opened and closed over and over (a tool window, a torn-out tab) would
             // otherwise leave a root in the document per opening, laid out every frame for nothing.
-            frame.onDestroyed.connect(() -> document.execute(() -> document.removeClient(client)));
+            if (!kept) frame.onDestroyed.connect(() -> document.execute(() -> document.removeClient(client)));
         }
         return frame;
     }

@@ -59,6 +59,12 @@ public interface ApplicationFrame {
     void showFault(FaultReport report);
 
     /** Whether it has been closed. */
+    /**
+     * Gives the application up to another frame: this one goes, and the application neither quits nor hears it was
+     * hidden. The frame is not used again.
+     */
+    void leave();
+
     boolean isClosed();
 
     /**

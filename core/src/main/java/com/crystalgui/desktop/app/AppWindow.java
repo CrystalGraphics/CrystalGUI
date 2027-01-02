@@ -152,7 +152,11 @@ public final class AppWindow {
      */
     private void adoptCaption(WindowChrome provider) {
         if (document == null) return;
-        AppDocument.Caption caption = document.openCaption(provider, this.client);
+        adopt(document.openCaption(provider, this.client));
+    }
+
+    /* Puts title bar pieces the application already holds in this window's bar */
+    void adopt(@Nullable AppDocument.Caption caption) {
         if (caption == null) return;
         onShell(() -> {
             frame.setState(WindowFrame.ADOPTED_STATE, true);

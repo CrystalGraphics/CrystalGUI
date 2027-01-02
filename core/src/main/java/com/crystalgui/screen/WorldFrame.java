@@ -17,7 +17,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.desktop.app.AppDocument;
-import com.crystalgui.desktop.app.ClientRoot;
+import com.crystalgui.desktop.app.ApplicationView;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
@@ -38,17 +38,14 @@ import javax.annotation.Nullable;
  * An application on a panel in the world: its client, shown by a portal in a document of the panel's own, which a
  * CgWidgetComponent draws. What ApplicationScreen is to the game window. Nothing takes input from it yet.
  */
-final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Releasable {
+final class WorldFrame implements ApplicationFrame {
 
     /* Made and framed on the render thread: a document's signals belong to the thread that made it */
     private UIDocument panel;
     private final AppDocument document;
     private final Runnable quit;
     private final Consumer<Boolean> visible;
-    private final ClientRoot client;
-    /* What the content puts in its window's title bar */
-    @Nullable
-    private AppDocument.Caption caption;
+    private final ApplicationView view;
     @Nullable
     private Application application;
     /* Where it was asked to stand, and the width it is laid out at */
@@ -89,22 +86,21 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         });
     }
 
-    private WorldFrame(AppDocument document, ClientRoot client, Runnable quit, Consumer<Boolean> visible) {
+    private WorldFrame(AppDocument document, ApplicationView view, Runnable quit, Consumer<Boolean> visible) {
         this.document = document;
-        this.client = client;
+        this.view = view;
         this.quit = quit;
         this.visible = visible;
     }
 
     /* The shell's thread */
     static ApplicationFrame show(@Nullable Application application, ApplicationKind kind, @Nullable AppDocument document,
-                                 UIElement content, @Nullable DesktopApplicationHost.Standing stands, Runnable quit,
+                                 @Nullable ApplicationView view, @Nullable DesktopApplicationHost.Standing stands, Runnable quit,
                                  Consumer<Boolean> visible) {
         Objects.requireNonNull(document, "an application in the world has a document of its own");
         Objects.requireNonNull(stands, "and a place to stand");
-        ClientRoot client = document.ask(() -> document.openClient(content));
-        WorldFrame frame = new WorldFrame(document, client, quit, visible);
-        frame.caption = document.ask(() -> document.openCaption(WindowChrome.of(content), client));
+        Objects.requireNonNull(view, "and a view");
+        WorldFrame frame = new WorldFrame(document, view, quit, visible);
         frame.application = application;
         frame.stands = stands;
         UP.incrementAndGet();
@@ -244,14 +240,15 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
             window.controls().insertAt(0, move);
         }
         // After our buttons, so the application's own sit to their left, as beside a window's
+        WindowChrome caption = view.caption();
         if (caption != null) {
             window.setState(WindowFrame.ADOPTED_STATE, true);
-            window.adoptChrome(document.captionOf(caption));
+            window.adoptChrome(caption);
         }
         // THE HOST'S MARK on a server's application: on a wall it could otherwise pose as anything
         String server = kind.fromServer();
         if (server != null) window.markFromServer(server);
-        UIElement portal = document.portalTo(client);
+        UIElement portal = view.portal(false);
         portal.layout(layout -> layout.widthPercent(100).heightPercent(100));
         window.content().append(portal);
         window.onDestroyed.connect(() -> {
@@ -311,12 +308,12 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     @Override
     public void close() {
         if (closed) return;
-        release();
+        leave();
         quit.run();
     }
 
     @Override
-    public void release() {
+    public void leave() {
         if (closed) return;
         closed = true;
         UP.decrementAndGet();
@@ -328,10 +325,6 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
                 document.showAt(0);
                 document.document().soundsAt(null);
             }
-        });
-        document.execute(() -> {
-            document.closeCaption(caption);
-            document.removeClient(client);
         });
     }
 

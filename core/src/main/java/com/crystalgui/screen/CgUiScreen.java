@@ -39,6 +39,7 @@ import com.crystalgui.desktop.Desktop;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.AppDocument;
+import com.crystalgui.desktop.app.ApplicationView;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -891,13 +892,14 @@ public final class CgUiScreen {
         made.applicationHost().useScreens(new DesktopApplicationHost.Screens() {
             @Override
             public ApplicationFrame show(@Nullable Application application, ApplicationKind kind,
-                                         @Nullable AppDocument document, UIElement content, Presentation as,
+                                         @Nullable AppDocument document, @Nullable ApplicationView view,
+                                         UIElement content, Presentation as,
                                          Runnable quit, Consumer<Boolean> visible, Runnable evict) {
                 if (as == Presentation.WORLD) {
-                    return WorldFrame.show(application, kind, document, content,
+                    return WorldFrame.show(application, kind, document, view,
                             desktop.applicationHost().standingOf(kind), quit, visible);
                 }
-                return ApplicationScreen.show(application, kind, document, content, as, quit, visible, evict);
+                return ApplicationScreen.show(application, kind, document, view, content, as, quit, visible, evict);
             }
 
             @Override
