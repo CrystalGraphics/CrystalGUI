@@ -132,6 +132,14 @@ public final class CgDocumentContent implements CgWidgetContent {
             viewport.execute(() -> document.input().foreignDrag().drop(x * scale(), y * scale()));
         }
 
+        @Override
+        public boolean textInputArea(float[] out) {
+            float[] area = viewport.readout(CgUiViewport.TEXT_INPUT_AREA);
+            if (area == null) return false;
+            for (int i = 0; i < 4; i++) out[i] = area[i] / scale();
+            return true;
+        }
+
         private float scale() {
             return content.toPageScale();
         }

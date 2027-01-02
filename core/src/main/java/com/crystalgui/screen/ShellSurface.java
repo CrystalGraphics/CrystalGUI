@@ -80,6 +80,20 @@ final class ShellSurface implements CgInputSurface {
     }
 
     @Override
+    public boolean takesKeys() {
+        return open.getAsBoolean() && front.getAsBoolean();
+    }
+
+    @Override
+    public boolean textInputArea(float[] out) {
+        CgUiViewport shell = viewport.get();
+        float[] area = shell == null ? null : shell.readout(CgUiViewport.TEXT_INPUT_AREA);
+        if (area == null) return false;
+        System.arraycopy(area, 0, out, 0, 4);
+        return true;
+    }
+
+    @Override
     public boolean composition(String text, int caret) {
         CgUiViewport shell = viewport.get();
         return shell != null && shell.consumeComposition(text, caret);

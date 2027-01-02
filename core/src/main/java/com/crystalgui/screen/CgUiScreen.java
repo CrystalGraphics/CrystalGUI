@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.input.CgHostInput;
 import com.crystalgraphics.world.placement.client.CgPlacing;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.Resource;
@@ -248,6 +249,8 @@ public final class CgUiScreen {
 
         @Override
         public boolean textInputArea(float[] out) {
+            // A panel in the world being typed in, else the desktop's own field
+            if (CgHostInput.textInputArea(out)) return true;
             float[] area = CgUiScreen.textInputArea();
             if (area == null) return false;
             System.arraycopy(area, 0, out, 0, 4);

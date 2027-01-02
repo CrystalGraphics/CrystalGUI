@@ -54,6 +54,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         router.layer(200, shell.backdrop());
         CgHostInput.listen();
         CgHostInput.ignorePointerWhile(CgUiScreen::hostPointerHeld);
+        router.shortcut(this::shortcut);
     }
 
     /** The desktop was taken down: nothing of ours holds the keyboard. Hot keys and keys left stay with their owners. */
@@ -91,20 +92,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
 
     @Override
     public boolean key(CgSystemInput.Keyboard.Event e) {
-        return keyboard(e);
-    }
-
-    @Override
-    public boolean character(CgSystemInput.Keyboard.Event e) {
-        return keyboard(e);
-    }
-
-    @Override
-    public boolean composition(String text, int caret) {
-        CgUiScreen.Mode mode = CgUiScreen.mode();
-        CgUiViewport viewport = CgUiScreen.viewport();
-        return (mode == CgUiScreen.Mode.DESKTOP || mode == CgUiScreen.Mode.GAME_SCREEN) && viewport != null
-                && viewport.consumeComposition(text, caret);
+        return false;   // CgHostInput has fed the router
     }
 
     /** A pointer event as the host delivers one, in the surface's pixels: a scripted gesture's, past a held pointer. */
@@ -114,7 +102,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
 
     /** A key as the host delivers one: a scripted gesture's. */
     boolean hostKey(CgSystemInput.Keyboard.Event e) {
-        return keyboard(e);
+        return router.key(e);
     }
 
     private boolean route(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
@@ -145,15 +133,6 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         if (!here) document.execute(() -> pressedOutside(document));
     }
 
-    private boolean keyboard(CgSystemInput.Keyboard.Event e) {
-        return switch (CgUiScreen.mode()) {
-            case DESKTOP -> consumeKeyboardEvent(e);
-            case GAME_SCREEN -> gameScreenKey(e);
-            case OVERLAY -> keyboardIsOurs && viewportKey(e);
-            default -> false;
-        };
-    }
-
     // ── On a game screen ────────────────────────────────────────────────────────────────────────
 
     /**
@@ -172,21 +151,20 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
                 System.currentTimeMillis()), -1, false, 0f);
     }
 
-    /**
-     * A key on a game screen: a focused pinned window's, else the screen's own close keys (while no text field has
-     * focus), else its document. What the document leaves comes back through {@code returnUnhandledKeys}, an Escape to
-     * the host's screen, which closes it.
-     */
-    private boolean gameScreenKey(CgSystemInput.Keyboard.Event e) {
-        ScreenUp screen = CgUiScreen.screenUp();
-        if (screen == null) return false;
-        if (e.pressed() && e.character() == 0 && screen.closesOn(e.key()) && CgUiScreen.textInputArea() == null) {
+    /* Before any surface, over a screen of ours: its hot keys, then a game screen's closing keys, never over a field */
+    private boolean shortcut(CgSystemInput.Keyboard.Event e) {
+        CgUiScreen.Mode mode = CgUiScreen.mode();
+        if (!mode.coversSurface() || CgUiScreen.textInputArea() != null) return false;
+        ScreenUp screen = mode == CgUiScreen.Mode.GAME_SCREEN ? CgUiScreen.screenUp() : null;
+        if (screen != null && e.character() == 0 && screen.closesOn(e.key())) {
             screen.requestClose();
             return true;
         }
-        return consumeKeyboardEvent(e);
+        for (Predicate<CgSystemInput.Keyboard.Event> listener : hotKeys) {
+            if (listener.test(e)) return true;
+        }
+        return false;
     }
-
 
     // ── On the desktop's screen, and by hand ────────────────────────────────────────────────────
 
@@ -225,16 +203,11 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         router.frame();
     }
 
+    /* The desktop's own keyboard, whatever is in front: a caller naming it means it */
     @Override
     public boolean consumeKeyboardEvent(CgSystemInput.Keyboard.Event event) {
-        if (CgUiScreen.viewport() == null) return false;
-        if (offerHotKey(event)) return true;
-        return viewportKey(event);
-    }
-
-    private boolean viewportKey(CgSystemInput.Keyboard.Event event) {
         CgUiViewport viewport = CgUiScreen.viewport();
-        return viewport != null && viewport.consumeKeyboardEvent(event);
+        return viewport != null && (shortcut(event) || viewport.consumeKeyboardEvent(event));
     }
 
     // ── Keys around the desktop ─────────────────────────────────────────────────────────────────
@@ -247,15 +220,6 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     Runnable onKeyLeft(Predicate<CgSystemInput.Keyboard.Event> listener) {
         keysLeft.add(listener);
         return () -> keysLeft.remove(listener);
-    }
-
-    /** A hot key, unless the frame on screen has a text field focused. */
-    private boolean offerHotKey(CgSystemInput.Keyboard.Event key) {
-        if (hotKeys.isEmpty() || CgUiScreen.textInputArea() != null) return false;
-        for (Predicate<CgSystemInput.Keyboard.Event> listener : hotKeys) {
-            if (listener.test(key)) return true;
-        }
-        return false;
     }
 
     boolean offerLeftKey(CgSystemInput.Keyboard.Event key) {
