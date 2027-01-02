@@ -1,6 +1,6 @@
 package com.crystalgui.widget.control;
 
-import com.crystalgraphics.media.audio.CgSounds;
+import com.crystalgui.ui.ThemeSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
@@ -104,7 +104,7 @@ public class Switch extends UIElement {
             // activated the control underneath a context menu.
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             if (event.isWasPressTarget() && isEnabled()) {
-                CgSounds.play2D("button_click");
+                ThemeSounds.sound(this, "button_click");
                 setChecked(!checked);
             }
         });

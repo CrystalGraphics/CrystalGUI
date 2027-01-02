@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.ui.ThemeSounds;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.job.CgHostThread;
@@ -78,6 +79,7 @@ public final class WorldDesktop {
         CgHostThread.RENDER.run(() -> {
             if (component != null) component.remove();
             component = null;
+            ThemeSounds.unplacedAt(null);
         });
     }
 
@@ -131,12 +133,16 @@ public final class WorldDesktop {
         @Nullable
         private CgTexture behind;
         private int width, height;
+        @Nullable
+        private CgPlacement at;
 
         @Override
         @Nullable
         public CgTexture draw(CgStageFrame frame, int width, int height, @Nullable CgTexture backdrop) {
             CgUiViewport shell = CgUiScreen.shell();
             if (shell == null) return null;
+            // With no screen up, what is clicked is on this wall
+            ThemeSounds.unplacedAt(CgUiScreen.mode() == CgUiScreen.Mode.NONE ? at : null);
             if (CgUiScreen.mode() == CgUiScreen.Mode.NONE) {
                 Desktop desktop = CgUiScreen.desktop();
                 // Closing the screen takes the desktop off its document: put it back for the panel
@@ -183,6 +189,11 @@ public final class WorldDesktop {
         }
 
         @Override
+        public void placed(CgPlacement to) {
+            at = to;
+        }
+
+        @Override
         public boolean mouse(CgSystemInput.Mouse.Event event) {
             CgUiViewport shell = walled();
             return shell != null && shell.consumeMouseEvent(event);
@@ -209,6 +220,7 @@ public final class WorldDesktop {
         @Override
         public void close() {
             up = false;
+            ThemeSounds.unplacedAt(null);
         }
     }
 }

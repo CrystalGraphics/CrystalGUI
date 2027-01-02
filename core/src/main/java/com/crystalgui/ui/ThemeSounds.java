@@ -1,5 +1,9 @@
 package com.crystalgui.ui;
 
+import javax.annotation.Nullable;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgraphics.world.placement.CgPlacement;
+import com.crystalgraphics.media.audio.sound.CgSoundClass;
 import com.crystalgraphics.media.audio.CgSounds;
 import com.crystalgraphics.platform.CgSystemSounds;
 import com.crystalgui.ui.dom.UIElement;
@@ -24,7 +28,30 @@ import com.crystalgui.ui.dom.UIElement;
  */
 public final class ThemeSounds {
 
+    /* Where a document with no place of its own sounds from: a desktop hung on a wall */
+    private static volatile CgPlacement unplaced;
+
     private ThemeSounds() {
+    }
+
+    /** Where documents with no place of their own sound from; null, as it starts, for in the player's ears. */
+    public static void unplacedAt(@Nullable CgPlacement at) {
+        unplaced = at;
+    }
+
+    /**
+     * A widget's sound by id: in the player's ears on a screen, from the panel for one in the world.
+     *
+     * <pre>{@code
+     * ThemeSounds.sound(this, "button_click");
+     * }</pre>
+     */
+    public static void sound(UIElement at, String id) {
+        UIDocument document = at.document();
+        CgPlacement from = document == null ? null : document.soundsAt();
+        if (from == null) from = unplaced;
+        if (from == null) CgSounds.play2D(id);
+        else CgSounds.playAt(id, CgSoundClass.UI, from.x(), from.y(), from.z(), 1f, 1f);
     }
 
     /** Plays what {@code variable} names where {@code at} is. */
@@ -32,11 +59,11 @@ public final class ThemeSounds {
         String value = at.variable(variable);
         if (value == null) return;
         for (String named : value.split(",")) {
-            if (played(unquoted(named.trim()))) return;
+            if (played(at, unquoted(named.trim()))) return;
         }
     }
 
-    private static boolean played(String named) {
+    private static boolean played(UIElement at, String named) {
         switch (named) {
             case "system-pin" -> {
                 return CgSystemSounds.pin(true);
@@ -46,7 +73,7 @@ public final class ThemeSounds {
             }
             case "system-alert" -> CgSystemSounds.alert();
             case "none", "" -> { }
-            default -> CgSounds.play2D(named);
+            default -> sound(at, named);
         }
         return true;
     }

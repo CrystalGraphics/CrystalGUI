@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.media.CgMediaHost;
 import com.crystalgui.ui.service.TextSelection;
 import com.crystalgui.render.text.FontFamilyCache;
@@ -227,6 +228,18 @@ public final class UIDocument extends UIElement {
 
     @Nullable
     private volatile Owner owner;
+    @Nullable
+    private volatile CgPlacement soundsAt;
+
+    /** Where this document's sounds come from: a panel's place in the world, or null for the player's ears. */
+    public void soundsAt(@Nullable CgPlacement at) {
+        soundsAt = at;
+    }
+
+    @Nullable
+    public CgPlacement soundsAt() {
+        return soundsAt;
+    }
 
     /**
      * Gives this document to {@code owner}: from now on it is touched only on the owner's thread, which

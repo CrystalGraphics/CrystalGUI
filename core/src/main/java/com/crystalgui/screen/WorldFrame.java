@@ -67,6 +67,8 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
             frame.build(kind);
             frame.component = CgWidgetComponent.world(new CgDocumentContent(frame.panel, stands.cssWidth()),
                     stands.placement()).pixels(stands.cssWidth()).backdrop(true).interactive(8);
+            // The application's own document is where its widgets are, not the panel's
+            document.document().soundsAt(stands.placement());
         });
         visible.accept(true);
         return frame;
@@ -126,6 +128,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
             if (component != null) component.remove();
             component = null;
         });
+        document.document().soundsAt(null);
         document.execute(() -> document.removeClient(client));
     }
 

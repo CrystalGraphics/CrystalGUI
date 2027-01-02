@@ -1,6 +1,6 @@
 package com.crystalgui.widget.control;
 
-import com.crystalgraphics.media.audio.CgSounds;
+import com.crystalgui.ui.ThemeSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgui.widget.svg.SvgElement;
@@ -139,7 +139,7 @@ public class Checkbox extends UIElement {
             // shipped defect for as long as nothing put a second gesture on one.
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             if (event.isWasPressTarget() && isEnabled()) {
-                CgSounds.play2D("button_click");
+                ThemeSounds.sound(this, "button_click");
                 setChecked(!checked);
             }
         });

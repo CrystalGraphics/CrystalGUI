@@ -1,5 +1,6 @@
 package com.crystalgui.world;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -80,6 +81,11 @@ public final class CgDocumentContent implements CgWidgetContent {
     @Override
     public boolean composition(String text, int caret) {
         return viewport.consumeComposition(text, caret);
+    }
+
+    @Override
+    public void placed(CgPlacement at) {
+        document.soundsAt(at);
     }
 
     @Override

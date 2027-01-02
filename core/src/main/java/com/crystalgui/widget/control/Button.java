@@ -1,6 +1,6 @@
 package com.crystalgui.widget.control;
 
-import com.crystalgraphics.media.audio.CgSounds;
+import com.crystalgui.ui.ThemeSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
@@ -222,7 +222,7 @@ public class Button extends UIElement {
 
     private void press(MouseEvent.Up event) {
         if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || !isEnabled()) return;
-        CgSounds.play2D("button_click");
+        ThemeSounds.sound(this, "button_click");
         onPressed.emit();
     }
 
