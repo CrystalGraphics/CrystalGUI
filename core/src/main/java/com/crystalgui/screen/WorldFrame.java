@@ -1,6 +1,10 @@
 package com.crystalgui.screen;
 
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.widget.CgWidgetContent;
+import com.crystalgraphics.render.stage.CgStageFrame;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.widget.CgWidgetComponent;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationFrame;
@@ -28,7 +32,8 @@ import javax.annotation.Nullable;
  */
 final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Releasable {
 
-    private final UIDocument panel = new UIDocument();
+    /* Made and framed on the render thread: a document's signals belong to the thread that made it */
+    private UIDocument panel;
     private final AppDocument document;
     private final Runnable quit;
     private final Consumer<Boolean> visible;
@@ -64,8 +69,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         // The panel's tree is the render thread's, which frames it: nothing of it is made on the shell's
         CgHostThread.RENDER.run(() -> {
             if (frame.closed) return;
-            frame.build(kind);
-            frame.component = CgWidgetComponent.world(new CgDocumentContent(frame.panel, stands.cssWidth()),
+            frame.component = CgWidgetComponent.world(frame.new Panel(kind, stands.cssWidth()),
                     stands.placement()).pixels(stands.cssWidth()).backdrop(true).interactive(8);
             // The application's own document is where its widgets are, not the panel's
             document.document().soundsAt(stands.placement());
@@ -74,7 +78,55 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         return frame;
     }
 
+    /*
+     * The panel's document, made at its first frame: a document's signals belong to the sequence that made them, and
+     * on an inline shell the render thread can still be inside the desktop's.
+     */
+    private final class Panel implements CgWidgetContent {
+
+        private final ApplicationKind kind;
+        private final int cssWidth;
+        @Nullable
+        private CgDocumentContent shown;
+
+        Panel(ApplicationKind kind, int cssWidth) {
+            this.kind = kind;
+            this.cssWidth = cssWidth;
+        }
+
+        @Override
+        @Nullable
+        public CgTexture draw(CgStageFrame stage, int width, int height, @Nullable CgTexture backdrop) {
+            if (shown == null) {
+                build(kind);
+                shown = new CgDocumentContent(panel, cssWidth);
+            }
+            return shown.draw(stage, width, height, backdrop);
+        }
+
+        @Override
+        public boolean mouse(CgSystemInput.Mouse.Event event) {
+            return shown != null && shown.mouse(event);
+        }
+
+        @Override
+        public boolean key(CgSystemInput.Keyboard.Event event) {
+            return shown != null && shown.key(event);
+        }
+
+        @Override
+        public boolean composition(String text, int caret) {
+            return shown != null && shown.composition(text, caret);
+        }
+
+        @Override
+        public void close() {
+            if (shown != null) shown.close();
+        }
+    }
+
     private void build(ApplicationKind kind) {
+        panel = new UIDocument();
         UiThemeManager themes = UiThemeManager.getInstance();
         themes.installInto(panel.styles());
         themes.followUserSettings();
