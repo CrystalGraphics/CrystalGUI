@@ -1,5 +1,7 @@
 package com.crystalgui.application.session;
 
+import javax.annotation.Nullable;
+import com.crystalgraphics.world.placement.CgPlacement;
 import java.util.Map;
 
 import com.crystalgraphics.net.CgMessage;
@@ -28,7 +30,7 @@ final class SessionWire {
      * kind, which no session holds.
      */
     record Open(String kind, int session, int asked, Map<String, Integer> states, String route, String as, Object notice,
-                int menu) {
+                int menu, @Nullable Wall wall) {
         static final CgCodec<Open> CODEC = CgCodecs.record(
                 CgCodecs.field("k", CgCodecs.STRING, Open::kind),
                 CgCodecs.field("s", CgCodecs.INT, Open::session),
@@ -38,7 +40,16 @@ final class SessionWire {
                 CgCodecs.field("p", CgCodecs.STRING, Open::as),
                 CgCodecs.field("n", CgCodecs.PLAIN, Open::notice),
                 CgCodecs.field("m", CgCodecs.INT, Open::menu),
+                CgCodecs.optionalField("w", Wall.CODEC, Open::wall, null),
                 Open::new);
+    }
+
+    /** Where a panel the server opens stands, and the CSS width it is laid out at. */
+    record Wall(CgPlacement at, int cssWidth) {
+        static final CgCodec<Wall> CODEC = CgCodecs.record(
+                CgCodecs.field("p", CgPlacement.CODEC, Wall::at),
+                CgCodecs.field("w", CgCodecs.INT, Wall::cssWidth),
+                Wall::new);
     }
 
     /** A close, either way: a session by its id, or a refused ask by its token, with a {@link CloseReason} name. */

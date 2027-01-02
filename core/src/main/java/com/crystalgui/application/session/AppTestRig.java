@@ -1,5 +1,6 @@
 package com.crystalgui.application.session;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -134,6 +135,12 @@ public final class AppTestRig implements AutoCloseable {
             return ClientSessions.of(net.connection());
         }
 
+        /** Where this client was last told a panel of {@code kind} stands; null where it never was. */
+        @Nullable
+        public CgPlacement standing(ApplicationKind kind) {
+            return host.standing.get(kind);
+        }
+
         public List<Application> running(ApplicationKind kind) {
             return runtime.applications().running(kind);
         }
@@ -210,6 +217,7 @@ public final class AppTestRig implements AutoCloseable {
         private final class RigHost implements ApplicationHost {
             final Map<Application, Runnable> quits = new IdentityHashMap<>();
             final Map<Application, Boolean> loading = new IdentityHashMap<>();
+            final Map<ApplicationKind, CgPlacement> standing = new IdentityHashMap<>();
             final List<RigDocument> documents = new ArrayList<>();
             final ArrayDeque<Runnable> posted = new ArrayDeque<>();
 
@@ -246,6 +254,11 @@ public final class AppTestRig implements AutoCloseable {
 
             @Override
             public void present(Application application, Presentation as) {
+            }
+
+            @Override
+            public void stands(ApplicationKind kind, CgPlacement placement, int cssWidth) {
+                standing.put(kind, placement);
             }
 
             @Override

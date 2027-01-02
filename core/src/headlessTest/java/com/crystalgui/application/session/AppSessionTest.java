@@ -1,5 +1,6 @@
 package com.crystalgui.application.session;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,6 +70,20 @@ public class AppSessionTest {
         List<Application> running = rig.client(client).running(kind);
         assertEquals("running " + kind.id(), 1, running.size());
         return running.get(0);
+    }
+
+    @Test
+    public void aPanelTheServerOpensSaysWhereItStands() {
+        CgNetObject obj = STOCK.over(new Stock()).watch(rig.client(0).id());
+        CgPlacement wall = new CgPlacement(1, 2, 3, 90, 0, 4, 2.25f);
+        SHOP.open(rig.client(0).id()).on(obj).inWorld(wall, 960).show();
+        rig.tick(4);
+        only(0, SHOP);
+        assertEquals(wall, rig.client(0).standing(SHOP));
+        // Opened again somewhere else: the running one moves
+        SHOP.open(rig.client(0).id()).on(obj).inWorld(wall.moved(2, 0, 0), 960).show();
+        rig.tick(4);
+        assertEquals(wall.moved(2, 0, 0), rig.client(0).standing(SHOP));
     }
 
     @Test

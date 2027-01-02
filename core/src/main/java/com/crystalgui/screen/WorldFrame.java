@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.widget.text.UIText;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.widget.CgWidgetContent;
 import com.crystalgraphics.render.stage.CgStageFrame;
@@ -134,9 +135,16 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         layer.addClass(WindowFrame.applicationClass(kind.id()));
         layer.layout(layout -> layout.widthPercent(100).heightPercent(100));
         document.keepThemed(layer);
+        // THE HOST'S MARK on a server's application: on a wall it could otherwise pose as anything
+        String server = kind.fromServer();
         UIElement portal = document.portalTo(client);
         portal.layout(layout -> layout.widthPercent(100).heightPercent(100));
         layer.append(portal);
+        if (server != null) {
+            UIText mark = new UIText(server);
+            mark.addClass(WindowFrame.SERVER_MARK_CLASS);
+            layer.append(mark);
+        }
         panel.append(layer);
         document.showPopupsIn(panel);
     }

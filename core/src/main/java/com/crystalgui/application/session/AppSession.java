@@ -1,5 +1,6 @@
 package com.crystalgui.application.session;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -85,6 +86,8 @@ public final class AppSession {
     final int asked;
     final Presentation as;
     @Nullable
+    SessionWire.Wall wall;
+    @Nullable
     final BooleanSupplier stillValid;
     final Map<StateKey<?>, CgNetObject> states = new LinkedHashMap<>();
     /** {@link #states}' objects, in order, walked by index each tick. */
@@ -116,6 +119,7 @@ public final class AppSession {
         this.connection = connection;
         this.asked = o.asked;
         this.as = o.as;
+        this.wall = o.wall;
         this.stillValid = o.stillValid;
         if (!opens) {
             data = null;
@@ -323,7 +327,7 @@ public final class AppSession {
         Map<String, Integer> ids = new LinkedHashMap<>();
         for (Map.Entry<StateKey<?>, CgNetObject> e : states.entrySet()) ids.put(e.getKey().name(), e.getValue().id());
         SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), id(), asked, ids,
-                data == null ? "" : data.route, as.name(), Map.of(), container == null ? -1 : container.menuId()));
+                data == null ? "" : data.route, as.name(), Map.of(), container == null ? -1 : container.menuId(), wall));
     }
 
     // ── Opening ─────────────────────────────────────────────────────────────────────────────────
@@ -348,6 +352,8 @@ public final class AppSession {
         Consumer<ServerContainer> container;
         Presentation as;
         int asked;
+        @Nullable
+        SessionWire.Wall wall;
 
         /** {@code player}: a platform player, its {@code UUID}, or its {@link CgPeer}. */
         public Opening(ApplicationKind kind, Object player) {
@@ -400,6 +406,24 @@ public final class AppSession {
         }
 
         /** Where the client shows it; the kind's default otherwise. */
+        /**
+         * On a panel standing in the player's world, laid out {@code cssWidth} CSS pixels wide, marked as the server's
+         * where its files came from the server.
+         *
+         * <pre>{@code
+         * ShopSign.KIND.open(player).on(stock).inWorld(new CgPlacement(x, y, z, 0, 0, 4, 2.25f), 960).show();
+         * }</pre>
+         *
+         * <ul>
+         *   <li>One player's panel: to show it to everyone near, open it for each.</li>
+         * </ul>
+         */
+        public Opening inWorld(CgPlacement placement, int cssWidth) {
+            this.as = Presentation.WORLD;
+            this.wall = new SessionWire.Wall(Objects.requireNonNull(placement, "placement"), cssWidth);
+            return this;
+        }
+
         public Opening as(Presentation presentation) {
             this.as = presentation;
             return this;
@@ -430,6 +454,7 @@ public final class AppSession {
             }
             AppSession again = sessions.sameAs(kind, objects.values(), plain.values());
             if (again != null) {
+                if (wall != null) again.wall = wall;
                 again.reopen(route);
                 return again;
             }
@@ -528,7 +553,7 @@ public final class AppSession {
             CgStateMap<Object> map = new CgStateMap<>(CgPlainOps.INSTANCE);
             toast(severity, key, args, route).accept(map);
             SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, 0, Map.of(), route, kind.presents().name(),
-                    map.encode(), -1));
+                    map.encode(), -1, null));
         }
 
         /** Whether {@code connection}'s client has not answered an open of {@code kind} unsupported. */

@@ -247,6 +247,10 @@ public final class ClientSessions {
             Application app = again.app;
             here.host().execute(() -> {
                 here.host().activate(app);
+                if (open.wall() != null) {
+                    here.host().stands(kind, open.wall().at(), open.wall().cssWidth());
+                    here.host().present(app, Presentation.WORLD);
+                }
                 // ITS MENU OPENED AGAIN, as it is shown again
                 if (open.menu() >= 0) here.host().menu(app, open.menu());
             });
@@ -260,6 +264,7 @@ public final class ClientSessions {
         Presentation as = Presentation.valueOf(open.as());
         here.host().execute(() -> {
             // THE SERVER OPENED IT: built here, never asked again
+            if (open.wall() != null) here.host().stands(kind, open.wall().at(), open.wall().cssWidth());
             Application app = applications.openHere(kind, here.workspace(), as);
             if (app == null) {
                 end(s, CloseReason.CLIENT, true);
@@ -588,7 +593,7 @@ public final class ClientSessions {
         int token = nextAsk++;
         CgPendingReply<Application> answer = new CgPendingReply<>(null);
         asks.put(token, answer);
-        SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, as.name(), Map.of(), -1));
+        SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, as.name(), Map.of(), -1, null));
         return answer;
     }
 
@@ -599,7 +604,7 @@ public final class ClientSessions {
     public void ask(ApplicationKind kind, String route, Holder holder) {
         int token = nextAsk++;
         holders.put(token, new Held(kind, holder));
-        SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, kind.presents().name(), Map.of(), -1));
+        SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, kind.presents().name(), Map.of(), -1, null));
     }
 
     /**
