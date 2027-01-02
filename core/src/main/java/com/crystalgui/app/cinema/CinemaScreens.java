@@ -153,7 +153,7 @@ final class CinemaScreens {
             this.playback = playback;
         }
 
-        void paint(CgCanvas canvas, int width, int height) {
+        void paint(CgCanvas canvas, float width, float height) {
             playback.tick();
             CgMediaPlayer now = playback.player();
             if (now != player) {

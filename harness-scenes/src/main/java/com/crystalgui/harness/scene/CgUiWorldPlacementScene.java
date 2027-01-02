@@ -150,7 +150,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         if (!APP_SHOTS) pickUp(null);
     }
 
-    private static void picture(CgCanvas canvas, int width, int height) {
+    private static void picture(CgCanvas canvas, float width, float height) {
         canvas.box(0, 0, width, height).fill(0xFF14161C).draw();
         canvas.box(width * 0.04f, height * 0.06f, width * 0.92f, height * 0.72f).fill(0xFF2B4C7E).draw();
         canvas.triangle(width * 0.45f, height * 0.3f, width * 0.45f, height * 0.54f, width * 0.57f, height * 0.42f)
