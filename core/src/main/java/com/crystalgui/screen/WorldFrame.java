@@ -42,13 +42,30 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     /* Render thread */
     @Nullable
     private CgWidgetComponent component;
-    private volatile boolean closed, hidden;
+    private volatile boolean closed, hidden, following, held;
 
     private static final AtomicInteger UP = new AtomicInteger();
 
     /* Whether an application is on a panel, which keeps its documents framed */
     static boolean anyUp() {
         return UP.get() > 0;
+    }
+
+    boolean following() {
+        return following;
+    }
+
+    boolean held() {
+        return held;
+    }
+
+    /* Beside the viewer, or held; one at a time, as the panel's own rule is */
+    void carry(boolean follows, boolean hold) {
+        following = follows && !hold;
+        held = hold;
+        CgHostThread.RENDER.run(() -> {
+            if (component != null) component.inHand(hold).following(follows && !hold);
+        });
     }
 
     private WorldFrame(AppDocument document, ClientRoot client, Runnable quit, Consumer<Boolean> visible) {

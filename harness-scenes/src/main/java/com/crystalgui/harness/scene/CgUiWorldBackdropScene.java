@@ -37,6 +37,7 @@ import com.crystalgui.world.CgDocumentContent;
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
+    private static final boolean CARRY = Boolean.getBoolean("crystalgui.harness.backdrop.carry");
     private static final boolean PUT = Boolean.getBoolean("crystalgui.harness.backdrop.put");
     private static final boolean FOCUS = Boolean.getBoolean("crystalgui.harness.backdrop.focus");
     private TextField typed;
@@ -211,6 +212,15 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 130, 0, 0));
         }
         if (PUT && frames == 240) ctx.getArtifactService().requestCapture("put");
+        // Held, then following as the viewer walks and turns
+        if (CARRY && frames == 500) CgUiScreen.run(() -> WorldDesktop.carry(CrystalCinema.KIND, false, true));
+        if (CARRY && frames == 600) ctx.getArtifactService().requestCapture("held");
+        if (CARRY && frames == 610) CgUiScreen.run(() -> WorldDesktop.carry(CrystalCinema.KIND, true, false));
+        if (CARRY && frames == 640) {
+            camera.moveCamera(3, 2, 4);
+            camera.setYaw(90);
+        }
+        if (CARRY && frames == 780) ctx.getArtifactService().requestCapture("followed");
         // The desktop with an application open, closed, then on a panel of its own
         if (DESKTOP && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
         if (DESKTOP && frames == 60) {
@@ -268,7 +278,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
-        if (PUT) return frames < 250;
+        if (PUT) return frames < (CARRY ? 790 : 250);
         if (FOCUS) return frames < 170;
         if (DESKTOP) return frames < 310;
         if (APP_CLICK) return frames < 410;
