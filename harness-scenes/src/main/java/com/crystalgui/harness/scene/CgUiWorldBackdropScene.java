@@ -1,33 +1,23 @@
 package com.crystalgui.harness.scene;
 
-import com.crystalgraphics.api.canvas.CgCanvas;
-import com.crystalgraphics.api.material.CgMaterial;
-import com.crystalgraphics.api.material.CgMaterialInstance;
-import com.crystalgraphics.api.mesh.CgMeshShapes;
-import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
-import com.crystalgraphics.camera.CgCamera;
 import com.crystalgraphics.harness.FrameInfo;
-import com.crystalgraphics.render.graph.CgDepthAccess;
 import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.camera.Camera3D;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.scene.test.HarnessWorld;
-import com.crystalgraphics.render.graph.CgGraphTexture;
-import com.crystalgraphics.render.graph.CgLoad;
-import com.crystalgraphics.render.graph.CgRasterPass;
 import com.crystalgraphics.render.scene.CgScene;
-import com.crystalgraphics.render.stage.CgRenderStage;
-import com.crystalgraphics.render.stage.CgStageFrame;
-import com.crystalgraphics.render.target.CgRenderTarget;
-import com.crystalgraphics.render.view.CgView;
-import org.joml.Matrix4f;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import com.crystalgraphics.widget.CgWidgetComponent;
+import com.crystalgraphics.world.placement.CgPlacement;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.theme.UiThemeManager;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.world.CgDocumentContent;
 
 /**
- * Spike: a tilted panel in the world whose picture is painted in the frame, beginning with the world behind it, then a
- * pane of CSS glass and an opaque card on the 2D canvas. Where the mapping is right the panel's clear parts cannot be
+ * A CrystalGUI document on a tilted panel in the world, CSS glass and all: its picture begins with the world behind
+ * it. Where the mapping is right the panel's clear parts cannot be
  * told from the world around them.
  */
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
@@ -36,12 +26,24 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
     private static final float WIDE = 6, TALL = 3.4f;
     private static final int PX = 1024, PY = 580;
 
-    private final Matrix4f model = new Matrix4f();
-    private final CgCanvas canvas = new CgCanvas();
+    private static final String CSS = """
+            .sign { display: flex; width: 100%; height: 100%; padding: 40px; flex-direction: row; gap: 32px;
+                    border: 3px solid white; border-radius: 18px; }
+            .glass { display: flex; width: 440px; height: 100%; border-radius: 28px; padding: 24px; flex-direction: column; gap: 16px;
+                     background: rgba(255, 255, 255, 0.18); border: 2px solid rgba(255, 255, 255, 0.5);
+                     backdrop-filter: blur(18px) saturate(1.4); }
+            .side { display: flex; flex-direction: column; gap: 20px; }
+            .card { width: 320px; height: 110px; border-radius: 16px; padding: 20px; background: #1B2430;
+                    border: 2px solid #4DA3FF; }
+            .pill { display: flex; width: 320px; height: 46px; border-radius: 23px; background: #4DA3FF; align-items: center;
+                    justify-content: center; }
+            .heading { font-size: 34px; color: white; }
+            .words { font-size: 20px; color: white; }
+            """;
+
     private Camera3D camera;
-    private CgRenderTarget picture;
-    private CgMaterialInstance behind, shown;
-    private CgRenderStage.Registration stage;
+    private CgWidgetComponent panel;
+    private CgPlacement stands;
     private int frames;
 
     @Override
@@ -49,10 +51,6 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
         camera = ctx.getCamera3D();
         camera.moveCamera(0, 2, 6);
         camera.setYaw(0);
-        picture = CgRenderTarget.create("backdrop_spike", PX, PY, CgRenderTarget.Format.RGBA16F);
-        behind = CgMaterial.load("cgui_harness:shaders/world_backdrop.shader").instance();
-        shown = CgMaterial.load("crystalgraphics:shaders/materials/surface/picture.shader").instance();
-        shown.sampler("_Picture", 0, picture.texture());
         // Things to be seen through it, at different depths
         int[] colours = {0xFFE0483E, 0xFF3FA65B, 0xFF3B7DD8, 0xFFE8B931, 0xFF8E5BD0};
         for (int i = 0; i < colours.length; i++) {
@@ -61,56 +59,43 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
                     .paint((c, w, h) -> c.box(0, 0, w, h).fill(colour).draw())
                     .at(-4 + i * 2, 1.6, -5 - i % 2 * 2).spawn();
         }
-        stage = CgRenderStage.TRANSLUCENT.register(1000, this::paint);
+        // Facing south, turned 25 degrees and tipped back 8
+        stands = new CgPlacement(0.3, 2.2, 0, 25, 8, WIDE, TALL);
+        panel = CgWidgetComponent.world(new CgDocumentContent(sign(), 1024), stands).pixels(PX).backdrop(true);
     }
 
-    private void paint(CgStageFrame frame) {
-        // One shot without the panel, to measure the backdrop against
-        if (frame.view() != CgView.main() || SHOTS && frames > 90 && frames <= 120) return;
-        CgCamera eye = frame.camera();
-        Quaternionf turned = new Quaternionf().rotationY((float) Math.toRadians(25))
-                .rotateX((float) Math.toRadians(-8));
-        model.translation((float) (0.3 - eye.x()), (float) (2.2 - eye.y()), (float) (0 - eye.z()))
-                .rotate(turned).scale(WIDE, TALL, 1);
-        homography(new Matrix4f(eye.projection()).mul(eye.view()).mul(model));
-
-        CgGraphTexture into = CgGraphTexture.imported("backdrop_spike", picture.beginDraw(false));
-        CgCamera flat = new CgCamera().screenLens(PX, PY);
-        CgRasterPass first = frame.recording().raster("spike.behind").color(into, CgLoad.CLEAR).camera(flat)
-                .readsColor(frame.target());
-        first.draw(CgMeshShapes.quad(), behind)
-                .transform(new Matrix4f().translation(PX / 2f, PY / 2f, 0).scale(PX, -PY, 1));
-        first.end();
-
-        canvas.begin(frame.recording(), into, CgLoad.load(), flat, 1);
-        canvas.box(90, 90, 460, 400).radius(28).fill(0x30FFFFFF).backdropFilter(CgBackdropFilter.acrylic(18, 1.4f, 0.1f,
-                0x2000E0FF)).border(2, 0x80FFFFFF).draw();
-        canvas.box(620, 120, 320, 110).radius(16).fill(0xFF1B2430).border(2, 0xFF4DA3FF).draw();
-        canvas.box(620, 260, 320, 46).radius(23).fill(0xFF4DA3FF).draw();
-        canvas.box(4, 4, PX - 8, PY - 8).radius(18).border(3, 0xFFFFFFFF).draw();
-        canvas.end();
-        picture.drawn();
-
-        CgRasterPass panel = frame.recording().raster("spike.panel").color(frame.target(), CgLoad.load())
-                .depth(frame.depth(), CgLoad.load(), CgDepthAccess.WRITE).camera(eye);
-        panel.draw(CgMeshShapes.quad(), shown).transform(new Matrix4f(model));
-        panel.end();
+    private static UIDocument sign() {
+        UIDocument document = new UIDocument();
+        UiThemeManager themes = UiThemeManager.getInstance();
+        themes.installInto(document.styles());
+        document.styles().addStylesheet(StyleSheet.parse(CSS));
+        UIElement sign = box("sign", box("glass", words("heading", "Glass on a wall"),
+                words("words", "backdrop-filter over the real world")),
+                box("side", box("card", words("words", "A document, unchanged")),
+                        box("pill", words("words", "Any CSS"))));
+        document.append(sign);
+        return document;
     }
 
-    /* From the picture's (u, v) to where the camera sees that point: linear in (u, v, 1) before the divide */
-    private void homography(Matrix4f clip) {
-        Vector4f origin = clip.transform(new Vector4f(-0.5f, 0.5f, 0, 1));
-        Vector4f along = clip.transform(new Vector4f(0.5f, 0.5f, 0, 1)).sub(origin);
-        Vector4f up = clip.transform(new Vector4f(-0.5f, -0.5f, 0, 1)).sub(origin);
-        Vector3f w = new Vector3f(along.w, up.w, origin.w);
-        behind.vec4("_Hx", (along.x + along.w) / 2, (up.x + up.w) / 2, (origin.x + origin.w) / 2, 0);
-        behind.vec4("_Hy", (along.y + along.w) / 2, (up.y + up.w) / 2, (origin.y + origin.w) / 2, 0);
-        behind.vec4("_Hw", w.x, w.y, w.z, 0);
+    private static UIElement box(String name, UIElement... children) {
+        UIElement box = new UIElement();
+        box.addClass(name);
+        for (UIElement child : children) box.append(child);
+        return box;
+    }
+
+    private static UIElement words(String name, String said) {
+        UIText text = new UIText(said);
+        text.addClass(name);
+        return text;
     }
 
     @Override
     public void render(HarnessContext ctx, FrameInfo frame) {
         frames++;
+        // One shot without the panel, to measure the backdrop against
+        if (SHOTS && frames == 91) panel.at(stands.moved(0, -1000, 0));
+        if (SHOTS && frames == 120) panel.at(stands);
         HarnessWorld.fire(ctx, camera.getViewMatrix(), ctx.getProjection());
         if (!SHOTS) return;
         if (frames == 90) ctx.getArtifactService().requestCapture("front");
@@ -144,7 +129,6 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public void dispose() {
-        if (stage != null) stage.close();
-        if (picture != null) picture.release();
+        if (panel != null) panel.remove();
     }
 }
