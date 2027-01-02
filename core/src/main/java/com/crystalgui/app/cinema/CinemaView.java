@@ -917,7 +917,6 @@ final class CinemaView extends UIElement {
         /* The site's own mark, asked for only once its video has been */
         boolean marked = playing != null && ref.kind() == CgMediaRef.Kind.YOUTUBE;
         say(by, author.isEmpty() ? site(ref) : marked ? author : author + " · " + site(ref));
-        siteIcon.setDisplayed(marked);
         /* The channel's face; the site's where there is none */
         String face = marked ? playing.authorPicture() : waiting.preview().authorPicture();
         marked |= !face.isEmpty();
