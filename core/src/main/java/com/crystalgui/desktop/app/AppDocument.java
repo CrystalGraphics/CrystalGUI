@@ -156,6 +156,11 @@ public final class AppDocument implements ApplicationDocument {
     private volatile float[] caret;
 
     /** The caret of the application's focus owner as of its last frame, {x, y, width, height}; null when there is none. Any thread. */
+    /* What the inspector calls it */
+    String title() {
+        return name;
+    }
+
     @Nullable
     float[] caret() {
         return caret;

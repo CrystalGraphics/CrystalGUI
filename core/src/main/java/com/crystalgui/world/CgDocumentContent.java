@@ -98,6 +98,11 @@ public final class CgDocumentContent implements CgWidgetContent {
 
     private final CgInputSurface input = new CgInputSurface() {
         @Override
+        public String describe() {
+            return "document";
+        }
+
+        @Override
         public void pick(float x, float y, CgPick out) {
             out.here();
         }

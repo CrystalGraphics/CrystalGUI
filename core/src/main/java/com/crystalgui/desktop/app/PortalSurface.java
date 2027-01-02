@@ -76,6 +76,11 @@ final class PortalSurface implements CgInputSurface {
     }
 
     @Override
+    public String describe() {
+        return (client == null ? "popup of " : "window of ") + application.title();
+    }
+
+    @Override
     public boolean focusable() {
         return false;   // the shell's focus decides which window has the keyboard; the press tells it
     }

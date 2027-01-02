@@ -43,6 +43,11 @@ final class ShellSurface implements CgInputSurface {
     }
 
     @Override
+    public String describe() {
+        return "desktop";
+    }
+
+    @Override
     public void pick(float x, float y, CgPick out) {
         CgUiViewport shell = viewport.get();
         if (shell == null || !open.getAsBoolean()) return;
@@ -112,6 +117,11 @@ final class ShellSurface implements CgInputSurface {
             @Override
             public boolean focusable() {
                 return false;
+            }
+
+            @Override
+            public String describe() {
+                return "";
             }
         };
     }

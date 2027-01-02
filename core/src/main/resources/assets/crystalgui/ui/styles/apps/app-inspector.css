@@ -1,4 +1,4 @@
-/* Application inspector: a tree of the open apps, as tall as its window. */
+/* Application inspector: a pick button and what it hit, then a tree of the open apps filling the window. */
 
 .app-inspector {
     width: 100%;
@@ -7,6 +7,18 @@
     display: flex;
     flex-direction: column;
     padding: 8px;
+}
+
+/* What the next click would reach */
+.app-inspector-pick {
+    flex-shrink: 0;
+    margin-bottom: 4px;
+}
+
+.app-inspector-picked {
+    width: 100%;
+    flex-shrink: 0;
+    padding-bottom: 8px;
 }
 
 /* A height of its own: a list as tall as its contents would build every row */

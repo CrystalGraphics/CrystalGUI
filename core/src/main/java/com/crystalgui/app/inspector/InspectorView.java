@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.crystalgraphics.input.CgInputRouter;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.core.dispose.Disposable;
@@ -77,6 +79,22 @@ final class InspectorView extends UIElement {
             }
         });
         tree.addClass("app-inspector-tree");
+        UIText picked = new UIText("");
+        picked.addClass("app-inspector-picked");
+        Button pick = new Button("Pick a screen");
+        pick.addClass("app-inspector-pick");
+        // What the next click reaches, on the desktop or a panel in the world, without clicking it
+        pick.attachListener(() -> {
+            picked.setText("Click on anything");
+            CgInputRouter.host().pickNext(chain -> {
+                UIDocument document = document();
+                if (document != null) {
+                    document.execute(() -> picked.setText(chain.isEmpty() ? "Nothing there" : String.join("  >  ", chain)));
+                }
+            });
+        });
+        append(pick);
+        append(picked);
         append(tree);
         // RECENT REQUESTS ARE KEPT ONLY WHILE THIS IS UP; the counts are kept always
         whileConnected(() -> {
