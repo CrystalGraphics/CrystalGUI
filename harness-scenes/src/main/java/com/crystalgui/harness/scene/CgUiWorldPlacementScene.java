@@ -154,7 +154,8 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         emptyHanded = CgInputStage.WORLD.register(10, this);
         CgPlacing.world(() -> world);
         ctx.getUi().bind(CgKeyCodes.KEY_F4, CrystalCinema.KIND);
-        if (!APP_SHOTS) pickUp(null);
+        // Empty-handed (N picks one up), but for the photographs, which are of a screen being held
+        if (SHOTS) pickUp(null);
     }
 
     private static void picture(CgCanvas canvas, float width, float height) {
