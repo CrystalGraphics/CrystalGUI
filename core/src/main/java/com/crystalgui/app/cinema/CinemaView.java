@@ -958,7 +958,9 @@ final class CinemaView extends UIElement {
         for (CgPartyView view : all) shows.append('|').append(System.identityHashCode(view)).append(called(view));
         List<CgPartyView> shared = all.stream().filter(view -> view.object().isMine()).toList();
         List<CgWorldScreen> own = CgWorldScreen.all();
-        for (CgWorldScreen screen : own) shows.append('|').append(System.identityHashCode(screen));
+        for (CgWorldScreen screen : own) {
+            shows.append('|').append(System.identityHashCode(screen)).append(screen.following());
+        }
         if (shows.toString().equals(sideShows)) return;
         sideShows = shows.toString();
 
@@ -993,6 +995,8 @@ final class CinemaView extends UIElement {
     private UIElement ownScreen(CgWorldScreen screen, int index) {
         UIElement row = part("cinema-own");
         row.append(button("Your screen " + (index + 1), "cinema-row", () -> tell(screen::highlight)),
+                button(screen.following() ? "Stay here" : "Follow me", "cinema-quiet",
+                        () -> tell(() -> screen.following(!screen.following()))),
                 button("Move", "cinema-quiet", () -> tell(() -> CinemaScreens.move(screen))),
                 button("Take down", "cinema-quiet", () -> tell(screen::remove)));
         return row;

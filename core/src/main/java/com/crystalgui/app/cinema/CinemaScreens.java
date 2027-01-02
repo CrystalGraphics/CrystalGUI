@@ -120,10 +120,15 @@ final class CinemaScreens {
         CgPlacing.hold(CgPlacementSession.pick(RULES)
                 .width(lastWidth)
                 .neighbours(() -> CgWorldScreen.all().stream().map(CgWorldScreen::placement).toList())
-                .target(at -> CgReply.of(CgWorldScreen.put(() -> {
-                    playback.tick();
-                    return playback.player();
-                }, at, playback::releaseScreen)))
+                .target(at -> {
+                    CgWorldScreen hung = CgWorldScreen.put(() -> {
+                        playback.tick();
+                        return playback.player();
+                    }, at, playback::releaseScreen);
+                    CgPlacing held = CgPlacing.current();
+                    if (held != null) hung.following(held.session().following());
+                    return CgReply.of(hung);
+                })
                 .onEnd(session -> {
                     preview.close();
                     if (session.state() == CgPlacementSession.State.PLACED) {
