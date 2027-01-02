@@ -20,6 +20,7 @@ import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.document.DraggedResources;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.ShellRouter;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -33,6 +34,14 @@ import com.crystalgui.widget.dnd.DragGhost;
 
 /** A drag of values leaves its application's document: another application's window hears it, the bare desktop opens it. */
 public class CrossDocumentDropTest extends UiDocumentTestBase {
+
+    private ShellRouter shellRouter;
+
+    @Override
+    protected void pointer(CgSystemInput.Mouse.Event event) {
+        if (shellRouter == null) shellRouter = new ShellRouter(document);
+        shellRouter.pointer(event);
+    }
 
     @Override
     protected boolean fixtureBoxes() {

@@ -1,15 +1,22 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.input.CgInputSurface;
+import com.crystalgraphics.input.CgPick;
+import com.crystalgraphics.input.CgSurfaceMapping;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.HitShape;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.viewport.InputSlot;
 import javax.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Which points of the surface the desktop takes while another UI's screen is up, frozen at the end of a frame: what
@@ -44,6 +51,14 @@ public final class HitRegions {
 
     /** Freezes {@code document}'s regions. On its thread, after layout. */
     public static HitRegions capture(UIDocument document) {
+        return capture(document, false);
+    }
+
+    /**
+     * As {@link #capture(UIDocument)}, and with {@code wholeSurface} where the desktop is the screen in front: then
+     * everything on it is the desktop's but its bare background.
+     */
+    public static HitRegions capture(UIDocument document, boolean wholeSurface) {
         // A scroll since the last compose moved boxes without composing them; the live test composes first too.
         document.boxes().composeIfDirty();
         Box root = document.boxes().root();
@@ -51,15 +66,20 @@ public final class HitRegions {
         Desktop desktop = Desktop.ifPresent(document);
         UIElement layer = desktop == null ? null : desktop.windowLayer();
         List<Region> out = new ArrayList<>();
-        // A window or a promoted subtree is ONE region unless it is inert: a modal elsewhere can block it, and the hit
-        // test then passes over it to whatever of its content is not blocked, or to what is behind.
+        Set<Box> holdsSlot = holdingSlots(root);
+        Set<UIElement> bare = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (wholeSurface) for (UIElement walk = layer; walk != null; walk = walk.composedParent()) bare.add(walk);
+        // A window or a promoted subtree is ONE region unless it is inert (a modal elsewhere can block it, and the hit
+        // test then passes over it to whatever of its content is not blocked, or to what is behind) or a surface shows
+        // inside it, which has to be found in its place in the hit order.
         root.visitInHitOrder(
-                box -> !(ours(document, layer, box.node()) && !inert(document, box)),
+                box -> holdsSlot.contains(box) || !(ours(document, layer, box.node()) && !inert(document, box)),
                 box -> {
                     if (box.isStackingOnly() || inert(document, box)) return;
-                    boolean ours = ours(document, layer, box.node());
+                    boolean ours = wholeSurface ? !bare.contains(box.node()) : ours(document, layer, box.node());
+                    CgInputSurface inner = box.node() instanceof InputSlot slot ? slot.inner() : null;
                     // ITS CHILDREN TOO, as the live test sees them: a window's resize handles reach past its box.
-                    if (ours) {
+                    if (ours && !holdsSlot.contains(box)) {
                         for (Box child : box.children()) {
                             if (child.isStackingOnly() || inert(document, child)) continue;
                             Region region = Region.of(child, true);
@@ -67,13 +87,36 @@ public final class HitRegions {
                         }
                     }
                     Region region = Region.of(box, ours);
-                    if (region != null) out.add(region);
+                    if (region == null) return;
+                    if (inner != null) region.shows(inner, ((InputSlot) box.node()).mapping(box));
+                    out.add(region);
                 });
         // What lies under every region of ours can only answer "the game's", which is also the answer for no region.
         int last = out.size() - 1;
         while (last >= 0 && !out.get(last).ours) last--;
         return new HitRegions(out.subList(0, last + 1).toArray(new Region[0]),
                 document.input().pointerCaptureTarget() != null);
+    }
+
+    /** The boxes showing a surface, and every box they are inside. */
+    private static Set<Box> holdingSlots(Box root) {
+        Set<Box> holding = Collections.newSetFromMap(new IdentityHashMap<>());
+        root.visitInHitOrder(box -> true, box -> {
+            if (box.node() instanceof InputSlot slot && slot.inner() != null) {
+                for (Box walk = box; walk != null && holding.add(walk); walk = walk.host()) { }
+            }
+        });
+        return holding;
+    }
+
+    /** What is at a point, for the input router: a surface shown there, the desktop's own, or nothing. */
+    public void pick(float x, float y, CgPick out) {
+        for (Region region : regions) {
+            if (!region.contains(x, y)) continue;
+            if (region.inner != null) out.child(region.inner, region.into);
+            else if (region.ours) out.here();
+            return;
+        }
     }
 
     /** Whether a press at this surface point is the desktop's. */
@@ -115,6 +158,14 @@ public final class HitRegions {
         final HitShape shape;
         final HitShape[] clips;
         final boolean ours;
+        @Nullable
+        CgInputSurface inner;
+        CgSurfaceMapping into = CgSurfaceMapping.SAME;
+
+        private void shows(CgInputSurface surface, CgSurfaceMapping mapping) {
+            inner = surface;
+            into = mapping;
+        }
 
         private Region(HitShape shape, HitShape[] clips, boolean ours) {
             this.shape = shape;

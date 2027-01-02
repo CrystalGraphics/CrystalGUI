@@ -2,9 +2,10 @@ package com.crystalgui.screen;
 
 import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.platform.input.CgInputListener;
+import com.crystalgraphics.input.CgInputRouter;
+import com.crystalgraphics.input.CgPointerSource;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.service.CgScreens;
-import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.box.Box;
@@ -34,11 +35,6 @@ import java.util.function.Predicate;
 final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgSystemInput.Keyboard {
 
     /** Route presses from the frame's regions inline too. */
-    private static final boolean USE_REGIONS = Boolean.getBoolean("crystalgui.ui.hitRegions");
-    /** Compare the two answers on every press and say where they differ. */
-    private static final boolean CHECK_REGIONS = Boolean.getBoolean("crystalgui.input.regionsCheck");
-
-    /** Who is offered a key before the desktop, while no text field has focus. */
     private final List<Predicate<CgSystemInput.Keyboard.Event>> hotKeys = new CopyOnWriteArrayList<>();
     /** Who is offered a key the desktop left, before the game is. */
     private final List<Predicate<CgSystemInput.Keyboard.Event>> keysLeft = new CopyOnWriteArrayList<>();
@@ -46,11 +42,19 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     /** Whether a press has landed inside a pinned window more recently than outside one, over another screen. */
     private volatile boolean keyboardIsOurs;
 
+    private final CgInputRouter router = CgInputRouter.host();
+    private final ShellSurface shell = new ShellSurface(CgUiScreen::viewport, CgUiScreenInput::takesPointer,
+            () -> CgUiScreen.mode().coversSurface(), this::pressedElsewhere);
+
     CgUiScreenInput() {
+        // The desktop in front of the world; its bare background behind it, where nothing else took the point
+        router.layer(0, shell);
+        router.layer(200, shell.backdrop());
     }
 
     /** The desktop was taken down: nothing of ours holds the keyboard. Hot keys and keys left stay with their owners. */
     void reset() {
+        router.cancelAll();
         keyboardIsOurs = false;
     }
 
@@ -111,15 +115,33 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     }
 
     private boolean route(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
+        if (!takesPointer()) return false;
+        long millis = button < 0 && wheel == 0f ? -1L : e.millis();
+        boolean taken = router.pointer(CgPointerSource.MOUSE,
+                HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, millis));
+        // A screen of ours has the pointer; over another's, what no window took is that screen's
+        if (CgUiScreen.mode() != CgUiScreen.Mode.OVERLAY) return true;
+        if (button < 0 && wheel == 0f) return false;
+        if (pressed && taken) keyboardIsOurs = true;
+        return taken;
+    }
+
+    /* Over a screen not ours, only while the mouse is free */
+    private static boolean takesPointer() {
         return switch (CgUiScreen.mode()) {
-            case DESKTOP -> {
-                consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
-                yield true;
-            }
-            case GAME_SCREEN -> gameScreenMouse(e, button, pressed, wheel);
-            case OVERLAY -> overlayMouse(CgInput.pointerGrabbed(), e.x(), e.y(), button, pressed, wheel);
+            case DESKTOP -> true;
+            case GAME_SCREEN -> CgUiScreen.screenUp() != null;
+            case OVERLAY -> !CgInput.pointerGrabbed() && CgScreens.anyOpen();
             default -> false;
         };
+    }
+
+    /* A press that was not on the desktop, over another screen: what held the keys here lets them go */
+    private void pressedElsewhere() {
+        UIDocument document = CgUiScreen.document();
+        if (document == null || CgUiScreen.mode() != CgUiScreen.Mode.OVERLAY) return;
+        keyboardIsOurs = false;
+        document.execute(() -> pressedOutside(document));
     }
 
     private boolean keyboard(CgSystemInput.Keyboard.Event e) {
@@ -147,14 +169,6 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         if (!CgInput.pointerPosition(at)) return;
         pointer(new CgSystemInput.Mouse.Event(Math.round(at[0]), Math.round(at[1]), 0, 0, -1, false, 0f,
                 System.currentTimeMillis()), -1, false, 0f);
-    }
-
-    private boolean gameScreenMouse(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
-        ScreenUp screen = CgUiScreen.screenUp();
-        if (screen == null) return false;
-        // AN APPLICATION'S SCREEN IS THE SHELL'S LAYER: the shell's own hit test picks it or a pinned window over it.
-        consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
-        return true;
     }
 
     /**
@@ -199,8 +213,13 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
 
     @Override
     public boolean consumeMouseEvent(CgSystemInput.Mouse.Event event) {
-        CgUiViewport viewport = CgUiScreen.viewport();
-        return viewport != null && viewport.consumeMouseEvent(event);
+        return router.pointer(CgPointerSource.MOUSE, event);
+    }
+
+    /** Once a frame: what moved under a still pointer, and a window that lost focus. */
+    void frame() {
+        if (!CgInput.windowFocused()) router.cancelAll();
+        else router.frame();
     }
 
     @Override
@@ -269,50 +288,6 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         return keyboardIsOurs;
     }
 
-    /**
-     * Offers one pointer event over another screen, refused while the pointer is the camera (a grab under a screen
-     * means a mod captured it): a press there is an attack, not a click on a pinned window.
-     *
-     * @return whether the desktop took it, so the other screen must not see it
-     */
-    boolean overlayMouse(boolean grabbed, int xPx, int yPx, int button, boolean pressed, float wheel) {
-        if (grabbed || !CgScreens.anyOpen()) return false;
-        CgUiViewport viewport = CgUiScreen.viewport();
-        UIDocument document = CgUiScreen.document();
-        if (viewport == null || document == null) return false;
-        if (viewport.isSequenced()) return routeOverlay(viewport, document, xPx, yPx, button, pressed, wheel);
-        return viewport.ask(() -> routeOverlay(viewport, document, xPx, yPx, button, pressed, wheel));
-    }
-
-    private boolean routeOverlay(CgUiViewport viewport, UIDocument document, int xPx, int yPx, int button,
-                                 boolean pressed, float wheel) {
-        // A MOVE IS THE ONE EVENT BOTH SIDES CAN HAVE: ours tracks the pointer or nothing highlights, theirs keeps
-        // working over its own widgets. Always delivered, never consumed.
-        boolean isMove = button < 0 && wheel == 0f;
-        boolean fromRegions = USE_REGIONS || viewport.isSequenced();
-        HitRegions frozen = regions(viewport);
-        // AN ACTIVE POINTER CAPTURE OUTRANKS THE HIT TEST: a drag started in a pinned window keeps its moves and its
-        // release after the pointer leaves it, as every window move does.
-        boolean captured = fromRegions ? frozen.pointerCaptured() : document.input().pointerCaptureTarget() != null;
-        boolean inside = isMove || captured || takes(viewport, document, frozen, xPx, yPx);
-
-        if (!inside) {
-            if (pressed) {
-                // A PRESS OUTSIDE GIVES THE KEYBOARD BACK, and the focus ring and any open menu with it.
-                keyboardIsOurs = false;
-                document.execute(() -> pressedOutside(document));
-            }
-            return false;
-        }
-        // THE BUTTON IS PASSED THROUGH, never clamped: a move carries -1, and a clamped move reads as a release. A
-        // move carries no click time, or the multi-click count drifts.
-        long millis = button < 0 ? -1L : System.currentTimeMillis();
-        viewport.consumeMouseEvent(new CgSystemInput.Mouse.Event(xPx, yPx, 0, 0, button, pressed, wheel, millis));
-        if (isMove) return false;
-        if (pressed) keyboardIsOurs = true;
-        return true;
-    }
-
     private static HitRegions regions(CgUiViewport viewport) {
         HitRegions frozen = viewport.readout(DesktopContent.HIT_REGIONS);
         return frozen == null ? HitRegions.NONE : frozen;
@@ -322,22 +297,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     private static void pressedOutside(UIDocument document) {
         UIElement focused = document.focus().focused();
         if (focused != null) document.focus().blurIfFocused(focused);
-        // A MENU IS DISMISSED BY A PRESS ANYWHERE, ours or not: light dismiss only ever sees presses we consumed.
         if (!document.dismiss().autoPopovers().isEmpty()) document.dismiss().lightDismiss(null);
-    }
-
-    private static boolean takes(CgUiViewport viewport, UIDocument document, HitRegions frozen, int xPx, int yPx) {
-        if (viewport.isSequenced() || (USE_REGIONS && !CHECK_REGIONS)) return frozen.takes(xPx, yPx);
-        boolean live = overlayHitTest(document, xPx, yPx) != null;
-        if (CHECK_REGIONS) {
-            boolean fromRegions = frozen.takes(xPx, yPx);
-            if (fromRegions != live) {
-                CrystalGuiCore.LOGGER.warn("[cgui] hit regions say {} at {},{} where the live test says {} ({} regions)",
-                        fromRegions ? "ours" : "the game's", xPx, yPx, live ? "ours" : "the game's", frozen.size());
-            }
-            if (USE_REGIONS) return fromRegions;
-        }
-        return live;
     }
 
     /**

@@ -1006,7 +1006,7 @@ public final class StudioPlayer {
                     if (own(card)) {
                         send(card, card.pointerX, card.pointerY, -1, false, turns);
                     } else {
-                        CgUiScreen.viewport().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(pointerX),
+                        CgUiScreen.mouse().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(pointerX),
                                 Math.round(pointerY), 0, 0, -1, false, turns, System.currentTimeMillis()));
                     }
                     return true;

@@ -230,8 +230,13 @@ public abstract class UiDocumentTestBase extends UiTestBase {
         document.layout(viewportW * zoom, viewportH * zoom);
     }
 
+    /** Where every pointer event of these helpers goes: into the document, unless a test drives it another way. */
+    protected void pointer(CgSystemInput.Mouse.Event event) {
+        document.input().consumeMouseEvent(event);
+    }
+
     protected final void move(float x, float y) {
-        document.input().consumeMouseEvent(mouse(x, y, -1, false, 0f));
+        pointer(mouse(x, y, -1, false, 0f));
     }
 
     protected final void press(float x, float y) {
@@ -240,7 +245,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
 
     protected final void press(float x, float y, int button) {
         move(x, y);
-        document.input().consumeMouseEvent(mouse(x, y, button, true, 0f));
+        pointer(mouse(x, y, button, true, 0f));
     }
 
     protected final void release(float x, float y) {
@@ -249,7 +254,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
 
     protected final void release(float x, float y, int button) {
         move(x, y);
-        document.input().consumeMouseEvent(mouse(x, y, button, false, 0f));
+        pointer(mouse(x, y, button, false, 0f));
     }
 
     /** Press and release at one point — one click, with the frame between them a real one. */
@@ -265,7 +270,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
 
     /** The wheel turned with the pointer at {@code x y}. */
     protected final void wheel(float x, float y, float notches) {
-        document.input().consumeMouseEvent(mouse(x, y, -1, false, notches));
+        pointer(mouse(x, y, -1, false, notches));
     }
 
     /**

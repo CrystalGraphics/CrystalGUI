@@ -4,7 +4,6 @@ import com.crystalgui.application.ApplicationKind;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -20,6 +19,7 @@ import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.ShellRouter;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -28,6 +28,14 @@ import com.crystalgui.widget.text.UIText;
 
 /** Input across documents: what lands on a window's client reaches its application, and nothing else does. */
 public class ClientInputTest extends UiDocumentTestBase {
+
+    private ShellRouter shellRouter;
+
+    @Override
+    protected void pointer(CgSystemInput.Mouse.Event event) {
+        if (shellRouter == null) shellRouter = new ShellRouter(document);
+        shellRouter.pointer(event);
+    }
 
     @Override
     protected boolean fixtureBoxes() {
@@ -101,13 +109,13 @@ public class ClientInputTest extends UiDocumentTestBase {
     public void aDragThatLeavesTheWindowKeepsItsMovesAndItsRelease() {
         int[] at = centreOf(portal);
         press(at[0], at[1]);
-        assertSame("the press captured the pointer", portal, document.input().pointerCaptureTarget());
+        assertTrue("the press is held", shellRouter.holds());
         int before = backend.mouse.size();
         move(2, 2);
         frame();
         assertTrue("a move outside still reached it", backend.mouse.size() > before);
         release(2, 2);
-        assertNull("and the release let go of it", document.input().pointerCaptureTarget());
+        assertFalse("and the release let go of it", shellRouter.holds());
         assertFalse("with the release delivered", backend.mouse.get(backend.mouse.size() - 1).state());
     }
 

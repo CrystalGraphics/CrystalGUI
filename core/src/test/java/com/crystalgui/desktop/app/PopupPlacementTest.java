@@ -17,6 +17,7 @@ import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.ShellRouter;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -28,6 +29,14 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
 
 /** Where the shell puts an application's popups, on the shell's real styles: over where the application drew them. */
 public class PopupPlacementTest extends UiDocumentTestBase {
+
+    private ShellRouter shellRouter;
+
+    @Override
+    protected void pointer(CgSystemInput.Mouse.Event event) {
+        if (shellRouter == null) shellRouter = new ShellRouter(document);
+        shellRouter.pointer(event);
+    }
 
     @Override
     protected boolean fixtureBoxes() {

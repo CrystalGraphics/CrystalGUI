@@ -20,8 +20,13 @@ import com.crystalgraphics.widget.CgWidgetComponent;
 import com.crystalgraphics.widget.CgWidgetContent;
 import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.world.placement.client.CgPlacing;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.screen.CgUiScreen;
 
 import javax.annotation.Nullable;
+
+import java.util.List;
 
 /**
  * Input on a panel in the world, scripted down the route real input takes: a panel that records what reaches it, and
@@ -35,6 +40,7 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
     private CgWidgetComponent component;
     private Camera3D camera;
     private int frames, failed;
+    private boolean covered;
 
     @Override
     public void init(HarnessContext ctx) {
@@ -82,34 +88,44 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
             }
             // The desktop, over the same panel: bare desktop lets the mouse through, the taskbar does not
             case 140 -> key(CgKeyCodes.KEY_ESCAPE);
+            // A window the desktop restored covers the middle: it takes the click, not the panel behind it
             case 200 -> {
                 panel.left = 0;
+                covered = !windows().isEmpty();
                 click(CENTRE_X, CENTRE_Y);
             }
             case 206 -> {
+                check("a window is in front of a panel", !covered || panel.left == 0, panel.left + " events");
+                CgUiScreen.execute(() -> windows().forEach(WindowFrame::minimize));
+            }
+            case 240 -> {
+                panel.left = 0;
+                click(CENTRE_X, CENTRE_Y);
+            }
+            case 246 -> {
                 check("a click on bare desktop reaches the panel", CgScreens.anyOpen() && panel.left == 2,
                         "screen " + CgScreens.anyOpen() + ", " + panel.left + " events");
                 type('a');
             }
-            case 212 -> check("the panel clicked has the keyboard", panel.typed == 1, panel.typed + " characters");
-            case 214 -> key(CgKeyCodes.KEY_ESCAPE);
-            case 220 -> {
+            case 252 -> check("the panel clicked has the keyboard", panel.typed == 1, panel.typed + " characters");
+            case 254 -> key(CgKeyCodes.KEY_ESCAPE);
+            case 260 -> {
                 check("Escape leaves the panel before the desktop", CgScreens.anyOpen(), "the desktop closed");
                 type('b');
             }
-            case 226 -> {
+            case 266 -> {
                 check("a panel left has no keyboard", panel.typed == 1, panel.typed + " characters");
                 click(CENTRE_X, CENTRE_Y);
             }
-            case 228 -> {
+            case 268 -> {
                 panel.left = 0;
                 click(CENTRE_X, TASKBAR_Y);
             }
-            case 232 -> {
+            case 272 -> {
                 check("the taskbar is in front of a panel", panel.left == 0, panel.left + " events");
                 type('c');
             }
-            case 238 -> {
+            case 278 -> {
                 check("a click elsewhere takes the keyboard back", panel.typed == 1, panel.typed + " characters");
                 System.out.println("[input] " + (failed == 0 ? "all passed" : failed + " failed"));
             }
@@ -117,6 +133,10 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
             }
         }
         HarnessWorld.fire(ctx, camera.getViewMatrix(), ctx.getProjection());
+    }
+
+    private static List<WindowFrame> windows() {
+        return Desktop.of(CgUiScreen.document()).windowManager().registry().windows();
     }
 
     private static void button(int button, boolean pressed) {
@@ -163,7 +183,7 @@ public class CgUiWorldInputScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
-        return frames < 250;
+        return frames < 290;
     }
 
     @Override

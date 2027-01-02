@@ -7,12 +7,13 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.input.CgInputSurface;
+import com.crystalgraphics.input.CgSurfaceMapping;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
-import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.window.LastLook;
@@ -23,6 +24,7 @@ import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.viewport.InputSlot;
 import com.crystalgui.ui.box.BoxTree;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
@@ -49,11 +51,11 @@ import org.joml.Vector2f;
  * <ul>
  *   <li>The shell's thread owns it; the client's thread owns the client. They meet in posts: a size one way, a
  *       "drawn again" the other.</li>
- *   <li>Pointer and keys are forwarded as the platform's events in the client's pixels, until the screen routes by
- *       surface.</li>
+ *   <li>The pointer reaches the client through the input router, which this declares a surface of ({@link InputSlot});
+ *       keys follow this document's focus.</li>
  * </ul>
  */
-public final class ClientPortal extends UIElement implements CursorSource, MinimumSize {
+public final class ClientPortal extends UIElement implements CursorSource, MinimumSize, InputSlot {
 
     /** What the sheets address it by: it never rings, as a pane does not. */
     public static final Name NAME = DesktopKinds.CLIENT_PORTAL;
@@ -120,25 +122,6 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             return () -> appDocument.preview(this, false);
         });
         onConnected(() -> document().scheduler().every(this, seconds -> placeClient()));
-        onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
-        // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.
-        onMouseDown.connect(event -> {
-            pointer(event.getPosition(), event.getButtonId(), true, 0f);
-            UIDocument shell = document();
-            if (shell != null) shell.input().setPointerCapture(this);
-        });
-        onMouseUp.connect(event -> {
-            pointer(event.getPosition(), event.getButtonId(), false, 0f);
-            UIDocument shell = document();
-            if (shell != null && shell.input().pointerCaptureTarget() == this) shell.input().releasePointerCapture();
-        });
-        // THE APPLICATION'S WHEEL: what it leaves goes back to the game from its own document, so the shell's is taken
-        onMouseScroll.connect(event -> {
-            event.preventDefault();
-            pointer(event.getPosition(), -1, false, event.getScroll());
-        });
-        onMouseLeave.connect(event -> pointerLeft(event.getPosition()));
-        // The run an input method is composing belongs to the application's field, not to the shell's focus owner.
         forwardOutsideDrags();
         events.getGroup(CompositionEvent.class).connect(event -> {
             event.stopPropagation();
@@ -197,6 +180,21 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     }
 
     /** Hands a drag from another program on to the application, whose document this one's cannot see into. */
+    @Nullable
+    private PortalSurface surface;
+
+    @Override
+    public CgInputSurface inner() {
+        if (surface == null) surface = new PortalSurface(appDocument, this, client);
+        return surface;
+    }
+
+    @Override
+    public CgSurfaceMapping mapping(Box box) {
+        inner();
+        return surface.mapping(box, AppDocument.zoomOf(this), clientX, clientY);
+    }
+
     private void forwardOutsideDrags() {
         events.getGroup(DragEvent.Over.class).connect(event -> {
             if (!outside(event)) return;
@@ -582,50 +580,14 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
      * }</pre>
      */
     public void scriptPointer(float x, float y, int button, boolean pressed, float wheel) {
-        pointer(new ReadOnlyVec2f(new Vector2f(x, y)), button, pressed, wheel);
-    }
-
-    private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {
-        UIDocument shell = document();
-        if (shell == null) return;
+        if (document() == null) return;
         if (pressed) appDocument.activate(this);
-        // A DRAG THAT STARTED HERE AND IS NOW OVER ANOTHER WINDOW OF THE SAME APPLICATION goes to that window's client: a tab
-        // dropped from one window onto the other lands where the pointer is, not where it would be in this one.
-        ClientPortal target = this;
-        if (shell.input().pointerCaptureTarget() == this) {
-            appDocument.carry(shell, at.x(), at.y(), button >= 0 && !pressed);
-            ClientPortal under = appDocument.portalAt(shell, at.x(), at.y());
-            if (under != null) target = under;
-        }
-        Vector2f there = target.toApplication(at.x(), at.y());
-        appDocument.aim(target.client);
-        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0,
-                button, pressed, wheel, System.currentTimeMillis()));
+        Vector2f there = toApplication(x, y);
+        appDocument.aim(client);
+        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0, button, pressed,
+                wheel, System.currentTimeMillis()));
     }
 
-    /** Where no application has anything: a title bar's client is above its page's corner, at negative positions. */
-    private static final int NOWHERE = -1_000_000;
-
-    /**
-     * Tells the application the pointer is over none of it. Not where the pointer went: that is often still inside this
-     * page's bounds, under the window in front, and the page would go on hovering what is there.
-     */
-    private void pointerLeft(ReadOnlyVec2f at) {
-        UIDocument shell = document();
-        if (shell == null) return;
-        // A drag that started here keeps its moves
-        if (shell.input().pointerCaptureTarget() == this) {
-            pointer(at, -1, false, 0f);
-            return;
-        }
-        appDocument.mouse(new CgSystemInput.Mouse.Event(NOWHERE, NOWHERE, 0, 0, -1, false, 0f,
-                System.currentTimeMillis()));
-    }
-
-    /**
-     * Hands a key to the application, and keeps the shell from acting on it as well: Tab moves the application's focus,
-     * not the shell's. What the application leaves goes back to the host with the desktop's own unhandled keys.
-     */
     private void key(KeyboardEvent event, boolean pressed) {
         event.stopPropagation();
         event.preventDefault();

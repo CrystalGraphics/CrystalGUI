@@ -1246,6 +1246,7 @@ public final class CgUiScreen {
         }
         if (now == Mode.NONE || paintedFrame == frameIndex || !screenStage && now != Mode.HUD) return;
         paintedFrame = frameIndex;
+        INPUT.frame();
         INPUT.returnUnhandledKeys();
         BiConsumer<CgStageFrame, CgCanvasPresenter> replaced = replacement;
         if (replaced != null) {

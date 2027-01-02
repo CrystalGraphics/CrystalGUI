@@ -17,12 +17,21 @@ import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.ShellRouter;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
 /** Two windows of one application share its document: the pointer reaches the window it is over, in that window's pixels. */
 public class ClientRoutingTest extends UiDocumentTestBase {
+
+    private ShellRouter shellRouter;
+
+    @Override
+    protected void pointer(CgSystemInput.Mouse.Event event) {
+        if (shellRouter == null) shellRouter = new ShellRouter(document);
+        shellRouter.pointer(event);
+    }
 
     @Override
     protected boolean fixtureBoxes() {

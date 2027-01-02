@@ -7,6 +7,8 @@ import com.crystalgui.desktop.DesktopCommands;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import com.crystalgraphics.input.CgInputRouter;
+import com.crystalgraphics.input.CgPointerSource;
 import com.crystalgui.world.PanelContent;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -422,6 +424,14 @@ public final class WorldDesktop {
         /* The shell's desktop as the panel draws it, made once: a new one would be recorded every frame */
         @Nullable
         private PanelContent page;
+        /* The wall's own: its desktop, and the applications shown in it */
+        private final CgInputRouter router = new CgInputRouter();
+
+        {
+            ShellSurface shell = new ShellSurface(Panel::walled, () -> true, () -> true, () -> { });
+            router.layer(0, shell);
+            router.layer(200, shell.backdrop());
+        }
         /* The width the desktop is laid out at on the wall, the first picture's */
         private int layoutWidth;
         @Nullable
@@ -464,7 +474,7 @@ public final class WorldDesktop {
         @Override
         public boolean mouse(CgSystemInput.Mouse.Event event) {
             CgUiViewport shell = walled();
-            return shell != null && page != null && shell.consumeMouseEvent(page.toPage(event));
+            return shell != null && page != null && router.pointer(CgPointerSource.MOUSE, page.toPage(event));
         }
 
         @Override

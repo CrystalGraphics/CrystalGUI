@@ -1098,6 +1098,20 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         }
     }
 
+    /**
+     * A press that went to a surface shown inside {@code slot}: focus and whatever listens round it act as for any
+     * press there, menus outside it close, and nothing is held.
+     */
+    public void pressedInside(UIElement slot, int button) {
+        try (UIDocument.Running ignored = document.makeCurrent()) {
+            int shownBefore = document.dismiss().showSeq();
+            List<UIElement> pressedWithin = document.dismiss().pressedWithin(slot);
+            document.focus().pressed(slot, button, false);
+            send(slot, new MouseEvent.Down(slot, pointer, button, 1));
+            document.dismiss().lightDismiss(pressedWithin, shownBefore);
+        }
+    }
+
     /** {@code :active} is on what is pressed and on every element round it, as in a browser. */
     private void activate(@Nullable UIElement target) {
         deactivate();

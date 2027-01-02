@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgraphics.input.CgInputSurface;
+import com.crystalgraphics.input.CgSurfaceMapping;
 import com.crystalgui.desktop.window.WindowFrame;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,14 +10,13 @@ import javax.annotation.Nullable;
 
 import org.joml.Vector2f;
 
-import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
-import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.Surface;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.viewport.InputSlot;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
@@ -91,6 +92,14 @@ final class PopupPortal extends UIElement {
     private static class Over extends UIElement {
         private float left = Float.NaN, top, width, height;
 
+        float left() {
+            return left;
+        }
+
+        float top() {
+            return top;
+        }
+
         void place(float x, float y, float w, float h) {
             if (x == left && y == top && w == width && h == height) return;
             left = x;
@@ -119,28 +128,25 @@ final class PopupPortal extends UIElement {
     }
 
     /** What takes the pointer over one popup. */
-    private final class Slot extends Over implements CursorSource {
+    private final class Slot extends Over implements CursorSource, InputSlot {
         Slot() {
             // A press here is a press in the application: the shell must not clear the focus its window holds.
             setFocusPolicy(FocusPolicy.NONE);
             setRetainsFocus(true);
-            onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
-            onMouseDown.connect(event -> {
-                pointer(event.getPosition(), event.getButtonId(), true, 0f);
-                UIDocument shell = document();
-                if (shell == null) return;
-                // Keys follow the window the popups belong to, wherever the shell's focus was.
-                ClientPortal window = appDocument.active();
-                if (window != null) shell.focus().requestPointerFocus(window);
-                shell.input().setPointerCapture(this);
-            });
-            onMouseUp.connect(event -> {
-                pointer(event.getPosition(), event.getButtonId(), false, 0f);
-                UIDocument shell = document();
-                if (shell != null && shell.input().pointerCaptureTarget() == this) shell.input().releasePointerCapture();
-            });
-            onMouseScroll.connect(event -> pointer(event.getPosition(), -1, false, event.getScroll()));
             forwardOutsideDrags();
+        }
+
+        private final PortalSurface surface = new PortalSurface(appDocument, this, null);
+
+        @Override
+        public CgInputSurface inner() {
+            return surface;
+        }
+
+        @Override
+        public CgSurfaceMapping mapping(Box box) {
+            float zoom = AppDocument.zoomOf(PopupPortal.this);
+            return surface.mapping(box, zoom, (left() + originX) * zoom, (top() + originY) * zoom);
         }
 
         private void forwardOutsideDrags() {
@@ -283,13 +289,6 @@ final class PopupPortal extends UIElement {
             drawn.drawPicture(ctx, drawn.pictureLeft() / s - originX, drawn.pictureTop() / s - originY,
                     drawn.pictureDeviceWidth() / s, drawn.pictureDeviceHeight() / s);
         }
-    }
-
-    private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {
-        Vector2f there = toApplication(at.x(), at.y());
-        if (there == null) return;
-        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0, button, pressed,
-                wheel, System.currentTimeMillis()));
     }
 
     /** A point of the shell's document in the device pixels of the application's, or null out of a document. */
