@@ -56,6 +56,10 @@ public final class AppDocument implements ApplicationDocument {
 
     /** What the host ends the document with, and the input it takes: a viewport is one. */
     public interface Backend extends CgSystemInput.Mouse, CgSystemInput.Keyboard {
+        /** @see AppDocument#showAt */
+        default void showAt(float deviceZoom) {
+        }
+
         /** Offers the document an input method's run in progress; an empty {@code text} ends it. */
         default boolean consumeComposition(String text, int caret) {
             return false;
@@ -129,6 +133,14 @@ public final class AppDocument implements ApplicationDocument {
     /** The client the pointer is aimed at, which is on top of the others. */
     @Nullable
     private volatile ClientRoot aimed;
+
+    /**
+     * Draws the document at {@code deviceZoom} device pixels a unit in place of the desktop's, for one shown somewhere
+     * with pixels of its own, as a panel in the world; 0 goes back. Its page zoom is kept. Render thread.
+     */
+    public void showAt(float deviceZoom) {
+        backend.showAt(deviceZoom);
+    }
 
     public AppDocument(UIDocument document, Backend backend) {
         this.document = document;

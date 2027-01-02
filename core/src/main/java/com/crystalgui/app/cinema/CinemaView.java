@@ -25,7 +25,6 @@ import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.collection.list.DragReorder;
-import com.crystalgui.core.signal.Connection;
 import com.crystalgui.html.view.WebLink;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -274,15 +273,9 @@ final class CinemaView extends UIElement {
             UIDocument document = document();
             if (document != null) document.scheduler().every(this, seconds -> frame());
         });
-        whileConnected(() -> {
-            playback.hold();
-            Connection closed = () -> {
-                video.follow(null, null);
-                glow.follow(null, null);
-                // A screen in the world holds it too, and plays on
-                playback.release();
-            };
-            return closed;
+        whileConnected(() -> () -> {
+            video.follow(null, null);
+            glow.follow(null, null);
         });
     }
 

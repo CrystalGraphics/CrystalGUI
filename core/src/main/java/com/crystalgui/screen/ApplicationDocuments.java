@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
@@ -40,17 +41,29 @@ final class ApplicationDocuments implements AppDocuments {
     private static final class Entry implements AppDocument.Backend {
         final CgUiViewport viewport;
         final CgUiViewport.Content content;
-        final Connection scale;
+        /** What keeps the document's zoom: the desktop's scale, or a fixed one while it is shown elsewhere. */
+        Connection scale;
+        final Supplier<Connection> desktopScale;
+        final String app;
         final ApplicationDocuments owner;
         AppDocument document;
         /** Its instance is hidden: not framed, so it lays nothing out and its lane is empty. */
         volatile boolean suspended;
 
-        Entry(ApplicationDocuments owner, CgUiViewport viewport, CgUiViewport.Content content, Connection scale) {
+        Entry(ApplicationDocuments owner, CgUiViewport viewport, CgUiViewport.Content content, String app,
+              Supplier<Connection> desktopScale) {
             this.owner = owner;
             this.viewport = viewport;
             this.content = content;
-            this.scale = scale;
+            this.app = app;
+            this.desktopScale = desktopScale;
+            this.scale = desktopScale.get();
+        }
+
+        @Override
+        public void showAt(float deviceZoom) {
+            scale.disconnect();
+            scale = deviceZoom > 0f ? UiScale.bindAt(document.document(), app, deviceZoom) : desktopScale.get();
         }
 
         /** Asked from any thread: ended by the render thread at the start of its next frame. */
@@ -232,8 +245,7 @@ final class ApplicationDocuments implements AppDocuments {
                 if (made[0] != null) made[0].fault(cause);
             }
         };
-        Connection scale = followScale(document, app, screen);
-        Entry entry = new Entry(this, viewport, content, scale);
+        Entry entry = new Entry(this, viewport, content, app, () -> followScale(document, app, screen));
         made[0] = new AppDocument(document, entry);
         entry.document = made[0];
         viewport.onFault(made[0]::fault);

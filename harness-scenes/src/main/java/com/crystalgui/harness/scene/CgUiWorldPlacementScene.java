@@ -31,6 +31,7 @@ import com.crystalgui.app.cinema.CrystalCinema;
 import com.crystalgui.application.Application;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.screen.CgUiScreen;
+import com.crystalgui.screen.WorldDesktop;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -63,12 +64,14 @@ import javax.annotation.Nullable;
  *
  * <p>{@code -Dcrystalgui.harness.placement.shots=true} looks at a wall, the floor, the pillar and open air by itself,
  * photographs each and exits. F4 opens Crystal Cinema, whose "Put in world" hangs its video here;
- * {@code .placement.appShots=true} does that by itself with the link it was last given, photographs and exits.</p>
+ * {@code .placement.appShots=true} does that by itself with the link it was last given, photographs and exits;
+ * {@code .placement.panelShots=true} puts the app's own window in the world instead.</p>
  */
 public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInputListener {
 
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.harness.placement.shots");
-    private static final boolean APP_SHOTS = Boolean.getBoolean("crystalgui.harness.placement.appShots");
+    private static final boolean PANEL_SHOTS = Boolean.getBoolean("crystalgui.harness.placement.panelShots");
+    private static final boolean APP_SHOTS = PANEL_SHOTS || Boolean.getBoolean("crystalgui.harness.placement.appShots");
     private static final Path FEEL = Paths.get("harness-output", "cgui-world-placement", "feel.properties");
 
     /* Each is x0, y0, z0, x1, y1, z1 in blocks, the upper bound excluded */
@@ -314,7 +317,13 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
             }
         });
         if (frames == 110) ctx.getArtifactService().requestCapture("app-open");
-        if (!asked && frames > 60 && frames % 60 == 0) {
+        // The video first, so the window is compared with it playing
+        if (PANEL_SHOTS && !asked && frames == 900) {
+            ctx.getArtifactService().requestCapture("app-open");
+            CgUiScreen.execute(() -> WorldDesktop.holdApp(CrystalCinema.KIND));
+            asked = true;
+        }
+        if (!PANEL_SHOTS && !asked && frames > 60 && frames % 60 == 0) {
             CgUiScreen.run(() -> {
                 for (Application app : CgUiScreen.desktop().applications().running(CrystalCinema.KIND)) {
                     UIElement view = app.content();
@@ -345,12 +354,18 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
             ctx.getUi().open(CrystalCinema.KIND);
         }
         // Held in the hand, the view turned and tipped: it should sit at the lower right, square to the eye
-        if (hung > 0 && frames == hung + 520) {
+        // Up close, to compare with app-open
+        if (PANEL_SHOTS && hung > 0 && frames == hung + 520) {
+            CgUiScreen.close();
+            look(0, 2.2f, -5.7f, 0, 0);
+        }
+        if (PANEL_SHOTS && hung > 0 && frames == hung + 700) ctx.getArtifactService().requestCapture("app-near");
+        if (!PANEL_SHOTS && hung > 0 && frames == hung + 520) {
             CgWorldScreen.all().get(0).inHand(true);
             look(35, 1.62f, 2, 0, -20);
             CgUiScreen.close();
         }
-        if (hung > 0 && frames == hung + 700) ctx.getArtifactService().requestCapture("app-in-hand");
+        if (!PANEL_SHOTS && hung > 0 && frames == hung + 700) ctx.getArtifactService().requestCapture("app-in-hand");
         // The app again, its screen now listed
         if (hung > 0 && frames == hung + 500) ctx.getArtifactService().requestCapture("app-listed");
         if (frames % 300 == 0) System.out.println("[placement] frame " + frames + " pressed " + pressed + " hung "

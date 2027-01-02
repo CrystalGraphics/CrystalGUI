@@ -5,7 +5,8 @@ import com.crystalgui.ui.dom.UIElement;
 
 /**
  * The classes a host sets on an application's root so one sheet lays it out for where it shows: {@code .in-window},
- * {@code .in-screen} or {@code .in-hud}, and {@code .compact} while its client box is narrower than the kind's
+ * {@code .in-screen} or {@code .in-hud} (a panel in the world is {@code .in-world} and {@code .in-window}, since it
+ * wears the window's frame), and {@code .compact} while its client box is narrower than the kind's
  * {@code compactBelow}.
  *
  * <pre>{@code
@@ -33,7 +34,7 @@ public final class SizeClasses {
 
     /** Puts {@code root}'s classes for {@code presentation}, and keeps {@code .compact} with its client box. */
     public static void follow(UIElement root, Presentation presentation, float compactBelow) {
-        root.toggleClass(IN_WINDOW, presentation == Presentation.WINDOW);
+        root.toggleClass(IN_WINDOW, presentation == Presentation.WINDOW || presentation == Presentation.WORLD);
         root.toggleClass(IN_SCREEN, presentation == Presentation.SCREEN);
         root.toggleClass(IN_HUD, presentation == Presentation.HUD);
         root.toggleClass(IN_WORLD, presentation == Presentation.WORLD);

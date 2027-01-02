@@ -130,6 +130,13 @@ public final class UiScale {
         };
     }
 
+    /** As {@link #bind} with the device part fixed at {@code device}: {@code app}'s zoom is still followed. Any thread. */
+    static Connection bindAt(UIDocument document, String app, float device) {
+        Runnable apply = () -> document.styles().setZoom(device, zoom(app));
+        document.execute(apply);
+        return UserSettings.PUBLISHED.changes().subscribe(document::execute, apply::run);
+    }
+
     /**
      * Scales {@code document} to the game window, from the size {@code screen} is designed for
      * ({@link ApplicationKind.Screen#designedFor}), times {@code app}'s zoom, and follows both. Render thread.
