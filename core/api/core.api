@@ -11433,6 +11433,8 @@ com/crystalgui/render/CgUiPaintContext
   method public abortFrame ()V
   method public beginSegment ()V
   method public canvas ()Lcom/crystalgraphics/api/canvas/CgCanvas;
+  method public direct ()Z
+  method public endOnto ()V
   method public endSegment ()V
   method public endSegment (Lcom/crystalgraphics/api/canvas/CgPaintChunk;)Z
   method public frameId ()J
@@ -11443,6 +11445,7 @@ com/crystalgui/render/CgUiPaintContext
   method public passes (Ljava/util/function/Consumer;)V
   method public plane (Ljava/lang/Object;)Lcom/crystalgui/render/Surface;
   method public recordFrame (II)V
+  method public recordOnto (Lcom/crystalgraphics/api/canvas/CgCanvas;Lcom/crystalgraphics/render/graph/CgRecording;)V
   method public releaseTexture (Lcom/crystalgraphics/render/graph/CgGraphTexture;)V
   method public replay (Lcom/crystalgraphics/api/canvas/CgPaintChunk;)Z
   method public replayEpoch ()J
@@ -23425,6 +23428,7 @@ com/crystalgui/viewport/CgUiViewport
   method public offerMouse (Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse$Event;Ljava/util/function/BooleanSupplier;)Z
   method public onFault (Ljava/util/function/Consumer;)V
   method public over (Lcom/crystalgraphics/platform/input/CgDragDrop$Incoming;)I
+  method public paintOnto (Lcom/crystalgraphics/render/stage/CgStageFrame;Lcom/crystalgraphics/api/canvas/CgCanvas;FLcom/crystalgui/viewport/CgUiViewport$Content;II)Z
   method public pollUnhandledKey ()Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard$Event;
   method public pollUnhandledWheel ()F
   method public presentedCommit ()J
@@ -31725,6 +31729,7 @@ com/crystalgui/world/CgDocumentContent
   method public execute (Ljava/lang/Runnable;)V
   method public key (Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard$Event;)Z
   method public mouse (Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse$Event;)Z
+  method public paint (Lcom/crystalgraphics/render/stage/CgStageFrame;Lcom/crystalgraphics/api/canvas/CgCanvas;II)Z
   method public placed (Lcom/crystalgraphics/world/placement/CgPlacement;)V
   method public relayouts ()Lcom/crystalgui/world/CgDocumentContent;
 com/crystalgui/world/PanelContent
@@ -31736,6 +31741,7 @@ com/crystalgui/world/PanelContent
   method public frame (FII)Z
   method public holds (Lcom/crystalgui/render/CgUiPaintContext;)Z
   method public paint (Lcom/crystalgui/render/CgUiPaintContext;)V
+  method public paintOnto (Lcom/crystalgui/viewport/CgUiViewport;Lcom/crystalgraphics/render/stage/CgStageFrame;Lcom/crystalgraphics/api/canvas/CgCanvas;)Z
   method public pictureVersion ()J
   method public readouts (Lcom/crystalgui/viewport/Readouts;)V
   method public show (Lcom/crystalgui/viewport/CgUiViewport;Lcom/crystalgraphics/render/stage/CgStageFrame;)Lcom/crystalgraphics/api/texture/CgTexture;

@@ -1,5 +1,6 @@
 package com.crystalgui.viewport;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.platform.input.CgDragDrop;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.media.clock.CgMediaTimeline;
@@ -553,6 +554,23 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         document.input().reconcile(held);
         if (delivery != null) delivery.run();
         return commit(content, deltaSeconds, width, height);
+    }
+
+    /**
+     * Frames {@code content} at {@code width} x {@code height} and paints it straight onto {@code canvas}, which already
+     * stands where it is to show. Render thread, inside {@code stage}. False with nothing to show.
+     */
+    public boolean paintOnto(CgStageFrame stage, CgCanvas canvas, float deltaSeconds, Content content, int width,
+                             int height) {
+        if (!content.frame(deltaSeconds, width, height)) return false;
+        CgUiPaintContext ctx = view.paintContext();
+        ctx.recordOnto(canvas, stage.recording());
+        try {
+            content.paint(ctx);
+        } finally {
+            ctx.endOnto();
+        }
+        return true;
     }
 
     /** Sends the platform's held keys to the document, behind what is queued there. */

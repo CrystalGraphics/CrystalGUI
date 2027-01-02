@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.control.Button;
@@ -144,22 +145,38 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         @Override
         @Nullable
         public CgTexture draw(CgStageFrame stage, int width, int height, @Nullable CgTexture backdrop) {
+            drawnFor(width);
+            CgTexture picture = shown.draw(stage, width, height, backdrop);
+            round();
+            return picture;
+        }
+
+        @Override
+        public boolean paint(CgStageFrame stage, CgCanvas canvas, int width, int height) {
+            drawnFor(width);
+            boolean painted = shown.paint(stage, canvas, width, height);
+            round();
+            return painted;
+        }
+
+        /*
+         * Made at its first frame. Its application's own pixels are told the panel's width, or they are stretched as it
+         * nears.
+         */
+        private void drawnFor(int width) {
             if (shown == null) {
                 build(kind);
                 shown = new CgDocumentContent(panel, cssWidth).relayouts();
             }
-            // Its page is a picture its own document draws: told the panel's pixels, or it is stretched as it nears
-            if (width != drawnAt) {
-                drawnAt = width;
-                document.showAt(width / (float) cssWidth);
+            if (width == drawnAt) return;
+            drawnAt = width;
+            document.showAt(width / (float) cssWidth);
+        }
 
-            }
-            CgTexture picture = shown.draw(stage, width, height, backdrop);
-            if (framed != null && framed.box() != null) {
-                corners = corners(framed);
-                if (component != null) component.radius(corners);
-            }
-            return picture;
+        private void round() {
+            if (framed == null || framed.box() == null) return;
+            corners = corners(framed);
+            if (component != null) component.radius(corners);
         }
 
         @Override

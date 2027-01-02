@@ -304,6 +304,9 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
         if (DESKTOP) return frames < 310;
         if (APP_CLICK) return frames < 410;
         if (CLICK) return frames < 130;
+        // Alone it is measured, ended by the profile or the run's cap: its application takes seconds to open, however
+        // many frames that is
+        if (ALONE) return true;
         if (APP) return frames < 410;
         return !SHOTS || frames < 190;
     }

@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import org.joml.Matrix4f;
+import com.crystalgui.ui.box.BoxPainter;
 import java.util.ArrayDeque;
 
 import javax.annotation.Nullable;
@@ -449,6 +451,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             appDocument.sized(this, width, height);
             appDocument.execute(() -> client.setClientSize(width, height, barAt1, zoom));
         }
+        // Onto a canvas that stands in the world, its document paints there itself: a picture would be soft
+        if (ctx.direct()) {
+            paintClient(ctx, s);
+            return;
+        }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
         // Within a pixel and a half: the picture's size is a whole number of pixels
@@ -482,6 +489,22 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         }
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
         if (!caption) paintVeil(ctx, box.width(), box.height());
+    }
+
+    /* The client's boxes, at this slot: its document's device pixels, this one's s of them to a unit */
+    private void paintClient(CgUiPaintContext ctx, float s) {
+        appDocument.ask(() -> {
+            Box page = client.box();
+            if (page == null) return null;
+            CgCanvas canvas = ctx.canvas();
+            canvas.save();
+            canvas.scale(1f / s, 1f / s);
+            Matrix4f at = page.localToWorld();
+            canvas.translate(-at.m30(), -at.m31());
+            BoxPainter.paintSubtree(page, ctx);
+            canvas.restore();
+            return null;
+        });
     }
 
     /** The page's glass that reads past this window's, under its picture. */

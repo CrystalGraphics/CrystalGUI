@@ -220,6 +220,45 @@ public final class CgUiPaintContext {
         }
     }
 
+    private boolean direct;
+
+    /**
+     * Draws onto {@code onto}, a canvas already standing somewhere, in {@code into}, until {@link #endOnto}: no picture of
+     * its own, nothing kept between frames.
+     *
+     * <pre>{@code
+     * ctx.recordOnto(canvas, stage.recording());
+     * try {
+     *     document.paint(ctx);
+     * } finally {
+     *     ctx.endOnto();
+     * }
+     * }</pre>
+     */
+    public void recordOnto(CgCanvas onto, CgRecording into) {
+        if (frameActive) throw new IllegalStateException("recordOnto() inside a frame");
+        frameLock.lock();
+        canvas = onto;
+        canvas.textGamma(textGamma);
+        recording = into;
+        frameId++;
+        segments.beginFrame();
+        retentionSuspended = true;
+        direct = true;
+        frameActive = true;
+    }
+
+    public void endOnto() {
+        direct = false;
+        retentionSuspended = false;
+        endFrame();
+    }
+
+    /** Whether it draws onto a canvas it was given ({@link #recordOnto}): what keeps a picture draws itself instead. */
+    public boolean direct() {
+        return direct;
+    }
+
     /** No frame open, and the lock let go if this thread holds it: a {@link #release} may be waiting on it. */
     private void endFrame() {
         frameActive = false;

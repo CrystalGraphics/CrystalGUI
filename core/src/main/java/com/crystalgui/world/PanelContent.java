@@ -62,6 +62,11 @@ public final class PanelContent implements CgUiViewport.Content {
         return shown == null ? null : shown.picture();
     }
 
+    /** As {@link #show}, straight onto {@code canvas} standing on the panel, over the world itself. */
+    public boolean paintOnto(CgUiViewport viewport, CgStageFrame stage, CgCanvas canvas) {
+        return viewport.paintOnto(stage, canvas, viewport.advance(), this, width, height);
+    }
+
     /** {@code event}, from the picture's pixels to the page's. */
     public CgSystemInput.Mouse.Event toPage(CgSystemInput.Mouse.Event event) {
         if (scale == 1f) return event;

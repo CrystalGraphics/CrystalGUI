@@ -1,5 +1,6 @@
 package com.crystalgui.world;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -62,12 +63,21 @@ public final class CgDocumentContent implements CgWidgetContent {
     @Override
     @Nullable
     public CgTexture draw(CgStageFrame frame, int width, int height, @Nullable CgTexture backdrop) {
-        if (layoutWidth == 0 || relayouts && width != layoutWidth) {
-            layoutWidth = width;
-            float zoom = width / (float) cssWidth;
-            viewport.run(() -> document.styles().setZoom(zoom, 1f));
-        }
+        layOut(width);
         return content.sized(width, height, layoutWidth, backdrop).show(viewport, frame);
+    }
+
+    @Override
+    public boolean paint(CgStageFrame frame, CgCanvas canvas, int width, int height) {
+        layOut(width);
+        return content.sized(width, height, layoutWidth, null).paintOnto(viewport, frame, canvas);
+    }
+
+    private void layOut(int width) {
+        if (layoutWidth != 0 && !(relayouts && width != layoutWidth)) return;
+        layoutWidth = width;
+        float zoom = width / (float) cssWidth;
+        viewport.run(() -> document.styles().setZoom(zoom, 1f));
     }
 
     @Override
