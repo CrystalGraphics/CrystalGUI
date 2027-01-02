@@ -101,6 +101,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             });
         } else {
             layout(l -> l.widthPercent(100f).height(0f).flexGrow(1f));
+            onConnected(() -> document().scheduler().every(this, seconds -> claimPopups()));
         }
         client.shownBy(this);
         setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
@@ -259,6 +260,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         if (coming.isEmpty()) waited = 0f;
         coming.add(room);
         follow(0f);   // often there already
+    }
+
+    /* A window that has left the tree hands its popups over: moved onto a wall, an application may open one unpressed */
+    private void claimPopups() {
+        ClientPortal current = appDocument.active();
+        if (current != null && current != this && current.document() == null) appDocument.activate(this);
     }
 
     private void follow(float seconds) {
@@ -455,8 +462,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         // records it on its own thread
         // A panel paints onto its wall and into its far picture alike, so a portal once on a wall stays a wall's
         standsOnWall |= ctx != null && ctx.direct();
-        if (ctx != null && client.isShownBy(this) && client.onWall(standsOnWall)) appDocument.execute(client::repaint);
-        if (ctx != null && standsOnWall && replay(ctx, s)) return;
+        if (ctx != null && client.isShownBy(this) && client.wall.onWall(standsOnWall)) appDocument.execute(client::repaint);
+        if (ctx != null && standsOnWall) {
+            WallRecording.Drawing drawing = client.wall.drawing();
+            if (drawing != null && client.wall.replay(ctx, appDocument, s, drawing.x(), drawing.y())) return;
+        }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
         // Within a pixel and a half: the picture's size is a whole number of pixels
@@ -500,23 +510,6 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     }
 
     private boolean standsOnWall;
-
-    /* The client's last drawing at this slot: its document's device pixels, this one's s of them to a unit */
-    private boolean replay(CgUiPaintContext ctx, float s) {
-        ClientRoot.Drawing drawing = client.drawing();
-        if (drawing == null) return false;
-        CgCanvas canvas = ctx.canvas();
-        canvas.save();
-        canvas.scale(1f / s, 1f / s);
-        canvas.translate(-drawing.x(), -drawing.y());
-        boolean drawn = canvas.replay(drawing.chunk());
-        canvas.restore();
-        if (!drawn) {
-            client.stale(drawing);
-            appDocument.execute(client::repaint);
-        }
-        return drawn;
-    }
 
     /** The page's glass that reads past this window's, under its picture. */
     private void paintPanes(CgUiPaintContext ctx, float left, float top) {

@@ -166,54 +166,17 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
         return shownBy == portal;
     }
 
-    /* The latest portal stands on a wall, so its drawing is recorded; and one refused is shown as its picture */
-    private volatile boolean onWall, unrecordable;
-    @Nullable
-    private volatile Drawing drawing;
-
-    /* What it painted, never painted into again once published; its corner in the chunk's units */
-    record Drawing(CgPaintChunk chunk, float x, float y) {
-    }
-
-    /* The shell's or the render thread: answers whether it changed, which wants a repaint */
-    boolean onWall(boolean on) {
-        if (onWall == on) return false;
-        unrecordable = false;
-        drawing = null;
-        onWall = on;
-        return true;
-    }
-
-    /* The last drawing recorded for a wall, or null before one lands */
-    @Nullable
-    Drawing drawing() {
-        return drawing;
-    }
-
-    /* A drawing that could not be replayed: dropped, and painted again */
-    void stale(Drawing old) {
-        if (drawing == old) drawing = null;
-    }
+    /* Its drawing for a portal that stands on a wall */
+    final WallRecording wall = new WallRecording(this);
 
     @Override
     public boolean wantsRecording() {
-        return onWall && !unrecordable;
+        return wall.wanted();
     }
 
     @Override
     public void recorded(CgPaintChunk drawn, float x, float y) {
-        if (drawn.kept()) {
-            drawing = new Drawing(drawn, x, y);
-            // Posted: asked from inside the paint, a repaint is cleared by the pass asking
-            UIDocument document = document();
-            if (drawn.stillChanging() && document != null) document.execute(this::repaint);
-            return;
-        }
-        CrystalGuiCore.LOGGER.warn("[cgui] an application is shown as a picture on a wall: its drawing cannot be kept ({})",
-                drawn.refusal());
-        unrecordable = true;
-        drawing = null;
-        repaint();
+        wall.recorded(drawn, x, y);
     }
 
     /* Its content's box while a screen shows it at its own size */

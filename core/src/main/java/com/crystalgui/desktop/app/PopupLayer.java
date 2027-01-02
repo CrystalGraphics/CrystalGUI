@@ -8,6 +8,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.api.canvas.CgPaintChunk;
 import com.crystalgui.render.Surface;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -228,6 +229,19 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     private static boolean sameBounds(@Nullable float[] a, @Nullable float[] b) {
         if (a == null || b == null) return a == b;
         return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3];
+    }
+
+    /* Its drawing for a portal that stands on a wall */
+    final WallRecording wall = new WallRecording(this);
+
+    @Override
+    public boolean wantsRecording() {
+        return wall.wanted();
+    }
+
+    @Override
+    public void recorded(CgPaintChunk drawn, float x, float y) {
+        wall.recorded(drawn, x, y);
     }
 
     @Override

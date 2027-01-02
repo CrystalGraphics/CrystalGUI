@@ -67,6 +67,7 @@ final class PopupPortal extends UIElement {
     /** One per popup with glass, under the picture. */
     private final List<Pane> panes = new ArrayList<>();
     private final Picture picture = new Picture();
+    private boolean standsOnWall;
 
     PopupPortal(AppDocument appDocument, PopupLayer layer) {
         super(NAME);
@@ -282,10 +283,15 @@ final class PopupPortal extends UIElement {
 
         @Override
         public void paintContent(CgUiPaintContext ctx, Box box) {
-            Surface drawn = PopupPortal.this.width > 0f ? layer.picture() : null;
+            if (PopupPortal.this.width <= 0f) return;
+            float s = units * appDocument.scale();   // the shell's scale
+            // On a wall the popups' drawing is replayed, as the window's is; once a wall's, always
+            standsOnWall |= ctx.direct();
+            if (layer.wall.onWall(standsOnWall)) appDocument.execute(layer::repaint);
+            if (standsOnWall && layer.wall.replay(ctx, appDocument, s, originX * s, originY * s)) return;
+            Surface drawn = layer.picture();
             if (drawn == null) return;
             // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
-            float s = units * appDocument.scale();   // the shell's scale
             drawn.drawPicture(ctx, drawn.pictureLeft() / s - originX, drawn.pictureTop() / s - originY,
                     drawn.pictureDeviceWidth() / s, drawn.pictureDeviceHeight() / s);
         }
