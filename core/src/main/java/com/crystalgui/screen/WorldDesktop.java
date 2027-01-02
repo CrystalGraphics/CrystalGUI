@@ -196,7 +196,7 @@ public final class WorldDesktop {
     public static void hold() {
         CgHostThread.CLIENT.run(() -> {
             if (CgPlacing.current() != null) return;
-            if (CgUiScreen.isOpen()) CgUiScreen.close();
+            if (CgUiScreen.isOpen()) CgUiScreen.closeNow();
             CgHostFrame screen = CgStageHost.frame(CgRenderStage.HUD);
             CgPlacement was = up && component != null ? component.placement() : null;
             CgPlacing.hold(CgPlacementSession.pick(CgPlacementRules.of(screen.width() / (float) screen.height()))
@@ -290,7 +290,7 @@ public final class WorldDesktop {
         };
         CgHostThread.CLIENT.run(() -> {
             if (CgPlacing.current() != null) return;
-            if (CgUiScreen.isOpen()) CgUiScreen.close();
+            if (CgUiScreen.isOpen()) CgUiScreen.closeNow();
             CgPlacing.hold(CgPlacementSession.pick(CgPlacementRules.of(width / height))
                     .width(held)
                     .target(at -> {

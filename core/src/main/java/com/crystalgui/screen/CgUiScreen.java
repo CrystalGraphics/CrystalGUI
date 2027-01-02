@@ -589,6 +589,14 @@ public final class CgUiScreen {
         if (!requestHide(() -> CgScreens.close(OWNER))) CgScreens.close(OWNER);
     }
 
+    /*
+     * Without playing off: for what hands the player the game to aim in, which a closing screen would hold the mouse
+     * from for half a second. Client thread.
+     */
+    static void closeNow() {
+        CgScreens.close(OWNER);
+    }
+
     /** Whether the desktop's screen is the one in front. */
     public static boolean isOpen() {
         return installed && oursInFront();
