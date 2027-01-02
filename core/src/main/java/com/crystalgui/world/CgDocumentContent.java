@@ -1,6 +1,7 @@
 package com.crystalgui.world;
 
 import com.crystalgraphics.input.CgPointerSource;
+import com.crystalgraphics.input.CgSurfaceMapping;
 import com.crystalgraphics.input.CgPick;
 import com.crystalgraphics.input.CgInputSurface;
 import com.crystalgraphics.platform.service.CgScreens;
@@ -11,7 +12,9 @@ import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgraphics.widget.CgWidgetContent;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.viewport.CgUiViewport;
+import com.crystalgui.viewport.InputSlot;
 
 import javax.annotation.Nullable;
 
@@ -96,7 +99,29 @@ public final class CgDocumentContent implements CgWidgetContent {
         return input;
     }
 
+    /* From the panel's drawn pixels into the page's; everything else happens there */
     private final CgInputSurface input = new CgInputSurface() {
+        @Override
+        public String describe() {
+            return "";
+        }
+
+        @Override
+        public void pick(float x, float y, CgPick out) {
+            CgSurfaceMapping toPage = content.pageMapping();
+            float[] at = new float[2];
+            toPage.in(x, y, at);
+            out.child(page, toPage);
+        }
+
+        @Override
+        public boolean focusable() {
+            return false;
+        }
+    };
+
+    /* The document, in its own pixels: an application shown in it (a window's portal, a popup) is a surface inside */
+    private final CgInputSurface page = new CgInputSurface() {
         @Override
         public String describe() {
             return "document";
@@ -104,12 +129,19 @@ public final class CgDocumentContent implements CgWidgetContent {
 
         @Override
         public void pick(float x, float y, CgPick out) {
+            Box hit = document.boxes().hitTest(x, y);
+            for (Box box = hit; box != null; box = box.host()) {
+                if (box.node() instanceof InputSlot slot && slot.inner() != null) {
+                    out.child(slot.inner(), slot.mapping(box));
+                    return;
+                }
+            }
             out.here();
         }
 
         @Override
         public void pointer(CgSystemInput.Mouse.Event event, CgPointerSource source) {
-            viewport.consumeMouseEvent(content.toPage(event));
+            viewport.consumeMouseEvent(event);
         }
 
         @Override
@@ -124,7 +156,7 @@ public final class CgDocumentContent implements CgWidgetContent {
 
         @Override
         public void carriedOver(Object payload, float x, float y) {
-            viewport.execute(() -> document.input().foreignDrag().move(payload, x * scale(), y * scale()));
+            viewport.execute(() -> document.input().foreignDrag().move(payload, x, y));
         }
 
         @Override
@@ -134,19 +166,15 @@ public final class CgDocumentContent implements CgWidgetContent {
 
         @Override
         public void carriedDrop(Object payload, float x, float y) {
-            viewport.execute(() -> document.input().foreignDrag().drop(x * scale(), y * scale()));
+            viewport.execute(() -> document.input().foreignDrag().drop(x, y));
         }
 
         @Override
         public boolean textInputArea(float[] out) {
             float[] area = viewport.readout(CgUiViewport.TEXT_INPUT_AREA);
             if (area == null) return false;
-            for (int i = 0; i < 4; i++) out[i] = area[i] / scale();
+            System.arraycopy(area, 0, out, 0, 4);
             return true;
-        }
-
-        private float scale() {
-            return content.toPageScale();
         }
 
         @Override

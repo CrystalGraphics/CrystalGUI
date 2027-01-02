@@ -21,8 +21,8 @@ import javax.annotation.Nullable;
  * ...                                                 // in CgWidgetContent.draw
  * page.sized(width, height, layoutWidth, backdrop);
  * return page.show(viewport, frame);
- * ...                                                 // in CgWidgetContent.mouse
- * return viewport.consumeMouseEvent(page.toPage(event));
+ * ...                                                 // in the surface the content's input() answers
+ * out.child(pageSurface, page.pageMapping());          // drawn pixels into the page's
  * }</pre>
  *
  * <ul>
@@ -74,11 +74,6 @@ public final class PanelContent implements CgUiViewport.Content {
         return new CgSystemInput.Mouse.Event(Math.round(event.x() / scale), Math.round(event.y() / scale),
                 Math.round(event.dx() / scale), Math.round(event.dy() / scale), event.button(), event.state(),
                 event.wheelDelta(), event.millis());
-    }
-
-    /** What a drawn pixel of the panel is in the page's. */
-    public float toPageScale() {
-        return 1f / scale;
     }
 
     /** From the panel's drawn pixels to the page's, following its size. */
