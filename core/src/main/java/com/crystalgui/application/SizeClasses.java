@@ -25,6 +25,7 @@ public final class SizeClasses {
     public static final String IN_WINDOW = "in-window";
     public static final String IN_SCREEN = "in-screen";
     public static final String IN_HUD = "in-hud";
+    public static final String IN_WORLD = "in-world";
     public static final String COMPACT = "compact";
 
     private SizeClasses() {
@@ -35,6 +36,7 @@ public final class SizeClasses {
         root.toggleClass(IN_WINDOW, presentation == Presentation.WINDOW);
         root.toggleClass(IN_SCREEN, presentation == Presentation.SCREEN);
         root.toggleClass(IN_HUD, presentation == Presentation.HUD);
+        root.toggleClass(IN_WORLD, presentation == Presentation.WORLD);
         if (compactBelow <= 0f || root.document() == null) return;
         root.document().scheduler().afterLayout(root, delta -> {
             UIElement client = root.parentElement();

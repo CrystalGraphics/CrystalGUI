@@ -1,5 +1,6 @@
 package com.crystalgui.application;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -681,6 +682,9 @@ public final class ApplicationKind {
         private final ApplicationKind kind;
         private Presentation as;
         @Nullable
+        private CgPlacement stands;
+        private int cssWidth;
+        @Nullable
         private Object at;
         /** Whether it is listed first, {@link ApplicationKind#run}. */
         private boolean lists;
@@ -695,6 +699,24 @@ public final class ApplicationKind {
         /** Where it shows. */
         public Opening as(Presentation presentation) {
             this.as = presentation;
+            return this;
+        }
+
+        /**
+         * On a panel standing in the world, laid out {@code cssWidth} CSS pixels wide, its height the panel's shape.
+         *
+         * <pre>{@code
+         * ShopSign.KIND.open().inWorld(new CgPlacement(x, y, z, 0, 0, 4, 2.25f), 960).show();
+         * }</pre>
+         *
+         * <ul>
+         *   <li>An application with no document thread of its own opens in a window instead.</li>
+         * </ul>
+         */
+        public Opening inWorld(CgPlacement placement, int cssWidth) {
+            this.as = Presentation.WORLD;
+            this.stands = Objects.requireNonNull(placement, "placement");
+            this.cssWidth = cssWidth;
             return this;
         }
 
@@ -740,6 +762,7 @@ public final class ApplicationKind {
         }
 
         private void openNow(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
+            if (stands != null && where == Presentation.WORLD) runtime.host().stands(kind, stands, cssWidth);
             if (lists) {
                 try {
                     runtime.applications().installRun(kind);

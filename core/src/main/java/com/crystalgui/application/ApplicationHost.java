@@ -1,5 +1,6 @@
 package com.crystalgui.application;
 
+import com.crystalgraphics.world.placement.CgPlacement;
 import java.util.List;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.Resource;
@@ -39,6 +40,10 @@ public interface ApplicationHost {
 
     /** Shows a running application in another host, its view moved and its state kept; activates it where it is. */
     void present(Application application, Presentation as);
+
+    /** Where the next of {@code kind} shown in the world stands, {@code cssWidth} wide. A host with no world ignores it. */
+    default void stands(ApplicationKind kind, CgPlacement placement, int cssWidth) {
+    }
 
     /** Brings {@code application} forward: shown if hidden, raised if behind, focused either way. */
     void activate(Application application);

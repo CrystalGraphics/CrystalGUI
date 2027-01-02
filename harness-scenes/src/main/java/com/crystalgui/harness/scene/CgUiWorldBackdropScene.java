@@ -8,6 +8,9 @@ import com.crystalgraphics.harness.scene.test.HarnessWorld;
 import com.crystalgraphics.render.scene.CgScene;
 import com.crystalgraphics.widget.CgWidgetComponent;
 import com.crystalgraphics.world.placement.CgPlacement;
+import com.crystalgui.app.cinema.CrystalCinema;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.ui.dom.UIDocument;
@@ -22,6 +25,7 @@ import com.crystalgui.world.CgDocumentContent;
  */
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
+    private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.harness.backdrop.shots");
     private static final float WIDE = 6, TALL = 3.4f;
     private static final int PX = 1024, PY = 580;
@@ -93,6 +97,15 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
     @Override
     public void render(HarnessContext ctx, FrameInfo frame) {
         frames++;
+        // An application beside the sign: Crystal Cinema on a panel of its own
+        if (APP && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (APP && frames == 40) {
+            CgUiScreen.close();
+            CrystalCinema.KIND.open().inWorld(new CgPlacement(0, 2.4, -1.5, 0, 0, 7, 3.94f), 960).show();
+            CgUiScreen.run(() -> CgUiScreen.desktop().applications().running(CrystalCinema.KIND)
+                    .forEach(app -> CgUiScreen.desktop().applicationHost().present(app, Presentation.WORLD)));
+        }
+        if (APP && frames == 400) ctx.getArtifactService().requestCapture("app");
         // One shot without the panel, to measure the backdrop against
         if (SHOTS && frames == 91) panel.at(stands.moved(0, -1000, 0));
         if (SHOTS && frames == 120) panel.at(stands);
@@ -124,6 +137,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
+        if (APP) return frames < 410;
         return !SHOTS || frames < 190;
     }
 

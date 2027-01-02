@@ -13,5 +13,7 @@ public enum Presentation {
     /** The whole game window, with no desktop. */
     SCREEN,
     /** Pinned over the game, taking no input. */
-    HUD
+    HUD,
+    /** On a panel standing in the world: {@code open().inWorld(placement)}. */
+    WORLD
 }

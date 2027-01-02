@@ -891,6 +891,10 @@ public final class CgUiScreen {
             public ApplicationFrame show(@Nullable Application application, ApplicationKind kind,
                                          @Nullable AppDocument document, UIElement content, Presentation as,
                                          Runnable quit, Consumer<Boolean> visible, Runnable evict) {
+                if (as == Presentation.WORLD) {
+                    return WorldFrame.show(application, kind, document, content,
+                            desktop.applicationHost().standingOf(kind), quit, visible);
+                }
                 return ApplicationScreen.show(application, kind, document, content, as, quit, visible, evict);
             }
 

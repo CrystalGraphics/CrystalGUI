@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import java.util.concurrent.ConcurrentHashMap;
+import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.job.reply.CgReply;
 import java.util.HashMap;
@@ -110,6 +112,22 @@ public final class DesktopApplicationHost implements ApplicationHost {
     /** A host that can let an application go without ending it, for another host to show it. */
     public interface Releasable {
         void release();
+    }
+
+    /** Where an application asked into the world is to stand. */
+    public record Standing(CgPlacement placement, int cssWidth) {}
+
+    private final Map<ApplicationKind, Standing> standing = new ConcurrentHashMap<>();
+
+    @Override
+    public void stands(ApplicationKind kind, CgPlacement placement, int cssWidth) {
+        standing.put(kind, new Standing(placement, cssWidth));
+    }
+
+    /** Where {@code kind} was last asked to stand, or null. */
+    @Nullable
+    public Standing standingOf(ApplicationKind kind) {
+        return standing.get(kind);
     }
 
     /** Installs what shows an application as a screen or on the HUD. */
@@ -233,6 +251,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
                       Runnable quit) {
         ApplicationKind kind = runtime.applications().kindOf(application);
         ApplicationFrame frame;
+        // In the world it is drawn from its own document; one without has nothing to show there
+        if (as == Presentation.WORLD && (own == null || standing.get(kind) == null)) as = Presentation.WINDOW;
         if (as == Presentation.WINDOW || screens == null) {
             AppContext opened = runtime.applications().contextOf(application);
             String key = kind.windowKey(opened == null ? List.of() : opened.launchedWith());
