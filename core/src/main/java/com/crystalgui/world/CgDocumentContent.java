@@ -1,5 +1,6 @@
 package com.crystalgui.world;
 
+import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.api.texture.CgTexture;
@@ -64,13 +65,20 @@ public final class CgDocumentContent implements CgWidgetContent {
     @Nullable
     public CgTexture draw(CgStageFrame frame, int width, int height, @Nullable CgTexture backdrop) {
         layOut(width);
+        giveBackWheel();
         return content.sized(width, height, layoutWidth, backdrop).show(viewport, frame);
     }
 
     @Override
     public boolean paint(CgStageFrame frame, CgCanvas canvas, int width, int height) {
         layOut(width);
+        giveBackWheel();
         return content.sized(width, height, layoutWidth, null).paintOnto(viewport, frame, canvas);
+    }
+
+    /* A scroll nothing on the page used is the game's */
+    private void giveBackWheel() {
+        for (float notches; !Float.isNaN(notches = viewport.pollUnhandledWheel()); ) CgScreens.giveBackWheel(notches);
     }
 
     private void layOut(int width) {
