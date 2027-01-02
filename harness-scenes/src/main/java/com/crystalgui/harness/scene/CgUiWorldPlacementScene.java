@@ -57,7 +57,7 @@ import javax.annotation.Nullable;
  *
  * Click places, right-click or Escape puts it away, scroll sizes it, Alt and scroll pushes it out or pulls it in, Alt
  * stops snapping, R turns it. Empty-handed: N takes a new one, a click on a screen lifts it, U takes the last back
- * down. The feel numbers are read from {@code placement-feel.properties} in the run's folder whenever it changes.
+ * down. The feel numbers are read from {@code harness-output/cgui-world-placement/feel.properties} whenever it changes.
  *
  * <p>{@code -Dcrystalgui.harness.placement.shots=true} looks at a wall, the floor, the pillar and open air by itself,
  * photographs each and exits.</p>
@@ -65,7 +65,7 @@ import javax.annotation.Nullable;
 public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInputListener {
 
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.harness.placement.shots");
-    private static final Path FEEL = Paths.get("placement-feel.properties");
+    private static final Path FEEL = Paths.get("harness-output", "cgui-world-placement", "feel.properties");
 
     /* Each is x0, y0, z0, x1, y1, z1 in blocks, the upper bound excluded */
     private static final int[][] ROOM = {
@@ -83,6 +83,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
     private final CgCollisionWorld world = CgCollisionWorld.of(new Blocks(), CgEntityQuery.NONE);
 
     private CgPlacementSession session;
+    private CgInputStage.Registration emptyHanded;
     private CgPlacementControls controls;
     private CgPlacementGhost ghost;
     private Screen lifted;
@@ -140,7 +141,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
             }
         }
         readFeel();
-        CgInputStage.WORLD.register(10, this);
+        emptyHanded = CgInputStage.WORLD.register(10, this);
         pickUp(null);
     }
 
@@ -262,6 +263,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
     private void readFeel() {
         try {
             if (!Files.exists(FEEL)) {
+                Files.createDirectories(FEEL.getParent());
                 try (Writer out = Files.newBufferedWriter(FEEL)) {
                     out.write("# Read again whenever saved. Blocks and degrees.\n"
                             + "snap=0.2\nrelease=0.2\nturnStep=15\nturnSnap=4\nairDistance=5\nlift=0.03\nease=20\nsizeStep=1.08\n");
@@ -343,6 +345,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
     @Override
     public void dispose() {
         if (controls != null) controls.close();
+        if (emptyHanded != null) emptyHanded.close();
     }
 
     /* The room as a world to trace: its boxes, and the ground under it */
