@@ -968,7 +968,9 @@ final class CinemaView extends UIElement {
         // A watch party's screen is already in the world
         toWorld.setDisplayed(party == null && playback.current() != null);
         // On a server, which may be the game's own: the screen is everybody's, and saved
-        share.setDisplayed(party == null && playback.current() != null && CgNetwork.client() != null);
+        // Only where the server would take it: nothing is picked up to be refused where it is put down
+        share.setDisplayed(party == null && playback.current() != null && CgNetwork.client() != null
+                && CgScreenRequests.PLACE.granted());
         upNext.setText(next.isEmpty() ? "Up next" : "Up next · " + next.size());
         screensHead.setDisplayed(several || !own.isEmpty() || !shared.isEmpty());
         screens.setDisplayed(several || !own.isEmpty() || !shared.isEmpty());
@@ -1010,9 +1012,11 @@ final class CinemaView extends UIElement {
         row.append(button("Shared · " + called(view), "cinema-row", () -> {
                     party = view;
                     remote = controls(view);
-                }),
-                button("Move", "cinema-quiet", () -> tell(() -> CinemaScreens.move(view))),
-                button("Take down", "cinema-quiet",
+                }));
+        if (CgScreenRequests.PLACE.granted()) {
+            row.append(button("Move", "cinema-quiet", () -> tell(() -> CinemaScreens.move(view))));
+        }
+        row.append(button("Take down", "cinema-quiet",
                         () -> tell(() -> CgScreenRequests.SCREENS.remove(view.object().id()))));
         return row;
     }
