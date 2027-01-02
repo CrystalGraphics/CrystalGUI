@@ -217,12 +217,6 @@ window:state(page-glass) {
     font-size: var(--font-size-caption);
 }
 
-/* An application on a panel in the world has no window to stand on: this is its ground */
-.world-panel {
-    border-radius: var(--window-radius);
-    background: var(--window-bg);
-}
-
 /* ── Its buttons ───────────────────────────────────────────────────────────────────────────────────────── */
 
 .window-controls {

@@ -1,6 +1,5 @@
 package com.crystalgui.screen;
 
-import com.crystalgui.widget.text.UIText;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.widget.CgWidgetContent;
 import com.crystalgraphics.render.stage.CgStageFrame;
@@ -43,6 +42,8 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     @Nullable
     private CgWidgetComponent component;
     private volatile boolean closed, hidden, following, held;
+
+    private static final int MOST_PIXELS = 2560;
 
     private static final AtomicInteger UP = new AtomicInteger();
 
@@ -88,7 +89,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         CgHostThread.RENDER.run(() -> {
             if (frame.closed) return;
             frame.component = CgWidgetComponent.world(frame.new Panel(kind, stands.cssWidth()),
-                    stands.placement()).pixels(stands.cssWidth()).backdrop(true).interactive(8);
+                    stands.placement()).pixels(Math.min(MOST_PIXELS, stands.cssWidth() * 2)).backdrop(true).interactive(8);
             // The application's own document is where its widgets are, not the panel's
             document.document().soundsAt(stands.placement());
         });
@@ -148,22 +149,27 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         UiThemeManager themes = UiThemeManager.getInstance();
         themes.installInto(panel.styles());
         themes.followUserSettings();
-        UIElement layer = new UIElement();
-        layer.addClass(WindowFrame.applicationClass(kind.id()));
-        layer.addClass("world-panel");
-        layer.layout(layout -> layout.widthPercent(100).heightPercent(100));
-        document.keepThemed(layer);
+        // The window it has on the desktop, standing alone: its caption, corners and glass are the theme's
+        WindowFrame window = new WindowFrame(kind.displayName());
+        if (kind.icon() != null) window.setIcon(kind.icon());
+        window.setApplication(kind);
+        window.setTheme(kind.theme());
+        window.addClass(WindowFrame.applicationClass(kind.id()));
+        window.setActive(true);
+        window.minimizeButton().setDisplayed(false);
+        window.maximizeButton().setDisplayed(false);
+        window.layout(layout -> layout.widthPercent(100).heightPercent(100));
         // THE HOST'S MARK on a server's application: on a wall it could otherwise pose as anything
         String server = kind.fromServer();
+        if (server != null) window.markFromServer(server);
         UIElement portal = document.portalTo(client);
         portal.layout(layout -> layout.widthPercent(100).heightPercent(100));
-        layer.append(portal);
-        if (server != null) {
-            UIText mark = new UIText(server);
-            mark.addClass(WindowFrame.SERVER_MARK_CLASS);
-            layer.append(mark);
-        }
-        panel.append(layer);
+        window.content().append(portal);
+        window.onDestroyed.connect(() -> {
+            if (!closed) quit.run();
+        });
+        document.keepThemed(window);
+        panel.append(window);
         document.showPopupsIn(panel);
     }
 

@@ -1,5 +1,7 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.desktop.window.ScreenFrame;
 import com.crystalgui.desktop.window.WindowRegistry;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -47,6 +49,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     static final String APP_SCREEN_CLASS = "app-screen";
     /** The strip at its top edge: the content's caption actions, and the switch back to a window. */
     static final String BAR_CLASS = "app-screen-bar";
+    static final String FILLING_CLASS = "app-screen-filling";
     static final String TO_WINDOW_CLASS = "app-screen-to-window";
 
     @Nullable
@@ -62,6 +65,9 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     /** Hidden, it counts against the desktop's one cap of hidden things; past it, evicted. */
     private final WindowRegistry.Retained retained;
     private final UIElement layer = new UIElement();
+    @Nullable
+    private ScreenFrame frame;
+    private volatile float[] measured;
     /** Its close is a destroy: {@code close()} or {@code release()}, not the player's close of a kept screen. */
     private boolean destroying;
     /** On the HUD, toggled off. */
@@ -201,6 +207,12 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         WindowChrome chrome = document == null ? WindowChrome.of(content) : document.ask(() -> WindowChrome.of(content));
         UIElement actions = chrome == null ? null
                 : document == null ? chrome.captionActions() : document.ask(chrome::captionActions);
+        // Its window, behind what it shows; not over the HUD, where an application is a bare overlay
+        if (presentation != Presentation.HUD && application != null && document != null && kind.screen().isFramed()) {
+            frame = new ScreenFrame(kind.displayName(), kind.icon(), this::hide);
+            if (kind.screen().filling()) layer.addClass(FILLING_CLASS);
+            layer.append(frame.backing());
+        }
         if (document == null) {
             layer.append(content);
         } else {
@@ -217,6 +229,20 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             });
         }
         if (presentation == Presentation.HUD || application == null) return;
+        Button toWindow = new Button("");
+        toWindow.addClass(WindowChrome.CAPTION_ACTION_CLASS);
+        toWindow.addClass(TO_WINDOW_CLASS);
+        toWindow.attachListener(() -> desktop.applicationHost().present(application, Presentation.WINDOW));
+        Tooltip.attach(toWindow, "Show in a window").addClass(Tooltip.WAIT_CLASS);
+        if (frame != null) {
+            if (kind.fromServer() != null) frame.markFromServer(kind.fromServer());
+            if (actionsClient != null) frame.addChrome(document.portalTo(actionsClient).beside(portal));
+            else if (actions != null) frame.addChrome(actions);
+            frame.addButton(toWindow);
+            layer.append(frame.caption());
+            layer.onConnected(() -> layer.document().scheduler().every(layer, seconds -> placeFrame()));
+            return;
+        }
         UIElement bar = new UIElement();
         bar.addClass(BAR_CLASS);
         bar.setState(WindowFrame.ADOPTED_CHROME_STATE, true);
@@ -229,13 +255,34 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         }
         if (actionsClient != null) bar.append(document.portalTo(actionsClient).beside(portal));
         else if (actions != null) bar.append(actions);
-        Button toWindow = new Button("");
-        toWindow.addClass(WindowChrome.CAPTION_ACTION_CLASS);
-        toWindow.addClass(TO_WINDOW_CLASS);
-        toWindow.attachListener(() -> desktop.applicationHost().present(application, Presentation.WINDOW));
-        Tooltip.attach(toWindow, "Show in a window").addClass(Tooltip.WAIT_CLASS);
         bar.append(toWindow);
         layer.append(bar);
+    }
+
+    /* Each frame on the shell's thread: the window round the content, wherever the content is */
+    private void placeFrame() {
+        Box slot = portal == null ? null : portal.box();
+        if (slot == null || ended) return;
+        if (kind.screen().filling()) {
+            frame.around(slot.x(), slot.y(), slot.width(), slot.height());
+            return;
+        }
+        // Its content's own box is the application's thread's to read: this frame shows the last answer
+        float shell = slot.zoom();
+        document.execute(() -> {
+            UIElement centre = client.content();
+            Box shown = centre.children().isEmpty() ? null : centre.children().get(0).box();
+            if (shown != null) {
+                float scale = shown.zoom() / shell;
+                measured = new float[]{shown.worldX() * scale, shown.worldY() * scale,
+                        shown.width() * scale, shown.height() * scale};
+            }
+        });
+        float[] at = measured;
+        if (at == null) return;
+        // Content that takes the whole page leaves its window nowhere to show: it is inset, as a filling one is
+        if (at[2] >= slot.width() - 0.5f || at[3] >= slot.height() - 0.5f) layer.addClass(FILLING_CLASS);
+        frame.around(slot.x() + at[0], slot.y() + at[1], at[2], at[3]);
     }
 
     private static UIElement centred(UIElement content) {

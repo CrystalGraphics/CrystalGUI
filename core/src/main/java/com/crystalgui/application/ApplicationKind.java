@@ -1550,6 +1550,7 @@ public final class ApplicationKind {
         private boolean neverTimesOut;
         private Background background = Background.DIM;
         private boolean fills;
+        private boolean frameless;
         private boolean gameScale;
         private float designWidth, designHeight;
         private int[] closeKeys = new int[0];
@@ -1634,6 +1635,23 @@ public final class ApplicationKind {
         public Screen fills() {
             this.fills = true;
             return this;
+        }
+
+        /**
+         * Shows the content with no window frame round it, for a screen that draws its own: a radial menu, a
+         * full-screen game interface.
+         *
+         * <pre>{@code
+         * .screen(s -> s.frameless())
+         * }</pre>
+         */
+        public Screen frameless() {
+            this.frameless = true;
+            return this;
+        }
+
+        public boolean isFramed() {
+            return !frameless;
         }
 
         /** Keys that close it while no text field has focus, beside Escape: {@code CgKeyCodes.KEY_E} for an inventory. */

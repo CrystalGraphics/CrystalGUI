@@ -3,6 +3,8 @@
  *   .game-screen                    any screen
  *   .app-screen                     an app's: .app-screen-dim or .app-screen-blur over the game
  *     clientportal                  its page
+ *     window.screen-frame           the theme's window behind it, .screen-frame-caption over it (window.css)
+ *   .app-screen-filling             one that fills: inset, so its window shows round it
  *     .app-screen-bar               its buttons, in the top right corner
  *       .app-screen-to-window
  *   .screen-fault-host              what it shows if the app stops working
@@ -23,8 +25,16 @@
 }
 
 .app-screen > clientportal {
+    /* Positioned, so it draws over its window, which is before it */
+    position: relative;
     width: 100%;
     height: 100%;
+}
+
+/* Room about a filling screen's page for its window's corners and caption */
+.app-screen-filling {
+    box-sizing: border-box;
+    padding: 48px 24px 24px;
 }
 
 .app-screen-dim {

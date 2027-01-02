@@ -37,6 +37,10 @@ import com.crystalgui.world.CgDocumentContent;
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
+    private static final boolean DROP = Boolean.getBoolean("crystalgui.harness.backdrop.drop");
+    /* Where the drag presses and releases, x,y;x,y in window pixels */
+    private static final String PATH = System.getProperty("crystalgui.harness.backdrop.dropPath", "640,120;640,640");
+    private static final boolean SCREEN = Boolean.getBoolean("crystalgui.harness.backdrop.screen");
     private static final boolean CARRY = Boolean.getBoolean("crystalgui.harness.backdrop.carry");
     private static final boolean PUT = Boolean.getBoolean("crystalgui.harness.backdrop.put");
     private static final boolean FOCUS = Boolean.getBoolean("crystalgui.harness.backdrop.focus");
@@ -221,6 +225,17 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             camera.setYaw(90);
         }
         if (CARRY && frames == 780) ctx.getArtifactService().requestCapture("followed");
+        // A window dragged by its caption onto the drop pill
+        if (DROP && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (DROP && frames > 400 && frames <= 490) drag(ctx);
+        if (DROP && frames == 480) ctx.getArtifactService().requestCapture("drop");
+        if (DROP && frames == 600) ctx.getArtifactService().requestCapture("dropped");
+        // An application as a game screen, its window about it
+        if (SCREEN && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (SCREEN && frames == 420) CgUiScreen.run(() -> CgUiScreen.desktop().applications()
+                .running(CrystalCinema.KIND).forEach(app -> CgUiScreen.desktop().applicationHost()
+                        .present(app, Presentation.SCREEN)));
+        if (SCREEN && frames == 700) ctx.getArtifactService().requestCapture("screen");
         // The desktop with an application open, closed, then on a panel of its own
         if (DESKTOP && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
         if (DESKTOP && frames == 60) {
@@ -278,6 +293,8 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
+        if (SCREEN) return frames < 710;
+        if (DROP) return frames < 610;
         if (PUT) return frames < (CARRY ? 790 : 250);
         if (FOCUS) return frames < 170;
         if (DESKTOP) return frames < 310;
@@ -290,5 +307,16 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
     @Override
     public void dispose() {
         if (panel != null) panel.remove();
+    }
+
+    /* Pressed at 401, moved to the end by 460, held for a picture, released at 490 */
+    private void drag(HarnessContext ctx) {
+        String[] ends = PATH.split(";");
+        String[] a = ends[0].split(","), b = ends[1].split(",");
+        float t = Math.min(1, Math.max(0, (frames - 405) / 55f));
+        int x = Math.round(Integer.parseInt(a[0]) + t * (Integer.parseInt(b[0]) - Integer.parseInt(a[0])));
+        int y = Math.round(Integer.parseInt(a[1]) + t * (Integer.parseInt(b[1]) - Integer.parseInt(a[1])));
+        int button = frames == 401 || frames == 490 ? 0 : -1;
+        CgUiScreen.hostPointer(CgUiScreen.document(), x, y, button, frames == 401);
     }
 }
