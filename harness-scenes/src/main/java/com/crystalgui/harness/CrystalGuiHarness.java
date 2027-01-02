@@ -14,6 +14,7 @@ import com.crystalgui.harness.scene.CgUiExitAnimationScene;
 import com.crystalgui.harness.scene.CgUiSequenceHudScene;
 import com.crystalgui.harness.scene.CgUiWatchPartyScene;
 import com.crystalgui.harness.scene.CgUiWorldPlacementScene;
+import com.crystalgui.harness.scene.CgUiWorldInputScene;
 import com.crystalgui.harness.scene.CgUiWorldBackdropScene;
 import com.crystalgui.harness.scene.CgUiSpringInterruptionScene;
 import com.crystalgui.harness.scene.CgUiSvgCostScene;
@@ -213,6 +214,17 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(true)
                 .build(),
             () -> new CgUiWorldPlacementScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-world-input")
+                .description("Scripted input on a panel in the world: drag off it, right-click, free mouse, Escape. Ends itself")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(true)
+                .build(),
+            () -> new CgUiWorldInputScene()
         );
 
         reg.register(
