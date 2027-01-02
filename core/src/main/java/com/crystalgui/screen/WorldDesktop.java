@@ -216,11 +216,23 @@ public final class WorldDesktop {
         Application app = placeable(kind);
         if (app == null) return;
         Desktop desktop = CgUiScreen.desktop();
-        // Its window's own size, caption and all, so the panel is the window as it is
-        WindowFrame window = DesktopApplicationHost.windowOf(app);
-        Box box = window == null ? null : window.box();
-        if (box == null || !(box.width() > 0 && box.height() > 0)) return;
-        float width = box.width(), height = box.height();
+        // Already on a wall it keeps its shape and size there; else its window's own, caption and all
+        WorldFrame standing = panelOf(kind);
+        float width, height, blocks = APP_WIDTH;
+        if (standing != null) {
+            CgPlacement at = standing.standing().placement();
+            width = standing.standing().cssWidth();
+            height = width * at.height() / at.width();
+            blocks = at.width();
+        } else {
+            WindowFrame window = DesktopApplicationHost.windowOf(app);
+            Box box = window == null ? null : window.box();
+            if (box == null || !(box.width() > 0 && box.height() > 0)) return;
+            width = box.width();
+            height = box.height();
+        }
+        float held = blocks;
+        boolean fromDesktop = standing == null;
         CgPlaced placed = new CgPlaced() {
             @Override
             public void move(CgPlacement to) {
@@ -239,13 +251,13 @@ public final class WorldDesktop {
             if (CgPlacing.current() != null) return;
             if (CgUiScreen.isOpen()) CgUiScreen.close();
             CgPlacing.hold(CgPlacementSession.pick(CgPlacementRules.of(width / height))
-                    .width(APP_WIDTH)
+                    .width(held)
                     .target(at -> {
                         placed.move(at);
                         return CgReply.of(placed);
                     })
                     .onEnd(session -> {
-                        if (session.state() != CgPlacementSession.State.PLACED) CgUiScreen.open();
+                        if (fromDesktop && session.state() != CgPlacementSession.State.PLACED) CgUiScreen.open();
                     }), (canvas, w, h) -> canvas.box(0, 0, w, h).fill(0xB0101820).draw());
         });
     }

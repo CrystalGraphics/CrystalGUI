@@ -252,6 +252,9 @@ window:state(page-glass) {
 }
 
 .window-settings { overlay: icon("crystalgui:actions/settings"); }
+.panel-move { overlay: icon("crystalgui:actions/move-right"); }
+.panel-follow { overlay: icon("crystalgui:actions/pin"); }
+.panel-to-window { overlay: icon("crystalgui:window/restore"); }
 .window-minimize { overlay: icon("crystalgui:window/minimize"); }
 
 .window-maximize {

@@ -1,5 +1,8 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.widget.overlay.Tooltip;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.widget.CgWidgetContent;
 import com.crystalgraphics.render.stage.CgStageFrame;
@@ -38,6 +41,10 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     private final Runnable quit;
     private final Consumer<Boolean> visible;
     private final ClientRoot client;
+    @Nullable
+    private Application application;
+    /* Where it was asked to stand, and the width it is laid out at */
+    private DesktopApplicationHost.Standing stands;
     /* Render thread */
     @Nullable
     private CgWidgetComponent component;
@@ -84,6 +91,8 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         Objects.requireNonNull(stands, "and a place to stand");
         ClientRoot client = document.ask(() -> document.openClient(content));
         WorldFrame frame = new WorldFrame(document, client, quit, visible);
+        frame.application = application;
+        frame.stands = stands;
         UP.incrementAndGet();
         // The panel's tree is the render thread's, which frames it: nothing of it is made on the shell's
         CgHostThread.RENDER.run(() -> {
@@ -159,6 +168,23 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         window.minimizeButton().setDisplayed(false);
         window.maximizeButton().setDisplayed(false);
         window.layout(layout -> layout.widthPercent(100).heightPercent(100));
+        if (application != null) {
+            // Its own controls, so it is managed where it stands
+            Button move = action("panel-move", "Move", () -> CgUiScreen.execute(() -> WorldDesktop.holdApp(kind)));
+            Button follow = action("panel-follow", "Follow me", () -> {
+            });
+            follow.attachListener(() -> {
+                carry(!following, false);
+                follow.setState("on", following);
+            });
+            Button toWindow = action("panel-to-window", "Show in a window", () -> CgUiScreen.execute(() -> {
+                CgUiScreen.desktop().applicationHost().present(application, Presentation.WINDOW);
+                CgUiScreen.open();
+            }));
+            window.controls().insertAt(0, toWindow);
+            window.controls().insertAt(0, follow);
+            window.controls().insertAt(0, move);
+        }
         // THE HOST'S MARK on a server's application: on a wall it could otherwise pose as anything
         String server = kind.fromServer();
         if (server != null) window.markFromServer(server);
@@ -171,6 +197,19 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         document.keepThemed(window);
         panel.append(window);
         document.showPopupsIn(panel);
+    }
+
+    private static Button action(String style, String tip, Runnable pressed) {
+        Button button = new Button("");
+        button.addClass(WindowChrome.CAPTION_ACTION_CLASS);
+        button.addClass(style);
+        button.attachListener(pressed);
+        Tooltip.attach(button, tip).addClass(Tooltip.WAIT_CLASS);
+        return button;
+    }
+
+    DesktopApplicationHost.Standing standing() {
+        return stands;
     }
 
     @Override
