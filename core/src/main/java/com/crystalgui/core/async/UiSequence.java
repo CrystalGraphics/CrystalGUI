@@ -260,6 +260,42 @@ public final class UiSequence implements Executor {
         return true;
     }
 
+    /**
+     * Runs {@code task} on the calling thread as this sequence only if no turn is running, waiting no longer than
+     * {@code timeoutNanos} for one: answers whether it ran. What was posted stays queued, so a caller that must not be
+     * held up runs none of it. For reading the tree, such as painting it.
+     *
+     * <pre>{@code
+     * if (!sequence.tryNow(() -> paint(document), 2_000_000L)) showLastPicture();
+     * }</pre>
+     */
+    public boolean tryNow(Runnable task, long timeoutNanos) {
+        if (isCurrent()) {
+            task.run();
+            return true;
+        }
+        if (closed || abandoned) return false;
+        long started = System.nanoTime();
+        while (!scheduled.compareAndSet(false, true)) {
+            if (abandoned || System.nanoTime() - started >= timeoutNanos) return false;
+            Runnable serving = HOST_WAIT;
+            if (serving != null && Thread.currentThread() == HOST_THREAD) serving.run();
+            LockSupport.parkNanos(20_000L);
+        }
+        UiSequence outer = CURRENT.get();
+        CURRENT.set(this);
+        running = Thread.currentThread();
+        try {
+            task.run();
+        } finally {
+            running = null;
+            CURRENT.set(outer);
+            scheduled.set(false);
+            if (!tasks.isEmpty() && !closed) schedule();
+        }
+        return true;
+    }
+
     /** The thread running this sequence's work at this moment, or null when it is idle: what a hang report names. */
     @Nullable
     public Thread runningThread() {

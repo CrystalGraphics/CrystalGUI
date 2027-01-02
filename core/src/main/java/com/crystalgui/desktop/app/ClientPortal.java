@@ -155,6 +155,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private ClientPortal page;
     /** Where its client was put from that page's corner, in device pixels. */
     private float clientX, clientY;
+    /* How long the render thread waits for an application before showing its picture */
+    private static final long PATIENCE_NANOS = 2_000_000L;
     private final Vector2f place = new Vector2f();
 
     /**
@@ -455,11 +457,9 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             appDocument.sized(this, width, height);
             appDocument.execute(() -> client.setClientSize(width, height, barAt1, zoom));
         }
-        // Onto a canvas that stands in the world, its document paints there itself: a picture would be soft
-        if (ctx != null && ctx.direct()) {
-            paintClient(ctx, s);
-            return;
-        }
+        // Onto a canvas that stands in the world, its document paints there itself: a picture would be soft. A busy
+        // application's picture is shown instead, so the game is never held up
+        if (ctx != null && ctx.direct() && paintClient(ctx, s)) return;
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
         // Within a pixel and a half: the picture's size is a whole number of pixels
@@ -503,10 +503,10 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     }
 
     /* The client's boxes, at this slot: its document's device pixels, this one's s of them to a unit */
-    private void paintClient(CgUiPaintContext ctx, float s) {
-        appDocument.ask(() -> {
+    private boolean paintClient(CgUiPaintContext ctx, float s) {
+        return appDocument.readNow(() -> {
             Box page = client.box();
-            if (page == null) return null;
+            if (page == null) return;
             CgCanvas canvas = ctx.canvas();
             canvas.save();
             canvas.scale(1f / s, 1f / s);
@@ -514,8 +514,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             canvas.translate(-at.m30(), -at.m31());
             BoxPainter.paintSubtree(page, ctx);
             canvas.restore();
-            return null;
-        });
+        }, PATIENCE_NANOS);
     }
 
     /** The page's glass that reads past this window's, under its picture. */

@@ -103,6 +103,11 @@ final class ApplicationDocuments implements AppDocuments {
         }
 
         @Override
+        public boolean readNow(Runnable work, long timeoutNanos) {
+            return viewport.readNow(work, timeoutNanos);
+        }
+
+        @Override
         public void abort() {
             viewport.abort();
         }

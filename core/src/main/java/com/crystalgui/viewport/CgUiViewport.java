@@ -473,6 +473,17 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     }
 
     /**
+     * Runs {@code work}, which only reads the document, on the calling thread, waiting no longer than
+     * {@code timeoutNanos} for a document busy on its own thread: false, having run nothing, then. Render thread.
+     */
+    public boolean readNow(Runnable work, long timeoutNanos) {
+        UiSequence sequence = thread.sequence();
+        if (sequence != null) return sequence.tryNow(work, timeoutNanos);
+        work.run();
+        return true;
+    }
+
+    /**
      * The thread running this document's work now, or null when it is idle or runs on the host's thread: what a hang
      * report takes the stack of. Any thread.
      */
