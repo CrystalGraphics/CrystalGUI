@@ -16,7 +16,7 @@
  *       .cinema-now              .cinema-title over .cinema-byline (.cinema-site-icon, .cinema-who of .cinema-by,
  *                               .cinema-side-toggle)
  *     .cinema-side               one panel: .cinema-heading (.cinema-count), .cinema-empty, .cinema-panel-head
- *                               (-title, -about), .cinema-list (:state(arriving)) of .cinema-row (:state(shown))
+ *                               (-title, -about), .cinema-list (:state(arriving)) of .cinema-row (:state(shown)), .cinema-own rows of the viewer's screens
  *                               and .cinema-item (:state(shown) playing; -marker, .cinema-thumb of .cinema-picture and
  *                               .cinema-length, -words of -name, -from), .cinema-pick where a press plays it and a
  *                               drag moves it, .cinema-queued in Up next; :state(held) in the hand
@@ -486,6 +486,21 @@ linkcard.cinema-waiting {
     flex-shrink: 0;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 4px 8px;
+}
+
+/* One of the viewer's own screens in the world: its name, then what to do with it */
+.cinema-own {
+    display: flex;
+    flex-shrink: 0;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.cinema-own .cinema-row {
+    width: 0;
+    flex-grow: 1;
 }
 
 .cinema-row {

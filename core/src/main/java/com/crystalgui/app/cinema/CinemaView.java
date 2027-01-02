@@ -4,6 +4,7 @@ import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.media.CgMedia;
+import com.crystalgraphics.media.CgWorldScreen;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaRef;
 import com.crystalgraphics.media.CgMediaResolvers;
@@ -951,6 +952,8 @@ final class CinemaView extends UIElement {
         StringBuilder shows = new StringBuilder().append(System.identityHashCode(party)).append(thumbs).append(next)
                 .append(up).append(sideVersion);
         for (CgPartyView view : all) shows.append('|').append(System.identityHashCode(view)).append(called(view));
+        List<CgWorldScreen> own = CgWorldScreen.all();
+        for (CgWorldScreen screen : own) shows.append('|').append(System.identityHashCode(screen));
         if (shows.toString().equals(sideShows)) return;
         sideShows = shows.toString();
 
@@ -958,10 +961,11 @@ final class CinemaView extends UIElement {
         // A watch party's screen is already in the world
         toWorld.setDisplayed(party == null && playback.current() != null);
         upNext.setText(next.isEmpty() ? "Up next" : "Up next · " + next.size());
-        screensHead.setDisplayed(several);
-        screens.setDisplayed(several);
+        screensHead.setDisplayed(several || !own.isEmpty());
+        screens.setDisplayed(several || !own.isEmpty());
         screens.removeAll();
-        for (int i = 0; i < all.size(); i++) {
+        for (int i = 0; i < own.size(); i++) screens.append(ownScreen(own.get(i), i));
+        for (int i = 0; several && i < all.size(); i++) {
             CgPartyView view = all.get(i);
             Button row = button("Screen " + (i + 1) + " · " + called(view), "cinema-row", () -> {
                 party = view;
@@ -975,6 +979,15 @@ final class CinemaView extends UIElement {
         drawQueue(next, thumbs);
         queueEmpty.setDisplayed(next.isEmpty());
         drawMore(up);
+    }
+
+    /* One of the viewer's own: press to find it in the world, move it or take it down */
+    private UIElement ownScreen(CgWorldScreen screen, int index) {
+        UIElement row = part("cinema-own");
+        row.append(button("Your screen " + (index + 1), "cinema-row", () -> tell(screen::highlight)),
+                button("Move", "cinema-quiet", () -> tell(() -> CinemaScreens.move(screen))),
+                button("Take down", "cinema-quiet", () -> tell(screen::remove)));
+        return row;
     }
 
     /* The link's own playlist; for one with none, what was watched */

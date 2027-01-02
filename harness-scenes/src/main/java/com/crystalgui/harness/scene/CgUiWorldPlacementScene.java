@@ -307,6 +307,14 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
     /* The app, its button, and the screen it hangs */
     private void appShots(HarnessContext ctx) {
         if (frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (frames == 40) CgUiScreen.run(() -> {
+            for (Application app : CgUiScreen.desktop().applications().running(CrystalCinema.KIND)) {
+                var frame = DesktopApplicationHost.mainOf(app).frame();
+                System.out.println("[placement] window " + frame.box());
+                frame.moveTo(8, 8).resizeTo(1000, 560);
+            }
+        });
+        if (frames == 110) ctx.getArtifactService().requestCapture("app-open");
         if (!asked && frames > 60 && frames % 60 == 0) {
             CgUiScreen.run(() -> {
                 for (Application app : CgUiScreen.desktop().applications().running(CrystalCinema.KIND)) {
@@ -333,7 +341,12 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
             CgPlacing.current().session().confirm();
             hung = frames;
         }
-        if (hung > 0 && frames == hung + 300) ctx.getArtifactService().requestCapture("app-hung");
+        if (hung > 0 && frames == hung + 300) {
+            ctx.getArtifactService().requestCapture("app-hung");
+            ctx.getUi().open(CrystalCinema.KIND);
+        }
+        // The app again, its screen now listed
+        if (hung > 0 && frames == hung + 500) ctx.getArtifactService().requestCapture("app-listed");
         if (frames % 300 == 0) System.out.println("[placement] frame " + frames + " pressed " + pressed + " hung "
                 + hung + " screens " + CgWorldScreen.all().size());
     }
@@ -367,7 +380,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
 
     @Override
     public boolean isRunning() {
-        if (APP_SHOTS) return (hung == 0 || frames < hung + 310) && frames < 3000;
+        if (APP_SHOTS) return (hung == 0 || frames < hung + 510) && frames < 3000;
         return !SHOTS || frames < 380;
     }
 

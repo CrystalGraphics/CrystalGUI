@@ -23,6 +23,29 @@ final class CinemaScreens {
     private CinemaScreens() {
     }
 
+    /* Carried again from where it is; put away, it stays there */
+    static void move(CgWorldScreen screen) {
+        if (CgPlacing.current() != null) return;
+        Preview preview = new Preview(CinemaPlayback.SHARED);
+        screen.visible(false);
+        CgUiScreen.close();
+        CgPlacing.hold(CgPlacementSession.pick(RULES)
+                .width(screen.placement().width())
+                .from(screen.placement())
+                .neighbours(() -> CgWorldScreen.all().stream().filter(other -> other != screen)
+                        .map(CgWorldScreen::placement).toList())
+                .target(to -> {
+                    screen.move(to);
+                    return CgReply.of(screen);
+                })
+                .onEnd(session -> {
+                    preview.close();
+                    screen.visible(true);
+                    if (session.state() == CgPlacementSession.State.PLACED) lastWidth = screen.placement().width();
+                    else CgUiScreen.open();
+                }), preview::paint).live();
+    }
+
     static void hang(CinemaPlayback playback) {
         if (CgPlacing.current() != null) return;
         // Held from the moment it is picked up: the window may close while it is carried
