@@ -339,7 +339,8 @@ public final class CgUiPaintContext {
      * }</pre>
      */
     public boolean replay(CgPaintChunk kept) {
-        return segments.replay(canvas(), kept);
+        // Without retention everything is drawn: a recording must not depend on what an earlier frame kept
+        return retains() && segments.replay(canvas(), kept);
     }
 
     /**

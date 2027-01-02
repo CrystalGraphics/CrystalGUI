@@ -204,7 +204,9 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
     public void recorded(CgPaintChunk drawn, float x, float y) {
         if (drawn.kept()) {
             drawing = new Drawing(drawn, x, y);
-            if (drawn.stillChanging()) repaint();
+            // Posted: asked from inside the paint, a repaint is cleared by the pass asking
+            UIDocument document = document();
+            if (drawn.stillChanging() && document != null) document.execute(this::repaint);
             return;
         }
         CrystalGuiCore.LOGGER.warn("[cgui] an application is shown as a picture on a wall: its drawing cannot be kept ({})",
