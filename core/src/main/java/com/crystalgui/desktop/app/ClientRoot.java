@@ -167,7 +167,10 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
     }
 
     /* Its drawing for a portal that stands on a wall */
-    final WallRecording wall = new WallRecording(this);
+    final WallRecording wall = new WallRecording(this, () -> {
+        Runnable then = this.changed;
+        if (then != null) then.run();
+    });
 
     @Override
     public boolean wantsRecording() {

@@ -221,6 +221,7 @@ public final class CgUiPaintContext {
     }
 
     private boolean direct;
+    private boolean wallOver, takingForWall;
 
     /**
      * Draws onto {@code onto}, a canvas already standing somewhere, in {@code into}, until {@link #endOnto}: no picture of
@@ -246,6 +247,49 @@ public final class CgUiPaintContext {
         retentionSuspended = true;
         direct = true;
         frameActive = true;
+    }
+
+    /**
+     * Runs {@code body}, inside a frame, as a drawing a wall replays: everything drawn, nothing kept, into
+     * {@code drawn}.
+     *
+     * <pre>{@code
+     * CgPaintChunk drawn = new CgPaintChunk();
+     * ctx.recordForWall(drawn, () -> page.paint(ctx));
+     * if (drawn.kept()) wall.canvas().replay(drawn);
+     * }</pre>
+     */
+    public void recordForWall(CgPaintChunk drawn, Runnable body) {
+        boolean was = direct;
+        direct = true;
+        takingForWall = true;
+        try {
+            withoutRetention(() -> {
+                canvas.beginPortableChunk();
+                try {
+                    body.run();
+                } finally {
+                    canvas.endChunk(drawn);
+                }
+            });
+        } finally {
+            direct = was;
+            takingForWall = false;
+        }
+    }
+
+    /** Whether what is painted now is a drawing for a wall, which can hold no kept picture: leave such a thing out. */
+    public boolean takingForWall() {
+        return takingForWall;
+    }
+
+    /** Whether this viewport's drawing has stopped being a wall's: what latched onto one lets go. */
+    public boolean wallOver() {
+        return wallOver;
+    }
+
+    public void wallOver(boolean over) {
+        wallOver = over;
     }
 
     public void endOnto() {

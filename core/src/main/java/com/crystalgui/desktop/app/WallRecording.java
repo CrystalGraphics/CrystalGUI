@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
  * place of its picture.
  *
  * <pre>{@code
- * // in the Surface.Owner, on the application's thread
+ * // in the Surface.Owner, on the application's thread; the second argument tells what holds an older drawing
  * public boolean wantsRecording() { return wall.wanted(); }
  * public void recorded(CgPaintChunk drawn, float x, float y) { wall.recorded(drawn, x, y); }
  *
@@ -30,12 +30,14 @@ final class WallRecording {
     }
 
     private final UIElement owner;
+    private final Runnable landed;
     private volatile boolean onWall, unrecordable;
     @Nullable
     private volatile Drawing drawing;
 
-    WallRecording(UIElement owner) {
+    WallRecording(UIElement owner, Runnable landed) {
         this.owner = owner;
+        this.landed = landed;
     }
 
     /* The shell's or the render thread: answers whether it changed, which wants a repaint of the owner */
@@ -56,6 +58,8 @@ final class WallRecording {
     void recorded(CgPaintChunk drawn, float x, float y) {
         if (drawn.kept()) {
             drawing = new Drawing(drawn, x, y);
+            // A recording that holds the last drawing, as a desktop's on a wall does, takes it again
+            landed.run();
             // Posted: asked from inside the paint, a repaint is cleared by the pass asking
             UIDocument document = owner.document();
             if (drawn.stillChanging() && document != null) document.execute(owner::repaint);

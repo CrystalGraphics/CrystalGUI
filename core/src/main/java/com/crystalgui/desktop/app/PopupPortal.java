@@ -287,9 +287,11 @@ final class PopupPortal extends UIElement {
             if (PopupPortal.this.width <= 0f) return;
             float s = units * appDocument.scale();   // the shell's scale
             // On a wall the popups' drawing is replayed, as the window's is; once a wall's, always
+            if (ctx.wallOver()) standsOnWall = false;
             standsOnWall |= ctx.direct();
             if (layer.wall.onWall(standsOnWall)) appDocument.execute(layer::repaint);
             if (standsOnWall && layer.wall.replay(ctx, appDocument, s, originX * s, originY * s)) return;
+            if (ctx.takingForWall() && layer.wall.wanted()) return;
             Surface drawn = layer.picture();
             if (drawn == null) return;
             // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.

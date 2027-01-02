@@ -393,6 +393,15 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return client.picture() != null || client.wall.drawing() != null;
     }
 
+    /**
+     * Whether its window is worth showing: a picture of its own size, or a drawing a wall replays, which makes no
+     * picture.
+     */
+    public boolean readyToShow() {
+        Surface picture = client.picture();
+        return client.wall.drawing() != null || picture != null && picture.hasPicture() && drawnToSize;
+    }
+
     /** Whether the client's picture was as large as this when it was last painted. */
     public boolean drawnToSize() {
         return drawnToSize;
@@ -466,12 +475,23 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         // On a canvas that stands in the world its drawing is replayed, a picture being soft there: the application
         // records it on its own thread
         // A panel paints onto its wall and into its far picture alike, so a portal once on a wall stays a wall's
+        if (ctx != null && ctx.wallOver()) standsOnWall = false;
         standsOnWall |= ctx != null && ctx.direct();
         if (ctx != null && client.isShownBy(this) && client.wall.onWall(standsOnWall)) appDocument.execute(client::repaint);
         if (ctx != null && standsOnWall) {
             WallRecording.Drawing drawing = client.wall.drawing();
-            if (drawing != null && client.wall.replay(ctx, appDocument, s, drawing.x(), drawing.y())) return;
+            if (drawing != null) {
+                if (!caption) paintPanes(ctx, 0f, 0f);
+                if (client.wall.replay(ctx, appDocument, s, drawing.x(), drawing.y())) {
+                    // A replayed drawing is the application here, as a picture of its size is: its window has opened
+                    drawnToSize = arrived = true;
+                    if (!caption) paintVeil(ctx, box.width(), box.height());
+                    return;
+                }
+            }
         }
+        // The application's drawing is on its way, and its change paints this again
+        if (ctx != null && ctx.takingForWall() && client.wall.wanted()) return;
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
         // Within a pixel and a half: the picture's size is a whole number of pixels

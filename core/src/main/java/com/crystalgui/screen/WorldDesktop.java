@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.input.CgSurfaceMapping;
 import com.crystalgraphics.input.CgPick;
 import com.crystalgraphics.input.CgInputSurface;
@@ -454,30 +455,67 @@ public final class WorldDesktop {
         @Override
         @Nullable
         public CgTexture draw(CgStageFrame frame, int width, int height, @Nullable CgTexture backdrop) {
-            CgUiViewport shell = CgUiScreen.shell();
+            CgUiViewport shell = shellOnWall();
             if (shell == null) return null;
-            // With no screen up, what is clicked is on this wall
-            ThemeSounds.unplacedAt(CgUiScreen.mode() == CgUiScreen.Mode.NONE ? at : null);
             if (CgUiScreen.mode() == CgUiScreen.Mode.NONE) {
-                Desktop desktop = CgUiScreen.desktop();
-                // Closing the screen takes the desktop off its document: put it back for the panel
-                if (!Boolean.TRUE.equals(shell.readout(DesktopContent.ATTACHED))) {
-                    CgUiScreen.execute(() -> {
-                        if (desktop.parent() != null) return;
-                        desktop.resume();
-                        desktop.arrive();
-                    });
-                }
-                if (page == null) {
-                    page = new PanelContent(CgUiScreen.content(CgUiScreen.Mode.DESKTOP));
-                    layoutWidth = width;
-                }
-                shell.presenter().composites(false);
-                page.sized(width, height, layoutWidth, backdrop).show(shell, frame);
-                shell.presenter().composites(true);
+                show(shell, page(width).walled(false).sized(width, height, layoutWidth, backdrop), frame);
             }
             CgCanvasFrame shown = shell.presenter().presented();
             return shown == null ? null : shown.picture();
+        }
+
+        /*
+         * Near, the shell's drawing is replayed, recorded on its own thread; while a screen frames it, its last picture
+         * is what there is
+         */
+        @Override
+        public boolean paint(CgStageFrame frame, CgCanvas canvas, int width, int height) {
+            if (CgUiScreen.mode() != CgUiScreen.Mode.NONE) return false;
+            CgUiViewport shell = shellOnWall();
+            if (shell == null) return false;
+            PanelContent content = page(width);
+            if (content.refused()) return false;
+            CgTexture picture = show(shell, content.walled(true).sized(width, height, layoutWidth, null), frame);
+            if (content.replay(canvas)) return true;
+            // Before the first drawing lands, its picture: rows run up in it
+            if (picture != null) canvas.box(0f, 0f, width, height).fill(picture).premultiplied().region(0f, 1f, 1f, 0f).draw();
+            return true;
+        }
+
+        @Nullable
+        private static CgTexture show(CgUiViewport shell, PanelContent content, CgStageFrame frame) {
+            shell.presenter().composites(false);
+            CgTexture picture = content.show(shell, frame);
+            shell.presenter().composites(true);
+            return picture;
+        }
+
+        /* The shell, its desktop put back on it for the wall; null with no shell */
+        @Nullable
+        private CgUiViewport shellOnWall() {
+            CgUiViewport shell = CgUiScreen.shell();
+            if (shell == null) return null;
+            // With no screen up, what is clicked is on this wall
+            boolean walled = CgUiScreen.mode() == CgUiScreen.Mode.NONE;
+            ThemeSounds.unplacedAt(walled ? at : null);
+            // Closing the screen takes the desktop off its document: put it back for the panel
+            if (walled && !Boolean.TRUE.equals(shell.readout(DesktopContent.ATTACHED))) {
+                Desktop desktop = CgUiScreen.desktop();
+                CgUiScreen.execute(() -> {
+                    if (desktop.parent() != null) return;
+                    desktop.resume();
+                    desktop.arrive();
+                });
+            }
+            return shell;
+        }
+
+        private PanelContent page(int width) {
+            if (page == null) {
+                page = new PanelContent(CgUiScreen.content(CgUiScreen.Mode.DESKTOP));
+                layoutWidth = width;
+            }
+            return page;
         }
 
         @Override

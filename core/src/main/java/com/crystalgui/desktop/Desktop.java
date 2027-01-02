@@ -995,8 +995,7 @@ public class Desktop extends UIElement implements DataProvider {
             // Its own cover: the application says it is not ready
             if (each instanceof LoadingView) return false;
             // Nor one drawn before the application had this window's size: it sits in a corner of it
-            if (each instanceof ClientPortal portal
-                    && (portal.picture() == null || !portal.picture().hasPicture() || !portal.drawnToSize())) return false;
+            if (each instanceof ClientPortal portal && !portal.readyToShow()) return false;
         }
         if (starter.hasState(WindowAnimator.OPENING)) {
             for (Animation each : starter.getAnimations()) {

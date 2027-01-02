@@ -15,6 +15,7 @@ import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.api.canvas.CgCanvasPresenter;
+import com.crystalgraphics.api.canvas.CgPaintChunk;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.ExternalDrag;
 import com.crystalgui.ui.service.ForeignDrag;
@@ -149,6 +150,15 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         }
 
         /** After paint: what the host may read of this frame. The viewport has put its own. */
+        /** Whether {@link #paint} is to be recorded as a drawing a wall replays, handed to {@link #recorded}. */
+        default boolean forWall() {
+            return false;
+        }
+
+        /** The drawing of the paint that just ran, on the document's thread. */
+        default void recorded(CgPaintChunk drawn) {
+        }
+
         default void readouts(Readouts out) {
         }
 
@@ -623,6 +633,9 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
                 && CompositorMotion.motions(document, last).isEmpty();
     }
 
+    /* Whether it ever recorded for a wall */
+    private boolean walled;
+
     private CgCanvasFrame record(Content content, CgUiPaintContext ctx, long version, int width, int height) {
         kept = null;
         ctx.recordFrame(width, height);
@@ -631,7 +644,16 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         int playback = CgMediaTimeline.epoch();
         boolean held;
         try {
-            content.paint(ctx);
+            if (content.forWall()) {
+                walled = true;
+                ctx.wallOver(false);
+                CgPaintChunk drawn = new CgPaintChunk();
+                ctx.recordForWall(drawn, () -> content.paint(ctx));
+                content.recorded(drawn);
+            } else {
+                ctx.wallOver(walled);
+                content.paint(ctx);
+            }
             held = content.holds(ctx);
         } catch (RuntimeException | LinkageError failed) {
             try {
