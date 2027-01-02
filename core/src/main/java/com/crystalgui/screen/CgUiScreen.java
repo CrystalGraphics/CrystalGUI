@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.world.placement.client.CgPlacing;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.application.Presentation;
@@ -506,7 +507,8 @@ public final class CgUiScreen {
         CgRenderStage.SCREEN.register(ORDER, frame -> paint(frame, true));
         // Touches no window, so a desktop left with everything minimised comes back that way
         CgKeyBindings.declare("crystalgui:desktop", CgKeyCodes.KEY_LMENU, KEY_CATEGORY, () -> {
-            if (installed) open();
+            // While something is held, Alt is the hold's; 1.7.10-1.12.2 cannot keep the key from reaching here
+            if (installed && CgPlacing.current() == null) open();
         });
     }
 
