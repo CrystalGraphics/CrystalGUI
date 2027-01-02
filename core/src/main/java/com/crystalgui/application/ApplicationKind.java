@@ -806,6 +806,8 @@ public final class ApplicationKind {
                         + route + ")")));
                 return;
             }
+            // A RUNNING ONE IS MOVED THERE: an open only activates it where it is
+            if (stands != null && as == Presentation.WORLD) runtime.host().present(application, as);
             ApplicationView view = new ApplicationView(context, application, runtime.applications().documentOf(application));
             view.execute(() -> {
                 if (route != null) context.nav().push(route);

@@ -16,6 +16,8 @@ import com.crystalgraphics.platform.world.CgWorldQuery;
 import com.crystalgraphics.world.placement.client.CgPlacing;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.app.cinema.CrystalCinema;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -33,6 +35,7 @@ import com.crystalgui.world.CgDocumentContent;
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
+    private static final boolean APP_CLICK = Boolean.getBoolean("crystalgui.harness.backdrop.appClick");
     private static final boolean CLICK = Boolean.getBoolean("crystalgui.harness.backdrop.click");
     private static final float yawTo = Float.parseFloat(System.getProperty("crystalgui.harness.backdrop.yaw", "0"));
     private static final float pitchTo = Float.parseFloat(System.getProperty("crystalgui.harness.backdrop.pitch", "0"));
@@ -57,6 +60,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private Camera3D camera;
     private CgWidgetComponent panel;
+    private ApplicationKind buttonApp;
     private CgPlacement stands;
     private int frames;
 
@@ -123,6 +127,39 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             CgUiScreen.run(() -> CgUiScreen.desktop().applications().running(CrystalCinema.KIND)
                     .forEach(app -> CgUiScreen.desktop().applicationHost().present(app, Presentation.WORLD)));
         }
+        // An application of one button on a panel of its own, straight ahead: its input goes through the portal
+        if (APP_CLICK && frames == 5) {
+            ApplicationKind kind = ApplicationKind.define("cgui_harness:panel_button").title("Button").launch(app -> {
+                Button button = new Button("Press the app");
+                button.layout(layout -> layout.widthPercent(100).heightPercent(100));
+                button.onPressed.connect(() -> {
+                    button.setText("Pressed");
+                    System.out.println("[panel] the app was pressed");
+                });
+                return new Application() {
+                    @Override
+                    public UIElement content() {
+                        return button;
+                    }
+
+                    @Override
+                    public void dispose() {
+                    }
+                };
+            }).build();
+            ctx.getUi().open(CrystalCinema.KIND);
+            kind.run();
+            buttonApp = kind;
+        }
+        if (APP_CLICK && frames == 40) {
+            CgUiScreen.close();
+            panel.at(stands.moved(0, -1000, 0));
+            buttonApp.open().inWorld(new CgPlacement(0, 2, 2, 0, 0, 3, 1.7f), 480).show();
+        }
+        if (APP_CLICK && (frames == 150 || frames == 153)) {
+            CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 150, 0, 0));
+        }
+        if (APP_CLICK && frames == 400) ctx.getArtifactService().requestCapture("app-clicked");
         // The crosshair on the button, and a press as a host sends one
         if (CLICK && frames == 60) {
             camera.setYaw(yawTo);
@@ -164,6 +201,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
+        if (APP_CLICK) return frames < 410;
         if (CLICK) return frames < 130;
         if (APP) return frames < 410;
         return !SHOTS || frames < 190;

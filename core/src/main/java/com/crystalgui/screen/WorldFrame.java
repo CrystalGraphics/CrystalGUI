@@ -17,6 +17,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.world.CgDocumentContent;
 
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
@@ -37,6 +38,13 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     private CgWidgetComponent component;
     private volatile boolean closed, hidden;
 
+    private static final AtomicInteger UP = new AtomicInteger();
+
+    /* Whether an application is on a panel, which keeps its documents framed */
+    static boolean anyUp() {
+        return UP.get() > 0;
+    }
+
     private WorldFrame(AppDocument document, ClientRoot client, Runnable quit, Consumer<Boolean> visible) {
         this.document = document;
         this.client = client;
@@ -52,6 +60,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         Objects.requireNonNull(stands, "and a place to stand");
         ClientRoot client = document.ask(() -> document.openClient(content));
         WorldFrame frame = new WorldFrame(document, client, quit, visible);
+        UP.incrementAndGet();
         // The panel's tree is the render thread's, which frames it: nothing of it is made on the shell's
         CgHostThread.RENDER.run(() -> {
             if (frame.closed) return;
@@ -112,6 +121,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     public void release() {
         if (closed) return;
         closed = true;
+        UP.decrementAndGet();
         CgHostThread.RENDER.run(() -> {
             if (component != null) component.remove();
             component = null;

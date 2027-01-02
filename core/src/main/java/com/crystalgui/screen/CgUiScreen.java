@@ -1224,6 +1224,12 @@ public final class CgUiScreen {
         if (shown == null || byMode == null) return;
         Mode now = mode;
         long frameIndex = CgFrameClock.frameIndex();
+        // With nothing of the desktop up, an application on a panel in the world still needs its frames
+        if (now == Mode.NONE && !screenStage && paintedFrame != frameIndex && WorldFrame.anyUp()) {
+            paintedFrame = frameIndex;
+            appDocuments.frame(stage);
+            return;
+        }
         if (now == Mode.NONE || paintedFrame == frameIndex || !screenStage && now != Mode.HUD) return;
         paintedFrame = frameIndex;
         INPUT.returnUnhandledKeys();

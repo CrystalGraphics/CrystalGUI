@@ -229,7 +229,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
     @Override
     public void present(Application application, Presentation as) {
         ApplicationFrame was = frameOf(application);
-        if (was == null || was.presentation() == as) {
+        // In the world, showing it there again moves it to where it was last asked to stand
+        if (was == null || was.presentation() == as && as != Presentation.WORLD) {
             if (was != null) was.activate();
             return;
         }
