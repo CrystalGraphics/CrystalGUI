@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.application.Application;
 
@@ -559,6 +560,65 @@ public final class AppDocument implements ApplicationDocument {
      */
     public ClientRoot openClient(UIElement content) {
         ClientRoot client = new ClientRoot();
+        client.setContent(content);
+        addClient(client);
+        return client;
+    }
+
+    /** What a content puts in its window's title bar, each in a client of its own; either may be null. */
+    public record Caption(@Nullable ClientRoot bar, @Nullable ClientRoot actions) {
+    }
+
+    /**
+     * Moves {@code provider}'s title bar content into clients of its own, for the frame that shows {@code window} to
+     * put in its caption: an application's chrome cannot be moved across documents. Null where it offers none. The
+     * document's thread.
+     *
+     * <pre>{@code
+     * Caption caption = document.ask(() -> document.openCaption(WindowChrome.of(tree), client));
+     * frame.setState(WindowFrame.ADOPTED_STATE, true);
+     * frame.adoptChrome(document.captionOf(caption));      // on the frame's thread
+     * // when the window goes:
+     * document.execute(() -> document.closeCaption(caption));
+     * }</pre>
+     */
+    @Nullable
+    public Caption openCaption(@Nullable WindowChrome provider, ClientRoot window) {
+        if (provider == null) return null;
+        UIElement bar = provider.captionChrome(), actions = provider.captionActions();
+        if (bar == null && actions == null) return null;
+        return new Caption(bar == null ? null : captionClient(bar, window),
+                actions == null ? null : captionClient(actions, window));
+    }
+
+    /** {@code caption} as a frame takes it: a portal to each part. The frame's thread. */
+    public WindowChrome captionOf(Caption caption) {
+        ClientPortal bar = caption.bar() == null ? null : new ClientPortal(this, caption.bar(), true);
+        ClientPortal actions = caption.actions() == null ? null : new ClientPortal(this, caption.actions(), true);
+        return new WindowChrome() {
+            @Override
+            public UIElement captionChrome() {
+                return bar;
+            }
+
+            @Override
+            public UIElement captionActions() {
+                return actions;
+            }
+        };
+    }
+
+    /** Takes {@code caption}'s clients out of the document. The document's thread. */
+    public void closeCaption(@Nullable Caption caption) {
+        if (caption == null) return;
+        if (caption.bar() != null) removeClient(caption.bar());
+        if (caption.actions() != null) removeClient(caption.actions());
+    }
+
+    private ClientRoot captionClient(UIElement content, ClientRoot window) {
+        ClientRoot client = new ClientRoot();
+        client.asCaption(window);
+        content.setState(WindowFrame.ADOPTED_CHROME_STATE, true);
         client.setContent(content);
         addClient(client);
         return client;

@@ -151,27 +151,12 @@ public final class AppWindow {
      * gets a client of its own, shown by a portal in the caption, so the window has one header and not two.
      */
     private void adoptCaption(WindowChrome provider) {
-        UIElement bar = provider.captionChrome();
-        // THE ACTIONS ARE A CLIENT OF THEIR OWN, for the control strip at the caption's end, beside the window's buttons.
-        UIElement actions = provider.captionActions();
-        if (bar == null && actions == null || document == null) return;
-        ClientRoot barRoot = bar == null ? null : captionClient(bar);
-        ClientRoot actionsRoot = actions == null ? null : captionClient(actions);
+        if (document == null) return;
+        AppDocument.Caption caption = document.openCaption(provider, this.client);
+        if (caption == null) return;
         onShell(() -> {
-            ClientPortal portal = barRoot == null ? null : new ClientPortal(document, barRoot, true);
-            ClientPortal actionsPortal = actionsRoot == null ? null : new ClientPortal(document, actionsRoot, true);
             frame.setState(WindowFrame.ADOPTED_STATE, true);
-            frame.adoptChrome(new WindowChrome() {
-                @Override
-                public UIElement captionChrome() {
-                    return portal;
-                }
-
-                @Override
-                public UIElement captionActions() {
-                    return actionsPortal;
-                }
-            });
+            frame.adoptChrome(document.captionOf(caption));
         });
     }
 
@@ -180,15 +165,6 @@ public final class AppWindow {
         Runnable[] restore = new Runnable[1];
         onShell(() -> restore[0] = frame.fillScreen());
         return () -> onShell(() -> restore[0].run());
-    }
-
-    private ClientRoot captionClient(UIElement content) {
-        ClientRoot client = new ClientRoot();
-        client.asCaption(this.client);
-        content.setState(WindowFrame.ADOPTED_CHROME_STATE, true);
-        client.setContent(content);
-        document.addClient(client);
-        return client;
     }
 
     /**

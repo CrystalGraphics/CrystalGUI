@@ -28,6 +28,8 @@ import com.crystalgraphics.world.placement.session.CgPlacementSession;
 import com.crystalgraphics.world.placement.solve.CgPlacements;
 import com.crystalgraphics.media.CgWorldScreen;
 import com.crystalgui.app.cinema.CrystalCinema;
+import com.crystalgui.app.crystal.Crystal;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.Application;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.screen.CgUiScreen;
@@ -65,13 +67,16 @@ import javax.annotation.Nullable;
  * <p>{@code -Dcrystalgui.harness.placement.shots=true} looks at a wall, the floor, the pillar and open air by itself,
  * photographs each and exits. F4 opens Crystal Cinema, whose "Put in world" hangs its video here;
  * {@code .placement.appShots=true} does that by itself with the link it was last given, photographs and exits;
- * {@code .placement.panelShots=true} puts the app's own window in the world instead.</p>
+ * {@code .placement.panelShots=true} puts the app's own window in the world instead, and {@code .placement.panelApp=editor}
+ * does so with the editor, whose menu bar is in its title bar.</p>
  */
 public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInputListener {
 
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.harness.placement.shots");
     private static final boolean PANEL_SHOTS = Boolean.getBoolean("crystalgui.harness.placement.panelShots");
     private static final boolean APP_SHOTS = PANEL_SHOTS || Boolean.getBoolean("crystalgui.harness.placement.appShots");
+    private static final ApplicationKind SHOT_APP =
+            "editor".equals(System.getProperty("crystalgui.harness.placement.panelApp")) ? Crystal.KIND : CrystalCinema.KIND;
     private static final Path FEEL = Paths.get("harness-output", "cgui-world-placement", "feel.properties");
 
     /* Each is x0, y0, z0, x1, y1, z1 in blocks, the upper bound excluded */
@@ -308,9 +313,9 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
 
     /* The app, its button, and the screen it hangs */
     private void appShots(HarnessContext ctx) {
-        if (frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (frames == 5) ctx.getUi().open(SHOT_APP);
         if (frames == 40) CgUiScreen.run(() -> {
-            for (Application app : CgUiScreen.desktop().applications().running(CrystalCinema.KIND)) {
+            for (Application app : CgUiScreen.desktop().applications().running(SHOT_APP)) {
                 var frame = DesktopApplicationHost.mainOf(app).frame();
                 System.out.println("[placement] window " + frame.box());
                 frame.moveTo(8, 8).resizeTo(1000, 560);
@@ -320,12 +325,12 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         // The video first, so the window is compared with it playing
         if (PANEL_SHOTS && !asked && frames == 900) {
             ctx.getArtifactService().requestCapture("app-open");
-            CgUiScreen.execute(() -> WorldDesktop.holdApp(CrystalCinema.KIND));
+            CgUiScreen.execute(() -> WorldDesktop.holdApp(SHOT_APP));
             asked = true;
         }
         if (!PANEL_SHOTS && !asked && frames > 60 && frames % 60 == 0) {
             CgUiScreen.run(() -> {
-                for (Application app : CgUiScreen.desktop().applications().running(CrystalCinema.KIND)) {
+                for (Application app : CgUiScreen.desktop().applications().running(SHOT_APP)) {
                     UIElement view = app.content();
                     UIDocument theirs = view == null ? null : view.document();
                     if (theirs == null) continue;
@@ -351,7 +356,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         }
         if (hung > 0 && frames == hung + 300) {
             ctx.getArtifactService().requestCapture("app-hung");
-            ctx.getUi().open(CrystalCinema.KIND);
+            ctx.getUi().open(SHOT_APP);
         }
         // Held in the hand, the view turned and tipped: it should sit at the lower right, square to the eye
         // Up close, to compare with app-open

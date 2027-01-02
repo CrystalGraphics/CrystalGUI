@@ -42,6 +42,9 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
     private final Runnable quit;
     private final Consumer<Boolean> visible;
     private final ClientRoot client;
+    /* What the content puts in its window's title bar */
+    @Nullable
+    private AppDocument.Caption caption;
     @Nullable
     private Application application;
     /* Where it was asked to stand, and the width it is laid out at */
@@ -92,6 +95,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         Objects.requireNonNull(stands, "and a place to stand");
         ClientRoot client = document.ask(() -> document.openClient(content));
         WorldFrame frame = new WorldFrame(document, client, quit, visible);
+        frame.caption = document.ask(() -> document.openCaption(WindowChrome.of(content), client));
         frame.application = application;
         frame.stands = stands;
         UP.incrementAndGet();
@@ -189,6 +193,11 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
             window.controls().insertAt(0, follow);
             window.controls().insertAt(0, move);
         }
+        // After our buttons, so the application's own sit to their left, as beside a window's
+        if (caption != null) {
+            window.setState(WindowFrame.ADOPTED_STATE, true);
+            window.adoptChrome(document.captionOf(caption));
+        }
         // THE HOST'S MARK on a server's application: on a wall it could otherwise pose as anything
         String server = kind.fromServer();
         if (server != null) window.markFromServer(server);
@@ -267,7 +276,10 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
             document.showAt(0);
         });
         document.document().soundsAt(null);
-        document.execute(() -> document.removeClient(client));
+        document.execute(() -> {
+            document.closeCaption(caption);
+            document.removeClient(client);
+        });
     }
 
     @Override
