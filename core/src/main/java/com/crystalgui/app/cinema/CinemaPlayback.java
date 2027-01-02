@@ -120,6 +120,14 @@ final class CinemaPlayback {
         if (player != null && player.ended() && !queue.isEmpty()) open(queue.remove(0));
     }
 
+    /* Gives the player up without stopping it, to whatever shows it from now on */
+    @Nullable
+    synchronized CgMediaPlayer give() {
+        CgMediaPlayer given = player;
+        player = null;
+        return given;
+    }
+
     synchronized void stop() {
         looking = null;
         current = null;

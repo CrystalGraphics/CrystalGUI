@@ -5,6 +5,8 @@ import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.media.CgMedia;
 import com.crystalgraphics.media.CgWorldScreen;
+import com.crystalgraphics.media.party.CgScreenRequests;
+import com.crystalgraphics.net.CgNetwork;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaRef;
 import com.crystalgraphics.media.CgMediaResolvers;
@@ -100,6 +102,7 @@ final class CinemaView extends UIElement {
     private final UIElement queue = new UIElement();
     private final Button upNext = new Button("Up next");
     private final Button toWorld = new Button("Put in world");
+    private final Button share = new Button("Share");
     private final Button play = new Button("Enter  play");
     private final Button later = new Button("Shift+Enter  queue");
     private final UIElement screensHead = heading("Screens", null);
@@ -227,10 +230,11 @@ final class CinemaView extends UIElement {
         quiet(upNext, () -> setState("side-open", !hasState("side-open")));
         upNext.addClass("cinema-side-toggle");
         quiet(toWorld, this::putInWorld);
+        quiet(share, () -> tell(() -> CinemaScreens.share(playback)));
         UIElement byline = part("cinema-byline");
         UIElement who = part("cinema-who");
         who.append(by);
-        byline.append(siteIcon, who, toWorld, upNext);
+        byline.append(siteIcon, who, toWorld, share, upNext);
         now.append(title, byline);
 
         UIElement main = part("cinema-main");
@@ -952,6 +956,7 @@ final class CinemaView extends UIElement {
         StringBuilder shows = new StringBuilder().append(System.identityHashCode(party)).append(thumbs).append(next)
                 .append(up).append(sideVersion);
         for (CgPartyView view : all) shows.append('|').append(System.identityHashCode(view)).append(called(view));
+        List<CgPartyView> shared = all.stream().filter(view -> view.object().isMine()).toList();
         List<CgWorldScreen> own = CgWorldScreen.all();
         for (CgWorldScreen screen : own) shows.append('|').append(System.identityHashCode(screen));
         if (shows.toString().equals(sideShows)) return;
@@ -960,11 +965,14 @@ final class CinemaView extends UIElement {
         boolean several = all.size() > 1;
         // A watch party's screen is already in the world
         toWorld.setDisplayed(party == null && playback.current() != null);
+        // On a server, which may be the game's own: the screen is everybody's, and saved
+        share.setDisplayed(party == null && playback.current() != null && CgNetwork.client() != null);
         upNext.setText(next.isEmpty() ? "Up next" : "Up next · " + next.size());
-        screensHead.setDisplayed(several || !own.isEmpty());
-        screens.setDisplayed(several || !own.isEmpty());
+        screensHead.setDisplayed(several || !own.isEmpty() || !shared.isEmpty());
+        screens.setDisplayed(several || !own.isEmpty() || !shared.isEmpty());
         screens.removeAll();
         for (int i = 0; i < own.size(); i++) screens.append(ownScreen(own.get(i), i));
+        for (CgPartyView view : shared) screens.append(sharedScreen(view));
         for (int i = 0; several && i < all.size(); i++) {
             CgPartyView view = all.get(i);
             Button row = button("Screen " + (i + 1) + " · " + called(view), "cinema-row", () -> {
@@ -987,6 +995,19 @@ final class CinemaView extends UIElement {
         row.append(button("Your screen " + (index + 1), "cinema-row", () -> tell(screen::highlight)),
                 button("Move", "cinema-quiet", () -> tell(() -> CinemaScreens.move(screen))),
                 button("Take down", "cinema-quiet", () -> tell(screen::remove)));
+        return row;
+    }
+
+    /* One the viewer shared on the server */
+    private UIElement sharedScreen(CgPartyView view) {
+        UIElement row = part("cinema-own");
+        row.append(button("Shared · " + called(view), "cinema-row", () -> {
+                    party = view;
+                    remote = controls(view);
+                }),
+                button("Move", "cinema-quiet", () -> tell(() -> CinemaScreens.move(view))),
+                button("Take down", "cinema-quiet",
+                        () -> tell(() -> CgScreenRequests.SCREENS.remove(view.object().id()))));
         return row;
     }
 
