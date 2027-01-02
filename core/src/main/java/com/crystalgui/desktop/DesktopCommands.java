@@ -1,6 +1,8 @@
 package com.crystalgui.desktop;
 
 import com.crystalgui.application.Presentation;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.application.ApplicationFrame;
 
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
@@ -57,6 +59,20 @@ public final class DesktopCommands {
     public static final String PIN_TO_TASKBAR = "desktop.pinToTaskbar";
     /** Shows a running application as a game screen, its view and state kept: the window goes, the game window fills. */
     public static final String SHOW_AS_SCREEN = "desktop.showAsScreen";
+    public static final String SHOW_AS_WINDOW = "desktop.showAsWindow";
+
+    /**
+     * <i>Show As</i> in an application's menus: one ticked row for where it is shown. A host that can show one somewhere
+     * else adds its row here.
+     *
+     * <pre>{@code
+     * Command.of("mymod.onTablet", "On a Tablet").menu(DesktopCommands.SHOW_AS, "1_show", 40)
+     * }</pre>
+     */
+    public static final MenuId SHOW_AS = MenuId.of("application/showAs")
+            .nestedIn(MenuId.TASKBAR_ENTRY, "Show As", WindowCommands.GROUP_CLOSE, 4)
+            .nestedIn(MenuId.APPLICATION, "Show As", WindowCommands.GROUP_CLOSE, 4)
+            .nestedIn(MenuId.WINDOW_SYSTEM, "Show As", WindowCommands.GROUP_CLOSE, 4);
     public static final String COMBINE_ALWAYS = "desktop.combineAlways";
     public static final String COMBINE_WHEN_FULL = "desktop.combineWhenFull";
     public static final String COMBINE_NEVER = "desktop.combineNever";
@@ -124,15 +140,8 @@ public final class DesktopCommands {
                 .whenToggled("crystalgui:actions/pin", "Unpin from taskbar"));
 
         // THE SAME APPLICATION, ANOTHER FRAME: its view moves to a game screen and nothing in it is rebuilt.
-        registry.register(Command.of(SHOW_AS_SCREEN, "Show as screen")
-                .menu(MenuId.TASKBAR_ENTRY, WindowCommands.GROUP_CLOSE, 4)
-                .run(context -> {
-                    Desktop desktop = desktopFor(context);
-                    Application running = runningFor(context);
-                    if (desktop != null && running != null) desktop.applicationHost().present(running, Presentation.SCREEN);
-                })
-                .shownWhen(context -> runningFor(context) != null)
-                .enabledWhen(context -> runningFor(context) != null));
+        registry.register(showAs(SHOW_AS_WINDOW, "Window", Presentation.WINDOW, 10));
+        registry.register(showAs(SHOW_AS_SCREEN, "Game Screen", Presentation.SCREEN, 20));
 
         // NO CHORD -- W13c. The plan says this "earns its keybind exactly when floats and torn-out
         // editors multiply", and Win+D is unavailable for the reason Alt+Tab is: Super belongs to the
@@ -269,6 +278,22 @@ public final class DesktopCommands {
         Desktop desktop = desktopFor(context);
         // One window is enough, as for Alt+Tab. A disabled chord falls through to Tab traversal.
         return desktop != null && desktop.windowManager().registry().size() > 0;
+    }
+
+    private static Command showAs(String id, String label, Presentation as, int order) {
+        return Command.of(id, label)
+                .menu(SHOW_AS, "1_show", order)
+                .run(context -> {
+                    Desktop desktop = desktopFor(context);
+                    Application running = runningFor(context);
+                    if (desktop != null && running != null) desktop.applicationHost().present(running, as);
+                })
+                .shownWhen(context -> runningFor(context) != null)
+                .toggledWhen(context -> {
+                    Application running = runningFor(context);
+                    ApplicationFrame frame = running == null ? null : DesktopApplicationHost.frameOf(running);
+                    return frame != null && frame.presentation() == as;
+                });
     }
 
     /** The row that opens the application a menu is about, under its own name and icon; none without one. */

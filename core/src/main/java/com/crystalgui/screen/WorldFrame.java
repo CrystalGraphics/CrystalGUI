@@ -211,14 +211,14 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         window.layout(layout -> layout.widthPercent(100).heightPercent(100));
         if (application != null) {
             // Its own controls, so it is managed where it stands
-            Button move = action("panel-move", "Move", () -> CgUiScreen.execute(() -> WorldDesktop.holdApp(kind)));
-            Button follow = action("panel-follow", "Follow me", () -> {
+            Button move = action("panel-move", "Move\u2026", () -> CgUiScreen.execute(() -> WorldDesktop.holdApp(kind)));
+            Button follow = action("panel-follow", "Following Me", () -> {
             });
             follow.attachListener(() -> {
                 carry(!following, false);
                 follow.setState("on", following);
             });
-            Button toWindow = action("panel-to-window", "Show in a window", () -> CgUiScreen.execute(() -> {
+            Button toWindow = action("panel-to-window", "Show as Window", () -> CgUiScreen.execute(() -> {
                 CgUiScreen.desktop().applicationHost().present(application, Presentation.WINDOW);
                 CgUiScreen.open();
             }));

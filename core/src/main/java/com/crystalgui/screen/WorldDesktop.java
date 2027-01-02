@@ -1,5 +1,9 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.world.placement.client.CgEye;
+import com.crystalgraphics.render.view.CgView;
+import java.util.function.Predicate;
+import com.crystalgui.desktop.DesktopCommands;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -59,20 +63,18 @@ import javax.annotation.Nullable;
  */
 public final class WorldDesktop {
 
-    private static final String HIDE = "desktop.hideWorldPanels", SHOW = "desktop.showWorldPanels";
-    private static final String PUT_APP = "application.putInWorld", BRING_BACK = "desktop.bringPanelsBack";
-    private static final String PUT = "desktop.putInWorld";
-    private static final String FOLLOW_APP = "application.panelFollows", HOLD_APP = "application.panelInHand";
+    private static final String HIDE = "desktop.hideWorldPanels", BRING_BACK = "desktop.bringPanelsBack";
+    private static final String PUT = "desktop.putInWorld", TAKE = "desktop.takeFromWorld";
     private static final String FOLLOW = "desktop.wallFollows", IN_HAND = "desktop.wallInHand";
-    private static final String TAKE = "desktop.takeFromWorld";
-    private static final String WINDOW_APP = "application.panelToWindow";
-    /* The World submenu of an application's menus, and of the desktop's; either is left out while it has no rows */
-    private static final MenuId APP_WORLD = MenuId.of("world/application")
-            .nestedIn(MenuId.TASKBAR_ENTRY, "World", "3_world", 10)
-            .nestedIn(MenuId.APPLICATION, "World", "3_world", 10)
-            .nestedIn(MenuId.WINDOW_SYSTEM, "World", "3_world", 10);
-    private static final MenuId DESKTOP_WORLD = MenuId.of("world/desktop")
-            .nestedIn(MenuId.DESKTOP_CONTEXT, "World", "3_world", 10);
+    private static final String PUT_APP = "application.putInWorld", MOVE_APP = "application.movePanel";
+    private static final String FOLLOW_APP = "application.panelFollows", HOLD_APP = "application.panelInHand";
+    /* The desktop's right-click: where it is shown, and what to do with every application in the world */
+    private static final MenuId SHOW_DESKTOP = MenuId.of("desktop/showAs")
+            .nestedIn(MenuId.DESKTOP_CONTEXT, "Show Desktop", "3_world", 10);
+    private static final MenuId WORLD_APPS = MenuId.of("desktop/worldApps")
+            .nestedIn(MenuId.DESKTOP_CONTEXT, "World Apps", "3_world", 20);
+    /* How far in front of the viewer something that follows or is held first stands */
+    private static final double AHEAD = 2.5;
     private static final float REACH = 8, HELD_WIDTH = 4.8f, APP_WIDTH = 3.2f;
 
     /* Render thread */
@@ -307,10 +309,37 @@ public final class WorldDesktop {
         });
     }
 
-    /* One application off its panel, back in a window. The shell's thread */
-    private static void toWindow(@Nullable ApplicationKind kind) {
-        Application app = panelOf(kind) == null ? null : placeable(kind);
-        if (app != null) CgUiScreen.desktop().applicationHost().present(app, Presentation.WINDOW);
+    /* Facing the viewer, before it follows them or is held: neither needs aiming */
+    private static CgPlacement ahead(float width, float height) {
+        CgEye eye = CgEye.of(CgView.main().camera());
+        double yaw = Math.toRadians(eye.yaw());
+        return new CgPlacement(eye.x() + Math.sin(yaw) * AHEAD, eye.y(), eye.z() + Math.cos(yaw) * AHEAD,
+                eye.yaw() + 180, 0, width, height);
+    }
+
+    /* A running application following the viewer or held, put in the world first if it is not there. Desktop's thread */
+    private static void carryApp(@Nullable ApplicationKind kind, boolean follows, boolean hold) {
+        Application app = placeable(kind);
+        if (app == null) return;
+        if (panelOf(kind) == null) {
+            WindowFrame window = DesktopApplicationHost.windowOf(app);
+            Box box = window == null ? null : window.box();
+            if (box == null || !(box.width() > 0 && box.height() > 0)) return;
+            Desktop desktop = CgUiScreen.desktop();
+            desktop.applicationHost().stands(kind, ahead(APP_WIDTH, APP_WIDTH * box.height() / box.width()),
+                    Math.round(box.width()));
+            desktop.applicationHost().present(app, Presentation.WORLD);
+        }
+        carry(kind, follows, hold);
+    }
+
+    /* As carryApp, for the desktop itself */
+    private static void carryDesktop(boolean follows, boolean hold) {
+        if (!up) {
+            CgHostFrame screen = CgStageHost.frame(CgRenderStage.HUD);
+            hang(ahead(HELD_WIDTH, HELD_WIDTH * screen.height() / screen.width()));
+        }
+        carry(follows, hold);
     }
 
     /* Every application on a panel, back in a window. The shell's thread */
@@ -324,11 +353,15 @@ public final class WorldDesktop {
         }
     }
 
-    /* A row in an application's menus, shown while it is on a panel */
-    private static Command appRow(String id, String label, int order) {
+    /* An application's row under Show As, ticked while it is on a panel carried this way */
+    private static Command worldRow(String id, String label, int order, Predicate<WorldFrame> is) {
         return Command.of(id, label)
-                .menu(APP_WORLD, "2_on", order)
-                .shownWhen(context -> panelOf(context.data().get(ApplicationKind.DATA_KEY)) != null);
+                .menu(DesktopCommands.SHOW_AS, "1_show", order)
+                .shownWhen(context -> placeable(context.data().get(ApplicationKind.DATA_KEY)) != null)
+                .toggledWhen(context -> {
+                    WorldFrame panel = panelOf(context.data().get(ApplicationKind.DATA_KEY));
+                    return panel != null && is.test(panel);
+                });
     }
 
     /* A window dragged onto the desktop's drop pill is picked up, as by its menu */
@@ -342,63 +375,45 @@ public final class WorldDesktop {
     static void registerCommands() {
         Commands registry = Commands.process();
         if (registry.contains(PUT)) return;
-        registry.register(Command.of(PUT_APP, "Put in World")
-                .menu(APP_WORLD, "1_put", 10)
+        registry.register(worldRow(PUT_APP, "In the World\u2026", 30, panel -> !panel.following() && !panel.held())
                 .run(context -> holdApp(context.data().get(ApplicationKind.DATA_KEY)))
-                .shownWhen(context -> placeable(context.data().get(ApplicationKind.DATA_KEY)) != null)
-                .enabledWhen(context -> CgPlacing.current() == null
-                        && placeable(context.data().get(ApplicationKind.DATA_KEY)) != null));
-        registry.register(appRow(WINDOW_APP, "Show in a Window", 10)
-                .run(context -> toWindow(context.data().get(ApplicationKind.DATA_KEY))));
-        registry.register(appRow(FOLLOW_APP, "Panel Follows Me", 20)
-                .run(context -> {
-                    WorldFrame panel = panelOf(context.data().get(ApplicationKind.DATA_KEY));
-                    if (panel != null) panel.carry(!panel.following(), false);
-                })
-                .toggledWhen(context -> {
-                    WorldFrame panel = panelOf(context.data().get(ApplicationKind.DATA_KEY));
-                    return panel != null && panel.following();
-                }));
-        registry.register(appRow(HOLD_APP, "Hold Panel in Hand", 30)
-                .run(context -> {
-                    WorldFrame panel = panelOf(context.data().get(ApplicationKind.DATA_KEY));
-                    if (panel != null) panel.carry(false, !panel.held());
-                })
-                .toggledWhen(context -> {
-                    WorldFrame panel = panelOf(context.data().get(ApplicationKind.DATA_KEY));
-                    return panel != null && panel.held();
-                }));
-        registry.register(Command.of(FOLLOW, "Desktop Follows Me")
-                .menu(DESKTOP_WORLD, "1_put", 20)
-                .run(context -> carry(!following, false))
-                .shownWhen(context -> up)
+                .enabledWhen(context -> CgPlacing.current() == null));
+        registry.register(worldRow(FOLLOW_APP, "Following Me", 40, WorldFrame::following)
+                .run(context -> carryApp(context.data().get(ApplicationKind.DATA_KEY), true, false)));
+        registry.register(worldRow(HOLD_APP, "In My Hand", 50, WorldFrame::held)
+                .run(context -> carryApp(context.data().get(ApplicationKind.DATA_KEY), false, true)));
+        registry.register(Command.of(MOVE_APP, "Move\u2026")
+                .menu(DesktopCommands.SHOW_AS, "2_move", 10)
+                .run(context -> holdApp(context.data().get(ApplicationKind.DATA_KEY)))
+                .shownWhen(context -> panelOf(context.data().get(ApplicationKind.DATA_KEY)) != null)
+                .enabledWhen(context -> CgPlacing.current() == null));
+
+        registry.register(Command.of(TAKE, "On Screen")
+                .menu(SHOW_DESKTOP, "1_show", 10)
+                .run(context -> takeDown())
+                .toggledWhen(context -> !up));
+        registry.register(Command.of(PUT, "In the World\u2026")
+                .menu(SHOW_DESKTOP, "1_show", 20)
+                .run(context -> hold())
+                .enabledWhen(context -> CgPlacing.current() == null)
+                .toggledWhen(context -> up && !following && !held));
+        registry.register(Command.of(FOLLOW, "Following Me")
+                .menu(SHOW_DESKTOP, "1_show", 30)
+                .run(context -> carryDesktop(true, false))
                 .toggledWhen(context -> following));
-        registry.register(Command.of(IN_HAND, "Hold Desktop in Hand")
-                .menu(DESKTOP_WORLD, "1_put", 30)
-                .run(context -> carry(false, !held))
-                .shownWhen(context -> up)
+        registry.register(Command.of(IN_HAND, "In My Hand")
+                .menu(SHOW_DESKTOP, "1_show", 40)
+                .run(context -> carryDesktop(false, true))
                 .toggledWhen(context -> held));
-        registry.register(Command.of(BRING_BACK, "Bring Panels Back")
-                .menu(DESKTOP_WORLD, "2_all", 10)
+        registry.register(Command.of(BRING_BACK, "Bring All Back")
+                .menu(WORLD_APPS, "1_all", 10)
                 .run(context -> bringBack())
                 .enabledWhen(context -> WorldFrame.anyUp()));
-        registry.register(Command.of(PUT, "Put Desktop in the World")
-                .menu(DESKTOP_WORLD, "1_put", 10)
-                .run(context -> hold())
-                .enabledWhen(context -> CgPlacing.current() == null));
-        registry.register(Command.of(TAKE, "Take Desktop out of the World")
-                .menu(DESKTOP_WORLD, "1_put", 15)
-                .run(context -> takeDown())
-                .enabledWhen(context -> up));
         // Any viewer may put every panel out of sight, a server's included
-        registry.register(Command.of(HIDE, "Hide Panels in the World")
-                .menu(DESKTOP_WORLD, "2_all", 20)
-                .run(context -> hidePanels(true))
-                .enabledWhen(context -> !hidden));
-        registry.register(Command.of(SHOW, "Show Panels in the World")
-                .menu(DESKTOP_WORLD, "2_all", 30)
-                .run(context -> hidePanels(false))
-                .enabledWhen(context -> hidden));
+        registry.register(Command.of(HIDE, "Hide All")
+                .menu(WORLD_APPS, "1_all", 20)
+                .run(context -> hidePanels(!hidden))
+                .toggledWhen(context -> hidden));
     }
 
     /* The panel's content: the shell's own viewport, framed here while no screen frames it */
