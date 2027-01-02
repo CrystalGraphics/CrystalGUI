@@ -4419,7 +4419,6 @@ com/crystalgui/core/async/UiSequence
   method public runNow (Ljava/lang/Runnable;J)Z
   method public runningThread ()Ljava/lang/Thread;
   method public toString ()Ljava/lang/String;
-  method public tryNow (Ljava/lang/Runnable;J)Z
   method public,static checkpoint ()V
   method public,static create (Ljava/lang/String;)Lcom/crystalgui/core/async/UiSequence;
   method public,static create (Ljava/lang/String;Ljava/util/concurrent/Executor;)Lcom/crystalgui/core/async/UiSequence;
@@ -6342,7 +6341,6 @@ com/crystalgui/desktop/app/AppDocument
   method public popups ()Lcom/crystalgui/desktop/app/PopupLayer;
   method public portalTo (Lcom/crystalgui/desktop/app/ClientRoot;)Lcom/crystalgui/desktop/app/ClientPortal;
   method public presentedFrames ()J
-  method public readNow (Ljava/lang/Runnable;J)Z
   method public removeClient (Lcom/crystalgui/desktop/app/ClientRoot;)V
   method public run (Ljava/lang/Runnable;)V
   method public setTheme (Ljava/lang/String;)V
@@ -6364,7 +6362,6 @@ com/crystalgui/desktop/app/AppDocument$Backend
   method public consumeComposition (Ljava/lang/String;I)Z
   method public interrupt ()V
   method public presentedFrames ()J
-  method public readNow (Ljava/lang/Runnable;J)Z
   method public runningThread ()Ljava/lang/Thread;
   method public stopped ()Z
   method public suspend (Z)V
@@ -6454,6 +6451,7 @@ com/crystalgui/desktop/app/ClientRoot
   method public onChanged (Ljava/lang/Runnable;)V
   method public overflowing ()Lcom/crystalgui/ui/dom/UIElement;
   method public picture ()Lcom/crystalgui/render/Surface;
+  method public recorded (Lcom/crystalgraphics/api/canvas/CgPaintChunk;FF)V
   method public reserveHeight ()I
   method public reserveWidth ()I
   method public seeThrough ()Z
@@ -6461,6 +6459,7 @@ com/crystalgui/desktop/app/ClientRoot
   method public setContent (Lcom/crystalgui/ui/dom/UIElement;)V
   method public shownAsPicture ()Z
   method public surface (Lcom/crystalgui/render/Surface;)V
+  method public wantsRecording ()Z
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/ClientRoot;
 com/crystalgui/desktop/app/DesktopApplicationHost
   access public,final
@@ -11520,11 +11519,13 @@ com/crystalgui/render/Surface$Owner
   extends java/lang/Object
   method public pictureOnly ()Z
   method public picturesInk ()Z
+  method public recorded (Lcom/crystalgraphics/api/canvas/CgPaintChunk;FF)V
   method public reserveHeight ()I
   method public reserveWidth ()I
   method public seeThrough ()Z
   method public shownAsPicture ()Z
   method public wantsPicture ()Z
+  method public wantsRecording ()Z
   method public,abstract keepsSurface ()Z
   method public,abstract surface (Lcom/crystalgui/render/Surface;)V
 com/crystalgui/render/Surface$Watch
@@ -23437,7 +23438,6 @@ com/crystalgui/viewport/CgUiViewport
   method public presentedCommit ()J
   method public presentedFrames ()J
   method public presenter ()Lcom/crystalgraphics/api/canvas/CgCanvasPresenter;
-  method public readNow (Ljava/lang/Runnable;J)Z
   method public readout (Lcom/crystalgui/viewport/Readout;)Ljava/lang/Object;
   method public run (Ljava/lang/Runnable;)V
   method public runningThread ()Ljava/lang/Thread;

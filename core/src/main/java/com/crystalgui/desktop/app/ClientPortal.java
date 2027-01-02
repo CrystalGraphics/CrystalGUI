@@ -1,7 +1,5 @@
 package com.crystalgui.desktop.app;
 
-import org.joml.Matrix4f;
-import com.crystalgui.ui.box.BoxPainter;
 import java.util.ArrayDeque;
 
 import javax.annotation.Nullable;
@@ -155,8 +153,6 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private ClientPortal page;
     /** Where its client was put from that page's corner, in device pixels. */
     private float clientX, clientY;
-    /* How long the render thread waits for an application before showing its picture */
-    private static final long PATIENCE_NANOS = 2_000_000L;
     private final Vector2f place = new Vector2f();
 
     /**
@@ -457,9 +453,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             appDocument.sized(this, width, height);
             appDocument.execute(() -> client.setClientSize(width, height, barAt1, zoom));
         }
-        // Onto a canvas that stands in the world, its document paints there itself: a picture would be soft. A busy
-        // application's picture is shown instead, so the game is never held up
-        if (ctx != null && ctx.direct() && paintClient(ctx, s)) return;
+        // On a canvas that stands in the world its drawing is replayed, a picture being soft there: the application
+        // records it on its own thread
+        // A panel paints onto its wall and into its far picture alike, so a portal once on a wall stays a wall's
+        standsOnWall |= ctx != null && ctx.direct();
+        if (ctx != null && client.isShownBy(this) && client.onWall(standsOnWall)) appDocument.execute(client::repaint);
+        if (ctx != null && standsOnWall && replay(ctx, s)) return;
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
         // Within a pixel and a half: the picture's size is a whole number of pixels
@@ -502,19 +501,23 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         if (!caption) paintVeil(ctx, box.width(), box.height());
     }
 
-    /* The client's boxes, at this slot: its document's device pixels, this one's s of them to a unit */
-    private boolean paintClient(CgUiPaintContext ctx, float s) {
-        return appDocument.readNow(() -> {
-            Box page = client.box();
-            if (page == null) return;
-            CgCanvas canvas = ctx.canvas();
-            canvas.save();
-            canvas.scale(1f / s, 1f / s);
-            Matrix4f at = page.localToWorld();
-            canvas.translate(-at.m30(), -at.m31());
-            BoxPainter.paintSubtree(page, ctx);
-            canvas.restore();
-        }, PATIENCE_NANOS);
+    private boolean standsOnWall;
+
+    /* The client's last drawing at this slot: its document's device pixels, this one's s of them to a unit */
+    private boolean replay(CgUiPaintContext ctx, float s) {
+        ClientRoot.Drawing drawing = client.drawing();
+        if (drawing == null) return false;
+        CgCanvas canvas = ctx.canvas();
+        canvas.save();
+        canvas.scale(1f / s, 1f / s);
+        canvas.translate(-drawing.x(), -drawing.y());
+        boolean drawn = canvas.replay(drawing.chunk());
+        canvas.restore();
+        if (!drawn) {
+            client.stale(drawing);
+            appDocument.execute(client::repaint);
+        }
+        return drawn;
     }
 
     /** The page's glass that reads past this window's, under its picture. */

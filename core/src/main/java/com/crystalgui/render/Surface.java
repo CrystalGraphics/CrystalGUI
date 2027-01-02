@@ -7,6 +7,7 @@ import com.crystalgraphics.render.graph.CgGraphTexture;
 import com.crystalgui.core.trace.UiTrace;
 
 import javax.annotation.Nullable;
+import com.crystalgraphics.api.canvas.CgPaintChunk;
 
 import org.joml.Matrix3fc;
 
@@ -68,6 +69,22 @@ public final class Surface {
          */
         default boolean shownAsPicture() {
             return false;
+        }
+
+        /**
+         * Whether its drawing is wanted as a portable paint chunk rather than a picture: it is shown where a picture
+         * would be soft, such as on a wall. Its box then paints into the chunk given to {@link #recorded}, and no
+         * surface.
+         */
+        default boolean wantsRecording() {
+            return false;
+        }
+
+        /**
+         * The chunk its box painted, with the box's corner at {@code (x, y)} in the chunk's units. Not
+         * {@code kept()} where it could not be: {@code refusal()} says why.
+         */
+        default void recorded(CgPaintChunk drawn, float x, float y) {
         }
 
         /** Whether it is painted into its surface and composited nowhere: a minimised window while a preview shows it. */

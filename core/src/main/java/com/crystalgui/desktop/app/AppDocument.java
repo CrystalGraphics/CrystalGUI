@@ -73,14 +73,6 @@ public final class AppDocument implements ApplicationDocument {
         }
 
         /** Rung 1 of closing a document that does not answer: its engine checkpoints throw {@code ApplicationAborted}. Any thread. */
-        /**
-         * Runs {@code work}, which only reads the document, as the document on the calling thread, if that takes no longer
-         * than {@code timeoutNanos} to get hold of. False, having run nothing, otherwise.
-         */
-        default boolean readNow(Runnable work, long timeoutNanos) {
-            return false;
-        }
-
         default void abort() {
         }
 
@@ -381,26 +373,6 @@ public final class AppDocument implements ApplicationDocument {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(interrupted);
         }
-    }
-
-    /**
-     * As {@link #ask} for {@code work} that only reads the document, run on the calling thread and never waiting more than
-     * {@code timeoutNanos} for an application that is busy: false, having run nothing, then. For the render thread.
-     *
-     * <pre>{@code
-     * if (!app.readNow(() -> BoxPainter.paintSubtree(page, ctx), 2_000_000L)) picture.drawPicture(ctx, x, y, w, h);
-     * }</pre>
-     */
-    public boolean readNow(Runnable work, long timeoutNanos) {
-        if (document.isReleased()) return false;
-        Runnable current = () -> {
-            try (UIDocument.Running ignored = document.makeCurrent()) {
-                work.run();
-            }
-        };
-        if (!document.isCurrent()) return backend.readNow(current, timeoutNanos);
-        current.run();
-        return true;
     }
 
     /**

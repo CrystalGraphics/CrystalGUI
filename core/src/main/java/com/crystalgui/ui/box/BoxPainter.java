@@ -34,6 +34,7 @@ import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
 import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.canvas.CgPaintChunk;
 import com.crystalgraphics.api.paint.effect.CgShadow;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
@@ -434,6 +435,11 @@ public final class BoxPainter {
             CgTrace.add(UiTrace.FRAME, "culled", 1);
             return;
         }
+        // ITS DRAWING, where a picture would be soft: painted into a chunk another frame replays
+        if (!recording && box.node() instanceof Surface.Owner recorded && recorded.wantsRecording()) {
+            record(box, ctx, base, asContext, recorded);
+            return;
+        }
         // ONLY ITS PICTURE: a minimised window a preview shows, drawn as at rest whatever its last animation left
         if (box.node() instanceof Surface.Owner pictured && pictured.pictureOnly()) {
             Matrix4f own = new Matrix4f(base);
@@ -651,6 +657,32 @@ public final class BoxPainter {
             canvas.restore();
         }
         return true;
+    }
+
+    private boolean recording;
+
+    /* The box and everything in it drawn into a portable chunk, nothing of it kept in surfaces */
+    private void record(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext, Surface.Owner owner) {
+        CgPaintChunk drawn = new CgPaintChunk();
+        CgCanvas canvas = ctx.canvas();
+        Matrix4f at = new Matrix4f(base).mul(box.localToWorld());
+        recording = true;
+        try {
+            ctx.withoutRetention(() -> {
+                canvas.save();
+                canvas.setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+                canvas.beginPortableChunk();
+                try {
+                    paintBoxIn(box, ctx, base, asContext, 1f, true);
+                } finally {
+                    canvas.endChunk(drawn);
+                    canvas.restore();
+                }
+            });
+        } finally {
+            recording = false;
+        }
+        owner.recorded(drawn, at.m30(), at.m31());
     }
 
     private final Matrix4f surfaceScratch = new Matrix4f();

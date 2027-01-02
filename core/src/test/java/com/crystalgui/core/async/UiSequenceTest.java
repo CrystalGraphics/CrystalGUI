@@ -103,28 +103,6 @@ public class UiSequenceTest {
         assertTrue("the caller is still the sequence after runNow", !sequence.isCurrent());
     }
 
-    @Test(timeout = 10_000)
-    public void tryNowGivesUpOnABusySequenceAndRunsNothingQueued() throws Exception {
-        UiSequence sequence = sequence("busy");
-        CountDownLatch started = new CountDownLatch(1), finish = new CountDownLatch(1);
-        sequence.execute(() -> {
-            started.countDown();
-            try {
-                finish.await();
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-            }
-        });
-        assertTrue(started.await(5, TimeUnit.SECONDS));
-        List<String> seen = Collections.synchronizedList(new ArrayList<>());
-        assertTrue("it ran while a turn held the sequence", !sequence.tryNow(() -> seen.add("now"), 1_000_000L));
-        assertTrue(seen.isEmpty());
-        finish.countDown();
-        on(sequence, () -> null);
-        assertTrue(sequence.tryNow(() -> seen.add("now"), 1_000_000_000L));
-        assertEquals(List.of("now"), seen);
-    }
-
     @Test
     public void theTreeIsRefusedOutsideItsSequence() throws Exception {
         UiSequence sequence = sequence("owner");
