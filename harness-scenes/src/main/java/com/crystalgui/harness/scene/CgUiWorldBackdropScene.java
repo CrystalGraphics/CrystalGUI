@@ -8,6 +8,13 @@ import com.crystalgraphics.harness.scene.test.HarnessWorld;
 import com.crystalgraphics.render.scene.CgScene;
 import com.crystalgraphics.widget.CgWidgetComponent;
 import com.crystalgraphics.world.placement.CgPlacement;
+import com.crystalgraphics.collision.CgCollisionWorld;
+import com.crystalgraphics.platform.input.CgInputStage;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.platform.world.CgEntityQuery;
+import com.crystalgraphics.platform.world.CgWorldQuery;
+import com.crystalgraphics.world.placement.client.CgPlacing;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.app.cinema.CrystalCinema;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.screen.CgUiScreen;
@@ -26,6 +33,9 @@ import com.crystalgui.world.CgDocumentContent;
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
+    private static final boolean CLICK = Boolean.getBoolean("crystalgui.harness.backdrop.click");
+    private static final float yawTo = Float.parseFloat(System.getProperty("crystalgui.harness.backdrop.yaw", "0"));
+    private static final float pitchTo = Float.parseFloat(System.getProperty("crystalgui.harness.backdrop.pitch", "0"));
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.harness.backdrop.shots");
     private static final float WIDE = 6, TALL = 3.4f;
     private static final int PX = 1024, PY = 580;
@@ -65,7 +75,9 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
         }
         // Facing south, turned 25 degrees and tipped back 8
         stands = new CgPlacement(0.3, 2.2, 0, 25, 8, WIDE, TALL);
-        panel = CgWidgetComponent.world(new CgDocumentContent(sign(), 1024), stands).pixels(PX).backdrop(true);
+        panel = CgWidgetComponent.world(new CgDocumentContent(sign(), 1024), stands).pixels(PX).backdrop(true)
+                .interactive(12);
+        CgPlacing.world(() -> CgCollisionWorld.of(CgWorldQuery.NONE, CgEntityQuery.NONE));
     }
 
     private static UIDocument sign() {
@@ -73,10 +85,16 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
         UiThemeManager themes = UiThemeManager.getInstance();
         themes.installInto(document.styles());
         document.styles().addStylesheet(StyleSheet.parse(CSS));
+        Button counter = new Button("Click me");
+        int[] clicks = {0};
+        counter.onPressed.connect(() -> {
+            counter.setText("Clicked " + ++clicks[0]);
+            System.out.println("[panel] clicked " + clicks[0]);
+        });
         UIElement sign = box("sign", box("glass", words("heading", "Glass on a wall"),
                 words("words", "backdrop-filter over the real world")),
                 box("side", box("card", words("words", "A document, unchanged")),
-                        box("pill", words("words", "Any CSS"))));
+                        box("pill", words("words", "Any CSS")), counter));
         document.append(sign);
         return document;
     }
@@ -105,6 +123,15 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             CgUiScreen.run(() -> CgUiScreen.desktop().applications().running(CrystalCinema.KIND)
                     .forEach(app -> CgUiScreen.desktop().applicationHost().present(app, Presentation.WORLD)));
         }
+        // The crosshair on the button, and a press as a host sends one
+        if (CLICK && frames == 60) {
+            camera.setYaw(yawTo);
+            camera.setPitch(pitchTo);
+        }
+        if (CLICK && (frames == 90 || frames == 93)) {
+            CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 90, 0, 0));
+        }
+        if (CLICK && frames == 120) ctx.getArtifactService().requestCapture("clicked");
         if (APP && frames == 400) ctx.getArtifactService().requestCapture("app");
         // One shot without the panel, to measure the backdrop against
         if (SHOTS && frames == 91) panel.at(stands.moved(0, -1000, 0));
@@ -137,6 +164,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
+        if (CLICK) return frames < 130;
         if (APP) return frames < 410;
         return !SHOTS || frames < 190;
     }

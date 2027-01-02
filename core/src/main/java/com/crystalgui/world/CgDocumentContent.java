@@ -2,6 +2,7 @@ package com.crystalgui.world;
 
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.texture.CgTexture;
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgraphics.widget.CgWidgetContent;
 import com.crystalgui.ui.dom.UIDocument;
@@ -64,6 +65,11 @@ public final class CgDocumentContent implements CgWidgetContent {
         viewport.frame(frame, viewport.advance(), width, height, content);
         CgCanvasFrame shown = viewport.presenter().presented();
         return shown == null ? null : shown.picture();
+    }
+
+    @Override
+    public boolean mouse(CgSystemInput.Mouse.Event event) {
+        return viewport.consumeMouseEvent(event);
     }
 
     @Override

@@ -12,7 +12,6 @@ import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.theme.UiThemeManager;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.world.CgDocumentContent;
@@ -58,7 +57,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
             if (frame.closed) return;
             frame.build(kind);
             frame.component = CgWidgetComponent.world(new CgDocumentContent(frame.panel, stands.cssWidth()),
-                    stands.placement()).pixels(stands.cssWidth()).backdrop(true);
+                    stands.placement()).pixels(stands.cssWidth()).backdrop(true).interactive(8);
         });
         visible.accept(true);
         return frame;
@@ -70,8 +69,6 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         themes.followUserSettings();
         UIElement layer = new UIElement();
         layer.addClass(WindowFrame.applicationClass(kind.id()));
-        // Until a panel takes input, the pointer over the game is not the panel's
-        layer.set(Attribute.HIT_TRANSPARENT, true);
         layer.layout(layout -> layout.widthPercent(100).heightPercent(100));
         document.keepThemed(layer);
         UIElement portal = document.portalTo(client);
