@@ -345,6 +345,13 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
             ctx.getArtifactService().requestCapture("app-hung");
             ctx.getUi().open(CrystalCinema.KIND);
         }
+        // Held in the hand, the view turned and tipped: it should sit at the lower right, square to the eye
+        if (hung > 0 && frames == hung + 520) {
+            CgWorldScreen.all().get(0).inHand(true);
+            look(35, 1.62f, 2, 0, -20);
+            CgUiScreen.close();
+        }
+        if (hung > 0 && frames == hung + 700) ctx.getArtifactService().requestCapture("app-in-hand");
         // The app again, its screen now listed
         if (hung > 0 && frames == hung + 500) ctx.getArtifactService().requestCapture("app-listed");
         if (frames % 300 == 0) System.out.println("[placement] frame " + frames + " pressed " + pressed + " hung "
@@ -380,7 +387,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
 
     @Override
     public boolean isRunning() {
-        if (APP_SHOTS) return (hung == 0 || frames < hung + 510) && frames < 3000;
+        if (APP_SHOTS) return (hung == 0 || frames < hung + 710) && frames < 3000;
         return !SHOTS || frames < 380;
     }
 
