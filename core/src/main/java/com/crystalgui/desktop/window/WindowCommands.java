@@ -112,6 +112,7 @@ public final class WindowCommands {
         // here -- and what will let W14's Pin do the same.
         registry.register(Command.of(RESTORE, "Restore")
                 .icon("crystalgui:window/restore")
+                .shownWhen(context -> onDesktop(context))
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 10)
                 .run(context -> withFrame(context, WindowFrame::restore))
                 .enabledWhen(context -> {
@@ -124,11 +125,13 @@ public final class WindowCommands {
         // ended up off the work area is exactly what they are for, and that window cannot be right-
         // clicked either -- so Alt+- is the route that matters and it already exists.
         registry.register(Command.of(MOVE, "Move")
+                .shownWhen(context -> onDesktop(context))
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 20)
                 .run(context -> beginKeyboard(context, WindowKeyboardMove.Mode.MOVE))
                 .enabledWhen(context -> canNudge(frameFor(context))));
 
         registry.register(Command.of(SIZE, "Size")
+                .shownWhen(context -> onDesktop(context))
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 30)
                 .run(context -> beginKeyboard(context, WindowKeyboardMove.Mode.SIZE))
                 .enabledWhen(context -> canNudge(frameFor(context))));
@@ -144,6 +147,7 @@ public final class WindowCommands {
 
         registry.register(Command.of(MAXIMIZE, "Maximize")
                 .icon("crystalgui:window/maximize")
+                .shownWhen(context -> onDesktop(context))
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 50)
                 .run(context -> withFrame(context, WindowFrame::maximize))
                 .enabledWhen(context -> {
@@ -164,6 +168,7 @@ public final class WindowCommands {
                 .icon("crystalgui:actions/pin", PIN_ICON_CLASS)
                 .whenToggled("crystalgui:actions/pin-on", "Unpin")
                 .binding("Alt+F1")
+                .shownWhen(context -> onDesktop(context))
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 70)
                 // Sounded here, where somebody asked for it: the engine's own pinning is silent
                 .run(context -> withFrame(context, frame -> {
@@ -199,6 +204,7 @@ public final class WindowCommands {
         // the host's, because a Minecraft client does nothing with it.
         registry.register(Command.of(FULLSCREEN, "Full Screen")
                 .binding("F11")
+                .shownWhen(context -> onDesktop(context))
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 60)
                 .run(context -> withFrame(context, WindowFrame::toggleFullscreen))
                 .toggledWhen(context -> {
@@ -312,6 +318,12 @@ public final class WindowCommands {
      * and there is no pointer to anchor to. The right-click routes go through
      * {@code ContextMenu.attach}, which anchors at the press.</p>
      */
+    /* A frame about a game screen is on no desktop, so there is nowhere to move, maximise or pin it */
+    private static boolean onDesktop(CommandContext context) {
+        WindowFrame frame = frameFor(context);
+        return frame == null || !frame.standsAlone();
+    }
+
     private static void openSystemMenu(CommandContext context) {
         WindowFrame frame = frameFor(context);
         if (frame == null) return;

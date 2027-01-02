@@ -433,6 +433,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     private final UIText titleLabel;
     private final WindowIcon icon;
     private final Button closeButton;
+    private final Tooltip closeTooltip;
     private final Button minimizeButton;
     private final Button maximizeButton;
 
@@ -520,7 +521,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // no title still HAS one, and this constructor does not go through setTitle.
         record.title(initialTitle == null ? "" : initialTitle);
         WindowCaption caption = new WindowCaption(record.title(),
-                this::minimize, this::toggleMaximized, this::requestClose);
+                this::minimize, this::toggleMaximized, this::pressClose);
         titleBar = caption;
         controls = caption.controls();
         titleLabel = caption.titleLabel();
@@ -530,6 +531,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         maximizeButton = caption.maximizeButton();
         closeButton = caption.closeButton();
         maximizeTooltip = caption.maximizeTooltip();
+        closeTooltip = caption.closeTooltip();
         refreshIcon();
         append(titleBar);
 
@@ -917,6 +919,44 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         return closeButton;
     }
 
+    /**
+     * What the close button's tip says, for a frame whose close does something else.
+     *
+     * <pre>{@code
+     * frame.setCloseTip("Minimize");
+     * }</pre>
+     */
+    public WindowFrame setCloseTip(String text) {
+        closeTooltip.setText(text);
+        return this;
+    }
+
+    /**
+     * For a frame on no desktop, about a game screen: its close button and <i>Minimize</i> run {@code minimise}, and
+     * <i>Close</i> in its menu runs {@code close}. The rows that arrange a window on a desktop are left out.
+     *
+     * <pre>{@code
+     * frame.standAlone(this::putScreenDown, this::close);
+     * }</pre>
+     */
+    public WindowFrame standAlone(Runnable minimise, Runnable close) {
+        alone = minimise;
+        aloneClose = close;
+        return this;
+    }
+
+    public boolean standsAlone() {
+        return alone != null;
+    }
+
+    @Nullable
+    private Runnable alone, aloneClose;
+
+    private void pressClose() {
+        if (alone != null) alone.run();
+        else requestClose();
+    }
+
     public Button minimizeButton() {
         return minimizeButton;
     }
@@ -1287,6 +1327,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     @Override
     @Nullable
     public Object getData(DataKey<?> dataKey) {
+        // Its application, so its menu offers what the application's other menus do
+        if (dataKey == ApplicationKind.DATA_KEY) return application();
         return dataKey == WINDOW_FRAME || dataKey == FullscreenHost.KEY ? this : null;
     }
 
@@ -1840,6 +1882,10 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     @Override
     public boolean requestClose() {
+        if (aloneClose != null) {
+            aloneClose.run();
+            return true;
+        }
         closedOnItsOwn = true;
         closedWithOthers = false;
         return askToClose();
@@ -2735,6 +2781,10 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * eviction, or a caller that simply wants the window gone. An OS animates what the USER did.</p>
      */
     public void minimize() {
+        if (alone != null) {
+            alone.run();
+            return;
+        }
         if (record.state() != WindowState.VISIBLE) return;
         leaveScreen();
         // DEACTIVATED ON THE PRESS, not when the animation lands. Every window manager treats a minimise

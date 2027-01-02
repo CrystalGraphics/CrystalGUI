@@ -4,10 +4,9 @@
  *   .app-screen                     an app's: .app-screen-dim or .app-screen-blur over the game
  *     .app-screen-stage             all it shows, which grows and shrinks as it opens and closes
  *     clientportal                  its page
- *     window.screen-frame           the theme's window behind it, .screen-frame-caption over it (window.css)
- *   .app-screen-filling             one that fills: inset, so its window shows round it
- *     .app-screen-bar               its buttons, in the top right corner
- *       .app-screen-to-window
+ *     window                        a framed screen's, as its window on the desktop, the page inside it
+ *     .app-screen-bar               a frameless screen's buttons, in the top right corner
+ *       .app-screen-to-window       the way back to a window, on either
  *   .screen-fault-host              what it shows if the app stops working
  *     .screen-fault
  *       .screen-fault-title  .screen-fault-detail
@@ -35,9 +34,19 @@
     flex-direction: column;
 }
 
-/* The stage has the layer's room, so a filling screen's is the stage's */
-.app-screen-filling > .app-screen-stage {
+/* A framed screen's window fills all but a margin, unless its content is smaller; it is neither moved nor resized */
+.app-screen-framed > .app-screen-stage {
+    box-sizing: border-box;
+    padding: 24px;
+    justify-content: center;
+    align-items: center;
+}
+
+.app-screen-framed > .app-screen-stage > window {
     position: relative;
+    width: 100%;
+    height: 100%;
+    resize: none;
 }
 
 /* Opens and closes as a window does: the layer and its scrim fade, and what is on it grows or shrinks */
@@ -66,12 +75,6 @@
     height: 100%;
 }
 
-/* Room about a filling screen's page for its window's corners and caption */
-.app-screen-filling {
-    box-sizing: border-box;
-    padding: 48px 24px 24px;
-}
-
 .app-screen-dim {
     background-color: var(--screen-scrim);
 }
@@ -90,7 +93,7 @@
     flex-direction: row;
 }
 
-.app-screen-to-window {
+.app-screen .app-screen-to-window {
     overlay: icon("crystalgui:window/restore");
 }
 

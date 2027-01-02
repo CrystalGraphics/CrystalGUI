@@ -1543,7 +1543,22 @@ public final class ApplicationKind {
         }
     }
 
-    /** How a game screen treats an application. */
+    /**
+     * How a game screen treats an application.
+     *
+     * <p><b>Closing a screen does not end the application</b> unless the kind says so. The screen's close button is a
+     * minimise: the application keeps running, on the taskbar, and comes back as it was left. Escape and the closing
+     * keys put it away the same way.</p>
+     *
+     * <pre>{@code
+     * .screen(s -> s.fills())                       // kept: a video keeps playing, a form keeps what was typed
+     * .screen(s -> s.destroyOnClose())              // a plain game screen: gone once closed, fresh the next time
+     * .screen(s -> s.destroyOnClose().frameless())  // and with no window round it, drawing its own
+     * }</pre>
+     *
+     * <p>A framed screen has the window an application has on the desktop, without minimise and maximise: a button
+     * beside the close button shows it as a window, and a right-click on the title bar offers <i>Show As</i>.</p>
+     */
     public static final class Screen {
         private boolean pausesGame;
         private boolean destroyOnClose;
@@ -1687,7 +1702,10 @@ public final class ApplicationKind {
             return this;
         }
 
-        /** Its close ends it rather than hiding it. */
+        /**
+         * Closing the screen ends the application: a plain game screen, with nothing to come back to. The close button
+         * reads <i>Close</i> instead of <i>Minimize</i>.
+         */
         public Screen destroyOnClose() {
             this.destroyOnClose = true;
             return this;

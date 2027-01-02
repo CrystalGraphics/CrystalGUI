@@ -34,6 +34,7 @@ final class WindowCaption extends UIElement {
     private final Button maximizeButton = new Button("");
     private final Button closeButton = new Button("");
     private final Tooltip maximizeTooltip;
+    private final Tooltip closeTooltip;
 
     WindowCaption(String title, Runnable minimise, Runnable toggleMaximise, Runnable close) {
         addClass(WindowFrame.TITLE_BAR_CLASS);
@@ -60,7 +61,8 @@ final class WindowCaption extends UIElement {
 
         closeButton.addClass(WindowFrame.CLOSE_CLASS);
         closeButton.attachListener(close);
-        Tooltip.attach(closeButton, WindowFrame.CLOSE_TOOLTIP).addClass(Tooltip.WAIT_CLASS);
+        closeTooltip = Tooltip.attach(closeButton, WindowFrame.CLOSE_TOOLTIP);
+        closeTooltip.addClass(Tooltip.WAIT_CLASS);
         controls.append(closeButton);
 
         icon.addClass(WindowFrame.ICON_CLASS);
@@ -101,6 +103,10 @@ final class WindowCaption extends UIElement {
 
     Button closeButton() {
         return closeButton;
+    }
+
+    Tooltip closeTooltip() {
+        return closeTooltip;
     }
 
     Tooltip maximizeTooltip() {

@@ -1,7 +1,6 @@
 package com.crystalgui.screen;
 
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.desktop.window.ScreenFrame;
 import com.crystalgui.desktop.window.WindowRegistry;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -53,7 +52,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
     static final String STAGE_CLASS = "app-screen-stage";
     /** The strip at its top edge: the content's caption actions, and the switch back to a window. */
     static final String BAR_CLASS = "app-screen-bar";
-    static final String FILLING_CLASS = "app-screen-filling";
+    static final String FRAMED_CLASS = "app-screen-framed";
     static final String TO_WINDOW_CLASS = "app-screen-to-window";
 
     @Nullable
@@ -74,8 +73,13 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
     @Nullable
     private Connection motion;
     private boolean closing;
+    /* The window about it, as on the desktop; null for a frameless screen */
     @Nullable
-    private ScreenFrame frame;
+    private WindowFrame frame;
+    /* Whether its window goes round content smaller than the screen, once that is known */
+    private boolean decided, fitted;
+    /* Opened over the desktop, which its close button goes back to */
+    private volatile boolean fromDesktop;
     private volatile float[] measured;
     /** Its close is a destroy: {@code close()} or {@code release()}, not the player's close of a kept screen. */
     private boolean destroying;
@@ -194,6 +198,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
         Desktop desktop = CgUiScreen.desktop();
         ApplicationScreen screen = new ApplicationScreen(application, kind, presentation, document, view, desktop, quit,
                 visible, evict);
+        screen.fromDesktop = CgUiScreen.isOpen();
         screen.build(content);
         if (presentation == Presentation.HUD) CgUiScreen.showApplicationLayer(screen.layer);
         // A MENU'S SCREEN IS THE HOST'S CONTAINER SCREEN, which pairs with it as the menu opens: a container's or the game's
@@ -223,34 +228,35 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
             WindowChrome caption = view.caption();
             if (caption != null) actions = caption.captionActions();
         }
-        // Its window, behind what it shows; not over the HUD, where an application is a bare overlay
+        // The window it has on the desktop, standing alone; not over the HUD, where an application is a bare overlay
         if (presentation != Presentation.HUD && application != null && view != null && kind.screen().isFramed()) {
-            frame = new ScreenFrame(kind.displayName(), kind.icon(), this::hide);
-            if (kind.screen().filling()) layer.addClass(FILLING_CLASS);
-            stage.append(frame.backing());
+            layer.addClass(FRAMED_CLASS);
+            frame = window();
+            stage.append(frame);
         }
         if (view == null) {
             stage.append(content);
         } else {
             // CENTRED, at its own size, unless it fills: a portal has no size but the one it is given.
             portal = view.portal(!kind.screen().filling());
-            stage.append(portal);
+            if (frame == null) stage.append(portal);
+            else {
+                portal.layout(l -> l.widthPercent(100f).heightPercent(100f));
+                frame.content().append(portal);
+            }
             // ITS POPUPS IN THE SHELL'S TOP LAYER, as a window's are.
             document.showPopupsIn(CgUiScreen.shellDocument());
         }
         if (presentation == Presentation.HUD || application == null) return;
         Button toWindow = new Button("");
-        toWindow.addClass(WindowChrome.CAPTION_ACTION_CLASS);
+        toWindow.addClass(frame != null ? WindowFrame.MAXIMIZE_CLASS : WindowChrome.CAPTION_ACTION_CLASS);
         toWindow.addClass(TO_WINDOW_CLASS);
         toWindow.attachListener(() -> desktop.applicationHost().present(application, Presentation.WINDOW));
         Tooltip.attach(toWindow, "Show in a window").addClass(Tooltip.WAIT_CLASS);
         if (frame != null) {
-            if (kind.fromServer() != null) frame.markFromServer(kind.fromServer());
-            if (actions instanceof ClientPortal bar) frame.addChrome(bar.beside(portal));
-            else if (actions != null) frame.addChrome(actions);
-            frame.addButton(toWindow);
-            stage.append(frame.caption());
-            layer.onConnected(() -> layer.document().scheduler().every(layer, seconds -> placeFrame()));
+            // Where the window's maximise is
+            frame.controls().insertAt(frame.controls().children().indexOf(frame.closeButton()), toWindow);
+            if (!kind.screen().filling()) layer.onConnected(() -> layer.document().scheduler().every(layer, seconds -> fit()));
             return;
         }
         UIElement bar = new UIElement();
@@ -295,30 +301,67 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
         closing = motion != null;
     }
 
-    /* Each frame on the shell's thread: the window round the content, wherever the content is */
-    private void placeFrame() {
-        Box slot = portal == null ? null : portal.box();
-        if (slot == null || ended) return;
-        if (kind.screen().filling()) {
-            frame.around(slot.x(), slot.y(), slot.width(), slot.height());
-            return;
+    /* Before the portal goes in: its glass and its caption are the window's, found by looking up from it */
+    private WindowFrame window() {
+        WindowFrame window = new WindowFrame(kind.displayName());
+        if (kind.icon() != null) window.setIcon(kind.icon());
+        window.setApplication(kind);
+        window.addClass(WindowFrame.applicationClass(kind.id()));
+        window.setActive(true);
+        window.minimizeButton().setDisplayed(false);
+        window.maximizeButton().setDisplayed(false);
+        // THE CLOSE BUTTON PUTS THE SCREEN AWAY, unless the screen's own close ends it (destroyOnClose)
+        window.standAlone(kind.screen().destroysOnClose() ? this::close : this::putScreenDown, this::close);
+        if (!kind.screen().destroysOnClose()) window.setCloseTip(WindowFrame.MINIMIZE_TOOLTIP);
+        WindowChrome caption = view.caption();
+        if (caption != null) {
+            window.setState(WindowFrame.ADOPTED_STATE, true);
+            window.adoptChrome(caption);
         }
-        // Its content's own box is the application's thread's to read: this frame shows the last answer
+        // THE HOST'S MARK on a server's application, in the caption, which its documents cannot reach
+        if (kind.fromServer() != null) window.markFromServer(kind.fromServer());
+        return window;
+    }
+
+    /* Off the screen by its close button: back to the desktop where it came from one, as a minimised window is */
+    private void putScreenDown() {
+        boolean back = fromDesktop && !kind.screen().destroysOnClose();
+        CgHostThread.CLIENT.run(() -> {
+            if (CgUiScreen.screenUp() != this) return;
+            CgScreens.close(owner);
+            if (back) CgUiScreen.open();
+        });
+    }
+
+    /*
+     * Each frame on the shell's thread: content smaller than the screen gets a window its own size, once the client is
+     * laid out at the screen's; content that takes the whole page leaves the window as large as the screen.
+     */
+    private void fit() {
+        Box slot = portal == null ? null : portal.box();
+        if (slot == null || ended || (decided && !fitted) || frame.box() == null) return;
         float shell = slot.zoom();
         document.execute(() -> {
+            Box page = view.client().box();
             UIElement content = view.content();
             Box shown = content == null ? null : content.box();
-            if (shown != null) {
-                float scale = shown.zoom() / shell;
-                measured = new float[]{shown.worldX() * scale, shown.worldY() * scale,
-                        shown.width() * scale, shown.height() * scale};
+            if (page != null && shown != null) {
+                measured = new float[]{page.width() * page.zoom() / shell, page.height() * page.zoom() / shell,
+                        shown.width() * shown.zoom() / shell, shown.height() * shown.zoom() / shell};
             }
         });
         float[] at = measured;
-        if (at == null) return;
-        // Content that takes the whole page leaves its window nowhere to show: it is inset, as a filling one is
-        if (at[2] >= slot.width() - 0.5f || at[3] >= slot.height() - 0.5f) layer.addClass(FILLING_CLASS);
-        frame.around(slot.x() + at[0], slot.y() + at[1], at[2], at[3]);
+        if (at == null || Math.abs(at[0] - slot.width()) > 1.5f || Math.abs(at[1] - slot.height()) > 1.5f
+                || !(at[2] > 0 && at[3] > 0)) return;
+        boolean smaller = at[2] < slot.width() - 0.5f && at[3] < slot.height() - 0.5f;
+        if (!decided) {
+            decided = true;
+            fitted = smaller;
+        }
+        // Once fitted, only a page that has grown moves it
+        if (!fitted || (at[2] <= slot.width() + 0.5f && at[3] <= slot.height() + 0.5f && !smaller)) return;
+        Box around = frame.box();
+        frame.resizeTo(at[2] + around.width() - slot.width(), at[3] + around.height() - slot.height());
     }
 
     /** The client's thread. */
@@ -349,6 +392,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
             visible.accept(true);
             return;
         }
+        fromDesktop = CgUiScreen.isOpen();
         // ONE OPEN AT A TIME: a launcher activates the instance it finds, then the one it was answered
         if (CgUiScreen.screenUp() != this && !opening) {
             opening = true;

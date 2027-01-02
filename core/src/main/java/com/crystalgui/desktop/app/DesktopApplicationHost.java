@@ -291,8 +291,9 @@ public final class DesktopApplicationHost implements ApplicationHost {
             if (app != null) frame.setTheme(app.theme());
         }
         Presentation shownAs = frame.presentation();
-        if (own == null) SizeClasses.follow(content, shownAs, kind.compactBelow());
-        else own.execute(() -> SizeClasses.follow(content, shownAs, kind.compactBelow()));
+        boolean framed = shownAs == Presentation.SCREEN && own != null && kind.screen().isFramed();
+        if (own == null) SizeClasses.follow(content, shownAs, framed, kind.compactBelow());
+        else own.execute(() -> SizeClasses.follow(content, shownAs, framed, kind.compactBelow()));
         boolean pairing;
         synchronized (FRAMES) {
             FRAMES.put(application, frame);
