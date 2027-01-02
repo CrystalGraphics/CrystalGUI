@@ -114,6 +114,7 @@ final class WorldFrame implements ApplicationFrame {
                     stands.placement()).pixels(pixels).backdrop(true).interactive(WorldDesktop.within(8, stands.placement()));
             // The application's own document is where its widgets are, not the panel's
             document.document().soundsAt(stands.placement());
+            document.document().fullscreen().elsewhere(WallFullScreen::take);
             STANDING.put(document, frame);
         });
         visible.accept(true);
@@ -315,6 +316,7 @@ final class WorldFrame implements ApplicationFrame {
             if (STANDING.remove(document, this)) {
                 document.showAt(0);
                 document.document().soundsAt(null);
+                document.document().fullscreen().elsewhere(null);
             }
         });
     }

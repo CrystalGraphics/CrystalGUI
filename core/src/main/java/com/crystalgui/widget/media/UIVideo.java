@@ -12,6 +12,7 @@ import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgraphics.platform.rhi.CgRHI;
 import com.crystalgraphics.render.graph.CgRecording;
+import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.render.CgUiPaintContext;
@@ -76,7 +77,8 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>The picture keeps its shape, centred, whatever size the element is given.</li>
  *   <li>It needs a size from the sheet or the caller: it does not take the film's.</li>
- *   <li>Keys as {@link UIMedia}, and F fills the screen, Esc leaves it.</li>
+ *   <li>Keys as {@link UIMedia}, and F fills the screen, Esc leaves it; T is theater mode inside a
+ *       {@link TheaterHost}.</li>
  *   <li>{@link #stats} lays what is playing over the film, as its menu's Stats for Nerds does.</li>
  * </ul>
  */
@@ -165,6 +167,15 @@ public class UIVideo extends UIMedia {
         // Drawn in pieces in place of its icon, so the arrows can turn round
         full.addClass("media-bar-full");
         full.append(new SvgElement("crystalgui:ui/media/expand.svg").addClass("media-bar-expand").setHitTest(false));
+        ActionButton theater = ActionButton.command(MediaCommands.THEATER).context(this);
+        theater.addClass("media-bar-theater");
+        theater.setDisplayed(false);
+        // Only where something around this video offers it
+        whileConnected(() -> {
+            theater.setDisplayed(CommandContext.of(this).data().get(TheaterHost.KEY) != null);
+            return () -> { };
+        });
+        bar().ends(bar().named(theater));
         bar().ends(bar().named(full));
         poster.addClass("media-poster");
         poster.setHitTest(false);
@@ -565,6 +576,30 @@ public class UIVideo extends UIMedia {
     public boolean isFullScreen() {
         UIDocument document = document();
         return document != null && document.fullscreen().is(this);
+    }
+
+    /**
+     * Another view of what this one plays, to show somewhere else: the same player, so the same place, sound and
+     * subtitles, and its controls do what this one's do.
+     *
+     * <pre>{@code
+     * UIVideo there = here.mirror();
+     * other.append(there);
+     * there.keepUpWith(here);          // each frame, if {@code here} may move to another video
+     * }</pre>
+     */
+    public UIVideo mirror() {
+        UIVideo other = new UIVideo();
+        other.titled(title(), author());
+        other.keepUpWith(this);
+        return other;
+    }
+
+    /** Shows what {@code source} shows now. Cheap where nothing changed. */
+    public UIVideo keepUpWith(UIVideo source) {
+        CgMediaPlayer playing = source.playerIfOpen();
+        if (playing != null) follow(playing, source.remote());
+        return this;
     }
 
     /**

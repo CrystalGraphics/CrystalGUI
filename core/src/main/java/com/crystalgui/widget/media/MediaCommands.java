@@ -60,6 +60,8 @@ public final class MediaCommands {
     /** The one before in a queue, and the one after. */
     public static final String PREVIOUS = "media.previous";
     public static final String PICTURE_IN_PICTURE = "media.pictureInPicture";
+    /** Offered inside a {@link TheaterHost}. */
+    public static final String THEATER = "media.theater";
     public static final String NEXT = "media.next";
     public static final String PREVIOUS_FRAME = "media.previousFrame";
     public static final String NEXT_FRAME = "media.nextFrame";
@@ -95,6 +97,7 @@ public final class MediaCommands {
         keymap.bind("UP", LOUDER);
         keymap.bind("DOWN", QUIETER);
         keymap.bind("F", FULL_SCREEN);
+        keymap.bind("T", THEATER);
         keymap.bind("Shift+P", PREVIOUS);
         keymap.bind("Shift+N", NEXT);
         keymap.bind("COMMA", PREVIOUS_FRAME);
@@ -146,6 +149,15 @@ public final class MediaCommands {
         }).icon(ActionIcons.FULL_SCREEN).whenToggled(ActionIcons.EXIT_FULL_SCREEN, "Exit Full Screen")
                 .enabledWhen(when(media -> media instanceof UIVideo))
                 .toggledWhen(when(media -> media instanceof UIVideo video && video.isFullScreen())).menu(MENU, "2_sound", 10));
+        registry.register(on(THEATER, "Theater Mode", media -> { }).run(context -> {
+            TheaterHost host = context.data().get(TheaterHost.KEY);
+            if (host != null) host.theater(!host.isTheater());
+        }).icon("crystalgui:ui/media/theater.svg").whenToggled("crystalgui:ui/media/theater-exit.svg", "Leave Theater Mode")
+                .enabledWhen(context -> context.data().get(TheaterHost.KEY) != null)
+                .toggledWhen(context -> {
+                    TheaterHost host = context.data().get(TheaterHost.KEY);
+                    return host != null && host.isTheater();
+                }).menu(MENU, "2_sound", 11));
         registry.register(on(PICTURE_IN_PICTURE, "Picture in Picture", media -> {
             UIVideo video = (UIVideo) media;
             video.pictureInPicture(!video.isInPictureInPicture());

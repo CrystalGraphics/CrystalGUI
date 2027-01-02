@@ -1,5 +1,7 @@
 package com.crystalgui.ui.service;
 
+import java.util.function.Predicate;
+
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.service.CgHostWindow;
 import com.crystalgui.core.command.CommandContext;
@@ -43,6 +45,8 @@ public final class Fullscreen {
     /** What was asked for, and what is on the screen: the second follows once the screen is covered. */
     private @Nullable UIElement element, shown;
     private @Nullable Runnable windowBack;
+    private @Nullable Predicate<UIElement> elsewhere;
+    private boolean monitorHeld;
 
     private Connection settling = Connection.DISCONNECTED;
     private boolean switching;
@@ -62,9 +66,23 @@ public final class Fullscreen {
         return element == candidate;
     }
 
+    /**
+     * For a document shown where filling itself fills nothing the player sees, as one on a panel in the world: what is
+     * offered each request first. One it answers false to fills the document, and the host's window is left alone.
+     *
+     * <pre>{@code
+     * document.fullscreen().elsewhere(wanted -> showOnThePlayersScreen(wanted));
+     * document.fullscreen().elsewhere(null);     // shown on screen again
+     * }</pre>
+     */
+    public void elsewhere(@Nullable Predicate<UIElement> takes) {
+        elsewhere = takes;
+    }
+
     /** Gives {@code wanted}, an element of this document, the screen. */
     public void request(UIElement wanted) {
         if (wanted == element || wanted.document() != document) return;
+        if (elsewhere != null && elsewhere.test(wanted)) return;
         element = wanted;
         change();
     }
@@ -146,11 +164,13 @@ public final class Fullscreen {
             Runnable window = windowBack;
             windowBack = null;
             if (window != null) window.run();
-            CgHostThread.CLIENT.run(Fullscreen::releaseMonitor);
+            if (monitorHeld) CgHostThread.CLIENT.run(Fullscreen::releaseMonitor);
+            monitorHeld = false;
         }
         if (wanted == null) return;
         FullscreenHost host = CommandContext.of(wanted).data().get(FullscreenHost.KEY);
-        CgHostThread.CLIENT.run(Fullscreen::holdMonitor);
+        monitorHeld = elsewhere == null;
+        if (monitorHeld) CgHostThread.CLIENT.run(Fullscreen::holdMonitor);
         windowBack = host == null ? null : host.fillScreen();
         shown = wanted;
         wanted.setState(STATE, true);

@@ -2,7 +2,7 @@
  *
  *   .crystal-cinema                      :state(empty) nothing up,
  *                                        :state(message) words where the picture goes,
- *                                        :state(side-open) the side over a narrow window's video.
+ *                                        :state(side-open) the side over a narrow window's video. :state(theater) the video alone.
  *                                        A small window is the picture alone
  *     .cinema-backdrop > video.cinema-glow      what plays, far out of focus, behind the whole window;
  *                       image.cinema-glow      the waiting link's picture, until something plays
@@ -463,6 +463,39 @@ linkcard.cinema-waiting {
             border-radius: 0;
             box-shadow: none;
         }
+    }
+}
+
+/* Theater mode: the video has the window, or the wall screen. Its bar's button, or T, brings the rest back */
+.crystal-cinema:state(theater) {
+    .cinema-search,
+    .cinema-problem,
+    .cinema-now,
+    .cinema-side {
+        display: none;
+    }
+
+    .cinema-main {
+        width: 100%;
+        padding: 0;
+        gap: 0;
+    }
+
+    &.in-window .cinema-main {
+        padding-top: var(--window-title-height);
+    }
+
+    .cinema-main > .cinema-stage {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+    }
+
+    .cinema-screen {
+        height: 100%;
+        aspect-ratio: auto;
+        border-radius: 0;
+        box-shadow: none;
     }
 }
 

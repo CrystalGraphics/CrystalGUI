@@ -22,6 +22,9 @@ import com.crystalgraphics.storage.web.CgWebException;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgraphics.storage.web.CgWebTrust;
 import com.crystalgraphics.storage.web.CgWebUrl;
+import com.crystalgui.widget.media.TheaterHost;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.collection.list.DragReorder;
@@ -61,7 +64,7 @@ import javax.annotation.Nullable;
  * With a watch party near, the video is the party's own player, so nothing is fetched twice, and play, pause, seek and
  * speed ask the server. With none, the app owns a player and a queue of its own.
  */
-final class CinemaView extends UIElement {
+final class CinemaView extends UIElement implements DataProvider, TheaterHost {
 
     private static final String LINK_FILE = "link.txt";
     /* A video watched to a line: its link, a tab, its title. Newest first */
@@ -170,6 +173,22 @@ final class CinemaView extends UIElement {
 
     /* What the card and the side were last drawn from: they are rebuilt only when it changes */
     private String cardShows = "-", sideShows = "-";
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> key) {
+        return key == TheaterHost.KEY ? this : null;
+    }
+
+    @Override
+    public boolean isTheater() {
+        return hasState("theater");
+    }
+
+    @Override
+    public void theater(boolean on) {
+        setState("theater", on);
+    }
 
     CinemaView(CgConfigStorage storage) {
         this.storage = storage;
