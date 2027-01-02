@@ -126,6 +126,18 @@ public class PopupPlacementTest extends UiDocumentTestBase {
         assertTrue(document.promotedNodes().stream().noneMatch(n -> n instanceof PopupPortal));
     }
 
+    /** On a wall, say: a full screen video there filled the desktop from this overlay. */
+    @Test
+    public void aWindowShownElsewhereKeepsItsPopupsOffThisShell() {
+        openMenu();
+        assertTrue(portal.box().width() > 0f);
+        UIDocument elsewhere = new UIDocument();
+        elsewhere.append(application.active());
+        elsewhere.frame(0.016f, 400, 300);
+        for (int i = 0; i < 4; i++) frame();
+        assertEquals(0f, portal.box().width(), 0f);
+    }
+
     /** Where the menu really is in the application's document, in its pixels: its box's centre. */
     private float[] menuCentrePixels() {
         Box box = menu.box();

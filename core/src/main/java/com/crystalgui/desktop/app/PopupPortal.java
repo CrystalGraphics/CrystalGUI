@@ -196,9 +196,10 @@ final class PopupPortal extends UIElement {
         ClientPortal window = appDocument.activePage();
         Box windowBox = window == null ? null : window.box();
         UIDocument shell = document();
-        // Only the shell the window is in can say where it is
-        if (windowBox != null && shell != null && window.document() == shell) boundPopups(window, windowBox, shell);
-        if (occupied == null || windowBox == null || shell == null) {
+        // A window elsewhere, as on a panel in the world, is that document's portal to show: its place means nothing here
+        boolean ours = windowBox != null && shell != null && window.document() == shell;
+        if (ours) boundPopups(window, windowBox, shell);
+        if (occupied == null || !ours) {
             setPlace(left, top, 0f, 0f);
             slotsFor(new float[0][]);
             panesFor(List.of());
