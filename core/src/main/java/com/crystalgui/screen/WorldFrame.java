@@ -133,6 +133,7 @@ final class WorldFrame implements ApplicationFrame, DesktopApplicationHost.Relea
         themes.followUserSettings();
         UIElement layer = new UIElement();
         layer.addClass(WindowFrame.applicationClass(kind.id()));
+        layer.addClass("world-panel");
         layer.layout(layout -> layout.widthPercent(100).heightPercent(100));
         document.keepThemed(layer);
         // THE HOST'S MARK on a server's application: on a wall it could otherwise pose as anything

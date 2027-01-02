@@ -37,6 +37,7 @@ import com.crystalgui.world.CgDocumentContent;
 public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     private static final boolean APP = Boolean.getBoolean("crystalgui.harness.backdrop.app");
+    private static final boolean PUT = Boolean.getBoolean("crystalgui.harness.backdrop.put");
     private static final boolean FOCUS = Boolean.getBoolean("crystalgui.harness.backdrop.focus");
     private TextField typed;
     private static final boolean DESKTOP = Boolean.getBoolean("crystalgui.harness.backdrop.desktop");
@@ -195,6 +196,21 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
             }
         }
         if (FOCUS && frames == 160) ctx.getArtifactService().requestCapture("focus");
+        // Put in World from the window's menu: run the command, aim, click
+        if (PUT && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
+        if (PUT && frames == 60) {
+            CgUiScreen.run(() -> WorldDesktop.holdApp(CrystalCinema.KIND));
+            panel.at(stands.moved(0, -1000, 0));
+            CgPlacing.world(() -> CgCollisionWorld.of(CgWorldQuery.NONE, CgEntityQuery.NONE));
+        }
+        if (PUT && frames == 70) {
+            camera.setYaw(0);
+            camera.setPitch(-8);
+        }
+        if (PUT && (frames == 130 || frames == 133)) {
+            CgInputStage.WORLD.mouseButton(new CgSystemInput.Mouse.Event(0, 0, 0, 0, 0, frames == 130, 0, 0));
+        }
+        if (PUT && frames == 240) ctx.getArtifactService().requestCapture("put");
         // The desktop with an application open, closed, then on a panel of its own
         if (DESKTOP && frames == 5) ctx.getUi().open(CrystalCinema.KIND);
         if (DESKTOP && frames == 60) {
@@ -252,6 +268,7 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
 
     @Override
     public boolean isRunning() {
+        if (PUT) return frames < 250;
         if (FOCUS) return frames < 170;
         if (DESKTOP) return frames < 310;
         if (APP_CLICK) return frames < 410;

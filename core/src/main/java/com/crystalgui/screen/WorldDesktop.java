@@ -26,6 +26,13 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.viewport.CgUiViewport;
+import java.util.List;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.desktop.app.AppDocument;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.ApplicationFrame;
+import com.crystalgui.application.Application;
 import com.crystalgui.viewport.Readouts;
 
 import javax.annotation.Nullable;
@@ -48,9 +55,10 @@ import javax.annotation.Nullable;
 public final class WorldDesktop {
 
     private static final String HIDE = "desktop.hideWorldPanels", SHOW = "desktop.showWorldPanels";
+    private static final String PUT_APP = "application.putInWorld", BRING_BACK = "desktop.bringPanelsBack";
     private static final String PUT = "desktop.putInWorld";
     private static final String TAKE = "desktop.takeFromWorld";
-    private static final float REACH = 8, HELD_WIDTH = 4.8f;
+    private static final float REACH = 8, HELD_WIDTH = 4.8f, APP_WIDTH = 3.2f;
 
     /* Render thread */
     @Nullable
@@ -150,10 +158,85 @@ public final class WorldDesktop {
         }
     };
 
+    /* The running application of {@code kind} that a panel can show: one with a document of its own */
+    @Nullable
+    private static Application placeable(@Nullable ApplicationKind kind) {
+        if (kind == null || !CgUiScreen.isInstalled()) return null;
+        var applications = CgUiScreen.desktop().applications();
+        for (Application each : applications.running(kind)) {
+            if (applications.documentOf(each) instanceof AppDocument) return each;
+        }
+        return null;
+    }
+
+    /**
+     * Picks a running application's window up to place in the world, as its menu's <i>Put in World</i>: the panel takes
+     * the window's shape and pixels. Nothing for a kind not running, or with no document of its own. The desktop's
+     * thread.
+     */
+    public static void holdApp(@Nullable ApplicationKind kind) {
+        Application app = placeable(kind);
+        if (app == null) return;
+        Desktop desktop = CgUiScreen.desktop();
+        AppDocument document = (AppDocument) desktop.applications().documentOf(app);
+        float width = document.windowDeviceWidth(), height = document.windowDeviceHeight();
+        if (!(width > 0 && height > 0)) return;
+        CgPlaced placed = new CgPlaced() {
+            @Override
+            public void move(CgPlacement to) {
+                CgUiScreen.execute(() -> {
+                    desktop.applicationHost().stands(kind, to, Math.round(width));
+                    desktop.applicationHost().present(app, Presentation.WORLD);
+                });
+            }
+
+            @Override
+            public void remove() {
+                CgUiScreen.execute(() -> desktop.applicationHost().present(app, Presentation.WINDOW));
+            }
+        };
+        CgHostThread.CLIENT.run(() -> {
+            if (CgPlacing.current() != null) return;
+            if (CgUiScreen.isOpen()) CgUiScreen.close();
+            CgPlacing.hold(CgPlacementSession.pick(CgPlacementRules.of(width / height))
+                    .width(APP_WIDTH)
+                    .target(at -> {
+                        placed.move(at);
+                        return CgReply.of(placed);
+                    })
+                    .onEnd(session -> {
+                        if (session.state() != CgPlacementSession.State.PLACED) CgUiScreen.open();
+                    }), (canvas, w, h) -> canvas.box(0, 0, w, h).fill(0xB0101820).draw());
+        });
+    }
+
+    /* Every application on a panel, back in a window. The shell's thread */
+    private static void bringBack() {
+        Desktop desktop = CgUiScreen.desktop();
+        for (Application each : List.copyOf(desktop.applications().running())) {
+            ApplicationFrame frame = DesktopApplicationHost.frameOf(each);
+            if (frame != null && frame.presentation() == Presentation.WORLD) {
+                desktop.applicationHost().present(each, Presentation.WINDOW);
+            }
+        }
+    }
+
     /* The desktop's right-click rows */
     static void registerCommands() {
         Commands registry = Commands.process();
         if (registry.contains(PUT)) return;
+        registry.register(Command.of(PUT_APP, "Put in World")
+                .menu(MenuId.TASKBAR_ENTRY, "3_world", 10)
+                .menu(MenuId.APPLICATION, "3_world", 10)
+                .menu(MenuId.WINDOW_SYSTEM, "3_world", 10)
+                .run(context -> holdApp(context.data().get(ApplicationKind.DATA_KEY)))
+                .shownWhen(context -> placeable(context.data().get(ApplicationKind.DATA_KEY)) != null)
+                .enabledWhen(context -> CgPlacing.current() == null
+                        && placeable(context.data().get(ApplicationKind.DATA_KEY)) != null));
+        registry.register(Command.of(BRING_BACK, "Bring Panels Back")
+                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 25)
+                .run(context -> bringBack())
+                .enabledWhen(context -> WorldFrame.anyUp()));
         registry.register(Command.of(PUT, "Put Desktop in the World")
                 .menu(MenuId.DESKTOP_CONTEXT, "3_world", 10)
                 .run(context -> hold())
