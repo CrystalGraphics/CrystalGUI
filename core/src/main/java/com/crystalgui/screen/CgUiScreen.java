@@ -761,6 +761,7 @@ public final class CgUiScreen {
         if (state == null) return;
         long ticking = CgTrace.stamp(UiTrace.FLOW);
         state.read();
+        WorldDesktop.restore();
         if (returnAfterMenu && !CgScreens.anyOpen()) {
             returnAfterMenu = false;
             unpair();

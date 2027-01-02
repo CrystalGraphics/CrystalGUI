@@ -1,5 +1,6 @@
 package com.crystalgui.lifecycle;
 
+import com.crystalgui.world.DesktopWall;
 import com.crystalgui.CrystalGuiPlugins;
 
 import javax.annotation.Nullable;
@@ -57,6 +58,7 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         ApplicationFiles.allowKinds();
         // Before any connection opens: the hello lists what a session sends
         AppSession.declare();
+        DesktopWall.declare();
         CgGauntlet.register("crystalgui:server", ServerTest::new);
         CgGauntlet.register(ConnectionTest.ID, ConnectionTest::new);
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type

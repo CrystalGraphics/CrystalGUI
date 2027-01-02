@@ -1,5 +1,8 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.world.DesktopWall;
+import com.crystalgraphics.platform.world.CgLevels;
+import com.crystalgraphics.net.object.CgNetObject;
 import com.crystalgui.ui.ThemeSounds;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.texture.CgTexture;
@@ -44,6 +47,7 @@ import javax.annotation.Nullable;
  */
 public final class WorldDesktop {
 
+    private static final String HIDE = "desktop.hideWorldPanels", SHOW = "desktop.showWorldPanels";
     private static final String PUT = "desktop.putInWorld";
     private static final String TAKE = "desktop.takeFromWorld";
     private static final float REACH = 8, HELD_WIDTH = 4.8f;
@@ -51,7 +55,7 @@ public final class WorldDesktop {
     /* Render thread */
     @Nullable
     private static CgWidgetComponent component;
-    private static volatile boolean up;
+    private static volatile boolean up, hidden;
 
     private WorldDesktop() {
     }
@@ -63,6 +67,7 @@ public final class WorldDesktop {
     /** Puts it on a panel at {@code at}, moving it if it is up. Its picture is the screen's size, so keep that shape. */
     public static void hang(CgPlacement at) {
         up = true;
+        remember(at);
         CgHostThread.RENDER.run(() -> {
             if (!up) return;
             if (component != null && component.state() == CgWidgetComponent.State.LIVE) {
@@ -76,11 +81,43 @@ public final class WorldDesktop {
 
     public static void takeDown() {
         up = false;
+        remember(null);
         CgHostThread.RENDER.run(() -> {
             if (component != null) component.remove();
             component = null;
             ThemeSounds.unplacedAt(null);
         });
+    }
+
+    /* Written by the client's thread, which owns the object */
+    private static void remember(@Nullable CgPlacement at) {
+        CgHostThread.CLIENT.run(() -> {
+            CgNetObject mine = DesktopWall.mine();
+            if (mine == null) return;
+            Object level = CgLevels.clientLevel();
+            mine.set(DesktopWall.WALL, at == null || level == null ? null
+                    : new DesktopWall.Wall(CgLevels.dimension(level), at));
+        });
+    }
+
+    /* Each client tick: back on its wall after a relog, a restart or a return to its dimension */
+    static void restore() {
+        if (up || CgPlacing.current() != null) return;
+        CgNetObject mine = DesktopWall.mine();
+        DesktopWall.Wall saved = mine == null ? null : mine.get(DesktopWall.WALL);
+        Object level = saved == null ? null : CgLevels.clientLevel();
+        if (level != null && saved.dimension().equals(CgLevels.dimension(level))) hang(saved.at());
+    }
+
+    /** Whether panels in the world are hidden from this player. */
+    public static boolean panelsHidden() {
+        return hidden;
+    }
+
+    /** Hides every panel in the world from this player, or shows them again. */
+    public static void hidePanels(boolean hide) {
+        hidden = hide;
+        CgHostThread.RENDER.run(() -> CgWidgetComponent.hideWorld(hide));
     }
 
     /** Closes the desktop's screen and holds it to place in the world; cancelled, the screen opens again. */
@@ -125,6 +162,15 @@ public final class WorldDesktop {
                 .menu(MenuId.DESKTOP_CONTEXT, "3_world", 20)
                 .run(context -> takeDown())
                 .enabledWhen(context -> up));
+        // Any viewer may put every panel out of sight, a server's included
+        registry.register(Command.of(HIDE, "Hide Panels in the World")
+                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 30)
+                .run(context -> hidePanels(true))
+                .enabledWhen(context -> !hidden));
+        registry.register(Command.of(SHOW, "Show Panels in the World")
+                .menu(MenuId.DESKTOP_CONTEXT, "3_world", 40)
+                .run(context -> hidePanels(false))
+                .enabledWhen(context -> hidden));
     }
 
     /* The panel's content: the shell's own viewport, framed here while no screen frames it */
