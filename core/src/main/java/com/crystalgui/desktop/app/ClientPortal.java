@@ -70,6 +70,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** And its height at 100 %, in device pixels; 0 for one that doesn't zoom. */
     private float sentBar;
     private boolean drawnToSize;
+    /* Set once a picture of its own size has been shown */
+    private boolean arrived;
     /** Its window is closing, and how it looked is kept. */
     private boolean lookTaken;
 
@@ -479,6 +481,13 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             if (canvas.rectilinear() && Math.abs(canvas.deviceScale() - s) < 0.001f) {
                 left = canvas.snapX(left);
                 top = canvas.snapY(top);
+            }
+            // Taking over a view drawn at another frame's size, or left for a newer portal: the picture fills the slot
+            // until one of its own size lands, rather than sit in a corner of it
+            arrived |= drawnToSize;
+            if (!caption && (!arrived || !client.isShownBy(this))) {
+                shownWidth = box.width();
+                shownHeight = box.height();
             }
             if (!caption) paintPanes(ctx, left, top);
             picture.drawPicture(ctx, left, top, shownWidth, shownHeight);

@@ -2,6 +2,7 @@
  *
  *   .game-screen                    any screen
  *   .app-screen                     an app's: .app-screen-dim or .app-screen-blur over the game
+ *     .app-screen-stage             all it shows, which grows and shrinks as it opens and closes
  *     clientportal                  its page
  *     window.screen-frame           the theme's window behind it, .screen-frame-caption over it (window.css)
  *   .app-screen-filling             one that fills: inset, so its window shows round it
@@ -24,7 +25,41 @@
     flex-direction: column;
 }
 
-.app-screen > clientportal {
+.app-screen-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The stage has the layer's room, so a filling screen's is the stage's */
+.app-screen-filling > .app-screen-stage {
+    position: relative;
+}
+
+/* Opens and closes as a window does: the layer and its scrim fade, and what is on it grows or shrinks */
+.app-screen:state(opening) {
+    animation: window-fade-in var(--motion-fade-fast) both;
+}
+
+.app-screen:state(opening) > .app-screen-stage {
+    transform-origin: 50% 50%;
+    animation: window-open var(--window-open-motion) both;
+}
+
+.app-screen:state(closing) {
+    animation: window-fade-out var(--window-close-motion) both;
+}
+
+.app-screen:state(closing) > .app-screen-stage {
+    transform-origin: 50% 50%;
+    animation: window-close var(--window-close-motion) both;
+}
+
+.app-screen-stage > clientportal {
     /* Positioned, so it draws over its window, which is before it */
     position: relative;
     width: 100%;

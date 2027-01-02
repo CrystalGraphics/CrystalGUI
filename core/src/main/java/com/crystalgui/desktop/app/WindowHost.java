@@ -54,7 +54,7 @@ final class WindowHost implements ApplicationFrame {
     @Override
     public void leave() {
         released = true;
-        if (!isClosed()) window.destroy();
+        if (!isClosed()) window.playOut();
     }
 
     @Override

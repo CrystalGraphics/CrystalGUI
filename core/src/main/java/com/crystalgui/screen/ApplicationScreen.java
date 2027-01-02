@@ -16,6 +16,8 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.AppDocument;
@@ -47,6 +49,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
     static final String FAULT_DETAIL_CLASS = "screen-fault-detail";
 
     static final String APP_SCREEN_CLASS = "app-screen";
+    /** What holds the page and its window, which grows and shrinks as one while the layer fades. */
+    static final String STAGE_CLASS = "app-screen-stage";
     /** The strip at its top edge: the content's caption actions, and the switch back to a window. */
     static final String BAR_CLASS = "app-screen-bar";
     static final String FILLING_CLASS = "app-screen-filling";
@@ -65,6 +69,11 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
     /** Hidden, it counts against the desktop's one cap of hidden things; past it, evicted. */
     private final WindowRegistry.Retained retained;
     private final UIElement layer = new UIElement();
+    private final UIElement stage = new UIElement();
+    /* The layer's opening or closing motion; the shell's thread */
+    @Nullable
+    private Connection motion;
+    private boolean closing;
     @Nullable
     private ScreenFrame frame;
     private volatile float[] measured;
@@ -92,6 +101,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
             CgUiScreen.execute(() -> {
                 desktop.windowManager().registry().release(retained);
                 CgUiScreen.showApplicationLayer(layer);
+                play(WindowAnimator.OPENING, () -> { });
                 // THE KEYBOARD IS ITS FROM THE OPEN, as a game screen's: a number key over a slot before any click
                 if (portal != null) CgUiScreen.shellDocument().focus().requestPointerFocus(portal);
             });
@@ -101,7 +111,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
         /** Closed by the player: kept and hidden, unless its kind or a close destroys it. Covered over an open menu: kept up. */
         @Override
         public void hidden() {
-            CgUiScreen.execute(() -> CgUiScreen.hideApplicationLayer(layer));
+            CgUiScreen.execute(ApplicationScreen.this::putAway);
             CgUiScreen.gameScreenLeft(ApplicationScreen.this);
             // COVERED, ITS MENU STILL OPEN (a recipe viewer over it, handed back by Escape): neither hidden nor closed, so
             // a container's session keeps its menu
@@ -193,6 +203,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
 
     /** The shell's thread. */
     private void build(UIElement content) {
+        stage.addClass(STAGE_CLASS);
+        layer.append(stage);
         layer.addClass(ROOT_CLASS);
         layer.addClass(APP_SCREEN_CLASS);
         layer.addClass(WindowFrame.applicationClass(kind.id()));
@@ -215,14 +227,14 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
         if (presentation != Presentation.HUD && application != null && view != null && kind.screen().isFramed()) {
             frame = new ScreenFrame(kind.displayName(), kind.icon(), this::hide);
             if (kind.screen().filling()) layer.addClass(FILLING_CLASS);
-            layer.append(frame.backing());
+            stage.append(frame.backing());
         }
         if (view == null) {
-            layer.append(content);
+            stage.append(content);
         } else {
             // CENTRED, at its own size, unless it fills: a portal has no size but the one it is given.
             portal = view.portal(!kind.screen().filling());
-            layer.append(portal);
+            stage.append(portal);
             // ITS POPUPS IN THE SHELL'S TOP LAYER, as a window's are.
             document.showPopupsIn(CgUiScreen.shellDocument());
         }
@@ -237,7 +249,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
             if (actions instanceof ClientPortal bar) frame.addChrome(bar.beside(portal));
             else if (actions != null) frame.addChrome(actions);
             frame.addButton(toWindow);
-            layer.append(frame.caption());
+            stage.append(frame.caption());
             layer.onConnected(() -> layer.document().scheduler().every(layer, seconds -> placeFrame()));
             return;
         }
@@ -254,7 +266,33 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
         if (actions instanceof ClientPortal its) bar.append(its.beside(portal));
         else if (actions != null) bar.append(actions);
         bar.append(toWindow);
-        layer.append(bar);
+        stage.append(bar);
+    }
+
+    /* Plays the layer's motion under a window's state name, then {@code done}. The shell's thread */
+    private void play(String state, Runnable done) {
+        stopMotion();
+        motion = layer.playState(state, () -> {
+            done.run();
+            stopMotion();
+        });
+    }
+
+    private void stopMotion() {
+        Connection was = motion;
+        motion = null;
+        closing = false;
+        if (was != null) was.disconnect();
+    }
+
+    /* Off the screen: it closes as a window does, then leaves the shell. The shell's thread */
+    private void putAway() {
+        if (closing) return;
+        play(WindowAnimator.CLOSING, () -> {
+            CgUiScreen.hideApplicationLayer(layer);
+            if (ended && document != null) document.stopTheming(layer);
+        });
+        closing = motion != null;
     }
 
     /* Each frame on the shell's thread: the window round the content, wherever the content is */
@@ -474,6 +512,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame {
         ended = true;
         CgUiScreen.execute(() -> {
             desktop.windowManager().registry().release(retained);
+            // Closing, it leaves the shell as its motion ends
+            if (closing) return;
             CgUiScreen.hideApplicationLayer(layer);
             if (document != null) document.stopTheming(layer);
         });

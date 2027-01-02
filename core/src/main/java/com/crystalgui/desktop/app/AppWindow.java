@@ -314,6 +314,14 @@ public final class AppWindow {
         onShell(frame::destroy);
     }
 
+    /* Goes with the close animation while the application shows elsewhere: its key is the next window's at once */
+    void playOut() {
+        onShell(() -> {
+            frame.setKey(null);
+            frame.dismiss();
+        });
+    }
+
     /**
      * Asks before a close the user made. Return false to keep the window; the answer is final for that request, so
      * to prompt, return false, ask, then call {@link #close()} again from the prompt's callback. Asked on the shell's
