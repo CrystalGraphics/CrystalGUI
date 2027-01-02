@@ -18,7 +18,7 @@ import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.world.CgEntityQuery;
 import com.crystalgraphics.platform.world.CgWorldQuery;
 import com.crystalgraphics.render.scene.CgScene;
-import com.crystalgraphics.render.scene.component.CgQuadComponent;
+import com.crystalgraphics.render.scene.component.CgCanvasComponent;
 import com.crystalgraphics.world.placement.CgPlacement;
 import com.crystalgraphics.world.placement.CgPlacementFeel;
 import com.crystalgraphics.world.placement.CgPlacementRules;
@@ -96,12 +96,11 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
     private Camera3D camera;
 
     private final class Screen implements CgPlaced {
-        private final CgQuadComponent quad;
+        private final CgCanvasComponent face;
         private CgPlacement at;
 
         Screen(CgPlacement at) {
-            quad = CgScene.client().quad(at.width(), at.height(), null).solid()
-                    .paint(CgUiWorldPlacementScene::picture).spawn();
+            face = CgScene.client().canvas(CgUiWorldPlacementScene::picture).solid().spawn();
             move(at);
             screens.add(this);
         }
@@ -109,13 +108,13 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         @Override
         public void move(CgPlacement to) {
             at = to;
-            quad.size(to.width(), to.height());
-            quad.at(to.x(), to.y(), to.z()).rotation(to.rotation(new Quaternionf()));
+            face.size(to.width(), to.height());
+            face.at(to.x(), to.y(), to.z()).rotation(to.rotation(new Quaternionf()));
         }
 
         @Override
         public void remove() {
-            quad.remove();
+            face.remove();
             screens.remove(this);
         }
     }
@@ -162,7 +161,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
     private void pickUp(@Nullable Screen existing) {
         if (session != null) return;
         lifted = existing;
-        if (existing != null) existing.quad.visible(false);
+        if (existing != null) existing.face.visible(false);
         session = CgPlacing.hold(CgPlacementSession.pick(rules)
                 .feel(feel)
                 .width(lastWidth)
@@ -181,7 +180,7 @@ public class CgUiWorldPlacementScene implements InteractiveSceneLifecycle, CgInp
         if (ended.solution() != null && ended.state() == CgPlacementSession.State.PLACED) {
             lastWidth = ended.solution().placement().width();
         }
-        if (lifted != null) lifted.quad.visible(true);
+        if (lifted != null) lifted.face.visible(true);
         lifted = null;
         session = null;
     }

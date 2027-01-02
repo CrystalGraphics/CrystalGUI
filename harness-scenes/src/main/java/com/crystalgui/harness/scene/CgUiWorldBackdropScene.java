@@ -84,8 +84,8 @@ public class CgUiWorldBackdropScene implements InteractiveSceneLifecycle {
         int[] colours = {0xFFE0483E, 0xFF3FA65B, 0xFF3B7DD8, 0xFFE8B931, 0xFF8E5BD0};
         for (int i = 0; i < colours.length; i++) {
             int colour = colours[i];
-            CgScene.client().quad(1.1f, 2.6f, null).solid()
-                    .paint((c, w, h) -> c.box(0, 0, w, h).fill(colour).draw())
+            CgScene.client().canvas((c, w, h) -> c.box(0, 0, w, h).fill(colour).draw())
+                    .size(1.1f, 2.6f).solid()
                     .at(-4 + i * 2, 1.6, -5 - i % 2 * 2).spawn();
         }
         // Facing south, turned 25 degrees and tipped back 8
