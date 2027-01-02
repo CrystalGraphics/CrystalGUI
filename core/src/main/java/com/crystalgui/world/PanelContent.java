@@ -99,6 +99,11 @@ public final class PanelContent implements CgUiViewport.Content {
     }
 
     @Override
+    public boolean onPanel() {
+        return true;
+    }
+
+    @Override
     public boolean forWall() {
         return walled && !refused;
     }

@@ -21,6 +21,9 @@ import java.util.function.Supplier;
  */
 abstract class DocumentThread implements UIDocument.Owner {
 
+    /* A panel shows what was drawn: what the compositor would move between drawings never reaches it */
+    volatile boolean onPanel;
+
     final CgUiViewport viewport;
     private final String name;
 
@@ -372,7 +375,7 @@ abstract class DocumentThread implements UIDocument.Owner {
 
         @Override
         public boolean compositesMotion() {
-            return CompositorMotion.ENABLED;
+            return CompositorMotion.ENABLED && !onPanel;
         }
 
         @Override

@@ -150,6 +150,11 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         }
 
         /** After paint: what the host may read of this frame. The viewport has put its own. */
+        /** Whether a panel in the world shows it, as a picture or a replay: nothing there is moved between frames. */
+        default boolean onPanel() {
+            return false;
+        }
+
         /** Whether {@link #paint} is to be recorded as a drawing a wall replays, handed to {@link #recorded}. */
         default boolean forWall() {
             return false;
@@ -594,6 +599,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         Readouts out = new Readouts();
         long started = System.nanoTime();
         try {
+            thread.onPanel = content.onPanel();   // before the frame, whose tick decides who moves what
             if (content.frame(deltaSeconds, width, height)) {
                 CgUiPaintContext ctx = view.paintContext();
                 long version = IDLE_SKIP ? content.pictureVersion() : -1L;
