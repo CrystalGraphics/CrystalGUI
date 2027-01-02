@@ -151,6 +151,10 @@ public class UIVideo extends UIMedia {
     /** Puts the window back as it was before full screen. */
     @Nullable
 
+    private final ActionButton theater;
+    @Nullable
+    private TheaterHost theaterHost;
+
     public UIVideo() {
         super(NAME);
         screen.addClass("media-screen");
@@ -167,13 +171,15 @@ public class UIVideo extends UIMedia {
         // Drawn in pieces in place of its icon, so the arrows can turn round
         full.addClass("media-bar-full");
         full.append(new SvgElement("crystalgui:ui/media/expand.svg").addClass("media-bar-expand").setHitTest(false));
-        ActionButton theater = ActionButton.command(MediaCommands.THEATER).context(this);
+        theater = ActionButton.command(MediaCommands.THEATER).context(this);
         theater.addClass("media-bar-theater");
+        theater.append(new SvgElement("crystalgui:ui/media/theater.svg").addClass("media-bar-theater-icon").setHitTest(false));
         theater.setDisplayed(false);
         // Only where something around this video offers it
         whileConnected(() -> {
-            theater.setDisplayed(CommandContext.of(this).data().get(TheaterHost.KEY) != null);
-            return () -> { };
+            theaterHost = CommandContext.of(this).data().get(TheaterHost.KEY);
+            theater.setDisplayed(theaterHost != null);
+            return () -> theaterHost = null;
         });
         bar().ends(bar().named(theater));
         bar().ends(bar().named(full));
@@ -710,6 +716,7 @@ public class UIVideo extends UIMedia {
         }
         if (started && drawn) poster.setDisplayed(false);
         speakFromPanel(player);
+        if (theaterHost != null) theater.setState("on", theaterHost.isTheater());
         setState(LOADING_STATE, player.error() == null && !player.deferred() && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
         if (statsUp) tell(player);
         followSubtitleLook(player);

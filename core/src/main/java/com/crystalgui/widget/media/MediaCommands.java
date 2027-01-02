@@ -152,8 +152,7 @@ public final class MediaCommands {
         registry.register(on(THEATER, "Theater Mode", media -> { }).run(context -> {
             TheaterHost host = context.data().get(TheaterHost.KEY);
             if (host != null) host.theater(!host.isTheater());
-        }).icon("crystalgui:ui/media/theater.svg").whenToggled("crystalgui:ui/media/theater-exit.svg", "Leave Theater Mode")
-                .enabledWhen(context -> context.data().get(TheaterHost.KEY) != null)
+        }).enabledWhen(context -> context.data().get(TheaterHost.KEY) != null)
                 .toggledWhen(context -> {
                     TheaterHost host = context.data().get(TheaterHost.KEY);
                     return host != null && host.isTheater();

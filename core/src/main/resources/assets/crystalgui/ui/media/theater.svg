@@ -1,4 +1,6 @@
-<!-- Drawn for CrystalGUI: theater mode, a wide screen. -->
+<!-- Drawn for CrystalGUI: theater mode, a page with its video across it. A player's bar narrows the video to
+     leave. No width or height: what a file states, the built-in sheet cannot change. -->
 <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect x="1.75" y="4.25" width="12.5" height="7.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2.25" stroke="currentColor" stroke-width="1.5"/>
+<rect class="film" x="3.75" y="4.75" width="8.5" height="4.5" rx="0.75" fill="currentColor"/>
 </svg>

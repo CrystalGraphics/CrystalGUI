@@ -642,9 +642,10 @@ popover.media-settings:state(paging):open {
     background: var(--media-letterbox);
 }
 
-/* The speaker, the full screen arrows, the cog and the CC, drawn in place of the buttons' icons, so each can move */
+/* The speaker, the full screen arrows, the theater page, the cog and the CC, drawn in place of the buttons' icons, so each can move */
 .media-bar button.media-bar-mute:state(action),
 .media-bar button.media-bar-full:state(action),
+.media-bar button.media-bar-theater:state(action),
 .media-bar button.media-bar-settings:state(action),
 .media-bar button.media-bar-captions:state(action) {
     display: flex;
@@ -656,6 +657,7 @@ popover.media-settings:state(paging):open {
 
 .media-bar-speaker,
 .media-bar-expand,
+.media-bar-theater-icon,
 .media-bar-cog,
 .media-bar-cc {
     width: calc(var(--media-control, 40px) * 0.6);
@@ -727,6 +729,16 @@ button.media-bar-captions:disabled > .media-bar-cc {
 button.media-bar-captions:state(on) > .media-bar-cc .lit {
     opacity: 1;
     transform: scale(1);
+}
+
+/* A page with the video across it; in theater mode the video narrows to where it goes back to */
+.media-bar-theater-icon .film {
+    transform-origin: 3.75px 7px;
+    transition: transform var(--motion-morph);
+}
+
+button.media-bar-theater:state(on) > .media-bar-theater-icon .film {
+    transform: scale(0.6, 1);
 }
 
 /* Two arrows, apart when pointed at. Filling the screen turns each round where it is, so it points in */
