@@ -671,6 +671,8 @@ public final class BoxPainter {
             ctx.withoutRetention(() -> {
                 canvas.save();
                 canvas.setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+                // The whole window: what replays it may show more than this frame is large
+                canvas.uncull();
                 canvas.beginPortableChunk();
                 try {
                     paintBoxIn(box, ctx, base, asContext, 1f, true);
@@ -868,7 +870,7 @@ public final class BoxPainter {
      */
     private boolean keptFiltered(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
                                  Radii radii, boolean shaped, boolean square, boolean asContext, float opacity) {
-        if (!KEEP_FILTERED.get() || projecting > 0 || !box.retainable() || box.fadesOnCompositor()
+        if (!KEEP_FILTERED.get() || !ctx.retains() || projecting > 0 || !box.retainable() || box.fadesOnCompositor()
                 || box.animatesOnCompositor() || clippedToText(box) != null) {
             return false;
         }

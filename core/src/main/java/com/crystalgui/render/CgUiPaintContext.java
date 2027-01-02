@@ -371,6 +371,11 @@ public final class CgUiPaintContext {
     private final Map<Object, Surface> surfaces = new HashMap<>();
     private boolean retentionSuspended;
 
+    /** Whether pictures may be kept and shown again: not inside {@link #withoutRetention} or {@link #recordOnto}. */
+    public boolean retains() {
+        return !retentionSuspended;
+    }
+
     /**
      * The surface a box the compositor moves is drawn into, made on first use and kept, for a subtree inked over
      * {@code (x0, y0)-(x1, y1)} in device pixels; null where it draws into the frame as any box: inside a copy drawn
