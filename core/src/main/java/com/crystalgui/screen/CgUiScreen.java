@@ -71,7 +71,7 @@ import com.crystalgui.widget.game.ContainerSlots;
  * CgUiScreen.install();             // once, at client start: what CgUiClientLifecycle does
  * CgUiScreen.open();                // the Show Desktop key: the desktop, nothing on it touched
  * CgUiScreen.openApplication();     // the primary application forward, launched if nothing runs it
- * CgUiScreen.close();               // it plays itself off, then its screen closes
+ * CgUiScreen.close();               // the game has the mouse back at once; the desktop plays itself off over it
  * MyApp.KIND.open().as(Presentation.SCREEN).show();   // an application over the game, no desktop; one at a time
  * CgUiScreen.closeScreen();         // that screen, at the next tick
  * CgUiScreen.dispose();             // game shutdown
@@ -114,6 +114,8 @@ public final class CgUiScreen {
         OVERLAY,
         /** No screen is up and windows are pinned: the window layer over the game, taking no input. */
         HUD,
+        /** Our screen has closed and the desktop is playing itself off over the game, taking no input. */
+        LEAVING,
         /** Nothing shows. */
         NONE;
 
@@ -144,7 +146,12 @@ public final class CgUiScreen {
             return isInteractive();
         }
 
-        /** Whether it is the whole desktop, taskbar and all, rather than the window layer alone. */
+        /** Whether the whole desktop is drawn, taskbar and all: up, or playing itself off. */
+        public boolean paintsWhole() {
+            return this == DESKTOP || this == LEAVING;
+        }
+
+        /** Whether it is the whole desktop and has the surface, its input with it. */
         public boolean coversSurface() {
             return this == DESKTOP;
         }
@@ -206,8 +213,8 @@ public final class CgUiScreen {
 
     /** The close waiting for the desktop to play itself off, and since when. */
     @Nullable
-    private static volatile Runnable closing;
-    private static volatile long closingSince;
+    private static volatile boolean leaving;
+    private static volatile long leavingSince;
     /** The desktop has played itself off. Written on the document. */
     private static volatile boolean left;
     /** Whether the desktop is on screen, so a reopen plays it in only from off screen. The document's. */
@@ -536,7 +543,6 @@ public final class CgUiScreen {
     public static void open() {
         requireInstalled();
         if (!mayOpen()) return;
-        stayOpen();
         CgScreens.open(OWNER);
     }
 
@@ -562,38 +568,24 @@ public final class CgUiScreen {
         launchOpens = List.copyOf(open);
         raiseOnShow = true;
         launchPending = true;
-        stayOpen();
         CgScreens.open(OWNER);
     }
 
     /** {@link #open} while the loading screen shows, for a host whose first frame is the desktop. Client thread. */
     public static void openBehindLoadingScreen() {
         requireInstalled();
-        stayOpen();
         CgScreens.open(OWNER);
     }
 
     // Opened again while it plays itself off: its screen is still up, so the open alone changes nothing and the close
     // would land after it. The close is called off and the desktop plays back in
-    private static void stayOpen() {
-        if (closing == null) return;
-        closing = null;
-        left = false;
-        Desktop back = desktop;
-        if (back != null) execute(back::arrive);
-    }
-
-    /** Closes the desktop's screen once the desktop has played itself off; at once with animations off. Client thread. */
+    /**
+     * Closes the desktop's screen: the game has the mouse and keys back at once, and the desktop plays itself off over
+     * it. Client thread.
+     */
     public static void close() {
         requireInstalled();
-        if (!requestHide(() -> CgScreens.close(OWNER))) CgScreens.close(OWNER);
-    }
-
-    /*
-     * Without playing off: for what hands the player the game to aim in, which a closing screen would hold the mouse
-     * from for half a second. Client thread.
-     */
-    static void closeNow() {
+        if (oursInFront()) playOff();
         CgScreens.close(OWNER);
     }
 
@@ -652,10 +644,13 @@ public final class CgUiScreen {
     static void shown() {
         // The render thread's share of an open, which a first open in the game spends most in.
         long opening = CgTrace.stamp(UiTrace.FLOW);
-        closing = null;
+        boolean cameBack = leaving;
+        leaving = false;
         left = false;
         if (game == null) build();
         else execute(CgUiScreen::resumeDesktop);
+        // Caught on its way off: never put away, so resuming does not play it in
+        if (cameBack && desktop != null) execute(desktop::arrive);
         execute(CgUiScreen::bringForward);
         decideMode(true);
         CgTrace.zoneDone(UiTrace.FLOW, "screen:shown", opening);
@@ -667,10 +662,9 @@ public final class CgUiScreen {
      */
     static void hidden() {
         if (returnAfterMenu) return;
-        closing = null;
-        left = false;
         launchPending = false;
-        if (desktop != null) execute(CgUiScreen::putDesktopAway);
+        // A desktop playing itself off is put away when it has
+        if (desktop != null && !leaving) execute(CgUiScreen::putDesktopAway);
         decideMode(false);
     }
 
@@ -726,23 +720,26 @@ public final class CgUiScreen {
     private static void putDesktopAway() {
         Desktop away = desktop;
         onScreen = false;
-        if (away.windowManager().hasPinnedWindows()) away.windowManager().enterHudMode();
-        else away.suspend();
+        if (away.showsScreen()) {
+            // An application's screen came while it played off: as showApplicationLayer would have found it put away
+            layerResumed = true;
+            layerEnteredHud = !away.windowManager().isHudMode();
+            away.windowManager().enterHudMode();
+        } else if (away.windowManager().hasPinnedWindows()) {
+            away.windowManager().enterHudMode();
+        } else {
+            away.suspend();
+        }
     }
 
-    /**
-     * The desktop plays itself off screen, then {@code close} runs from a later {@link #tick}. False, having run nothing,
-     * when it should close now: nothing is built, or animations are off. Asked again while it plays, true.
-     */
-    private static boolean requestHide(Runnable close) {
-        Desktop leaving = desktop;
-        if (leaving == null || !WindowAnimator.isEnabled()) return false;
-        if (closing != null) return true;
+    /* The desktop starts off screen, drawn over the game until it has gone: nothing with animations off */
+    private static void playOff() {
+        Desktop gone = desktop;
+        if (gone == null || !WindowAnimator.isEnabled()) return;
         left = false;
-        closing = close;
-        closingSince = System.nanoTime();
-        execute(() -> leaving.leave(() -> left = true));
-        return true;
+        leavingSince = System.nanoTime();
+        leaving = true;
+        execute(() -> gone.leave(() -> left = true));
     }
 
     // ── The host frame ──────────────────────────────────────────────────────────────────────────
@@ -790,11 +787,10 @@ public final class CgUiScreen {
             onScreen = true;
             CgScreens.open(OWNER);
         }
-        Runnable close = closing;
-        if (close != null && (left || System.nanoTime() - closingSince > LEAVE_LONGEST_NANOS)) {
-            closing = null;
+        if (leaving && (left || System.nanoTime() - leavingSince > LEAVE_LONGEST_NANOS)) {
+            leaving = false;
             left = false;
-            close.run();
+            if (desktop != null && !oursInFront()) execute(CgUiScreen::putDesktopAway);
         }
         connection.frame(state);
         for (Runnable work : HOST_FRAME) {
@@ -842,8 +838,9 @@ public final class CgUiScreen {
         }
         Boolean attachedNow = shown.readout(DesktopContent.ATTACHED);
         // Before the first commit the desktop is attached and holds nothing pinned, as it was built.
-        mode = Mode.of(ours, gameScreen != null, any, attachedNow == null || attachedNow,
-                Boolean.TRUE.equals(shown.readout(DesktopContent.PINNED)));
+        mode = leaving && !ours && gameScreen == null ? Mode.LEAVING
+                : Mode.of(ours, gameScreen != null, any, attachedNow == null || attachedNow,
+                        Boolean.TRUE.equals(shown.readout(DesktopContent.PINNED)));
     }
 
     /** What the desktop shows this host frame. */
@@ -1073,7 +1070,7 @@ public final class CgUiScreen {
         raiseOnShow = false;
         launchPending = false;
         sessionRestored = false;
-        closing = null;
+        leaving = false;
         left = false;
         onScreen = true;
         rehearsal = null;
@@ -1255,7 +1252,7 @@ public final class CgUiScreen {
             appDocuments.frame(stage);
             return;
         }
-        if (now == Mode.NONE || paintedFrame == frameIndex || !screenStage && now != Mode.HUD) return;
+        if (now == Mode.NONE || paintedFrame == frameIndex || !screenStage && now != Mode.HUD && now != Mode.LEAVING) return;
         paintedFrame = frameIndex;
         INPUT.frame();
         INPUT.returnUnhandledKeys();

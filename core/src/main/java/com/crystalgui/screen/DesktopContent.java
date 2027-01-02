@@ -47,9 +47,9 @@ final class DesktopContent implements CgUiViewport.Content {
     @Override
     public boolean frame(float deltaSeconds, int width, int height) {
         // Asked before the returns below, so the desktop's live class is never a stale answer.
-        desktop.setCoversSurface(mode.coversSurface());
+        desktop.setCoversSurface(mode.paintsWhole());
         if (mode == CgUiScreen.Mode.NONE) return false;
-        if (!mode.coversSurface() && desktop.parent() == null) return false;
+        if (!mode.paintsWhole() && desktop.parent() == null) return false;
         // The surface's device pixels: the document's zoom is its style's, laid out in device pixels
         document.frame(deltaSeconds, width, height);
         return true;
@@ -62,7 +62,7 @@ final class DesktopContent implements CgUiViewport.Content {
 
     @Override
     public void paint(CgUiPaintContext ctx) {
-        if (mode.coversSurface()) {
+        if (mode.paintsWhole()) {
             document.paint(ctx);
             return;
         }
@@ -82,7 +82,7 @@ final class DesktopContent implements CgUiViewport.Content {
         // An application on the HUD or as a screen draws over the game as a pinned window does.
         out.put(PINNED, desktop.windowManager().hasPinnedWindows() || desktop.showsScreen());
         // The input router picks from these in every mode
-        if (mode != CgUiScreen.Mode.NONE) out.put(HIT_REGIONS, HitRegions.capture(document, mode.coversSurface()));
+        if (mode != CgUiScreen.Mode.NONE && mode != CgUiScreen.Mode.LEAVING) out.put(HIT_REGIONS, HitRegions.capture(document, mode.coversSurface()));
         UIElement menu = CgUiScreen.menuPanel;
         Box client = menu == null ? null : menu.box();
         if (client != null) {
