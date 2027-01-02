@@ -1,7 +1,10 @@
 package com.crystalgui.application.state;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -15,8 +18,8 @@ import com.crystalgui.core.undo.Edit;
 import com.crystalgui.core.undo.UndoStack;
 
 /**
- * A form's copy of a state: widgets edit the draft and nothing is sent until {@link #commit}, which sends what changed
- * in one request. Its edits are undoable ({@link #history()}), so Ctrl+Z and Ctrl+Y work in the form, and
+ * A form's copy of a state: widgets edit the draft and nothing is sent until {@link #commit}, which sends what the
+ * form changed in one request. Its edits are undoable ({@link #history()}), so Ctrl+Z and Ctrl+Y work in the form, and
  * {@link #revert} returns to where it started.
  *
  * <pre>{@code
@@ -28,25 +31,27 @@ import com.crystalgui.core.undo.UndoStack;
  *
  * <ul>
  *   <li>It starts from the whole state as it is when made: a draft of a state not yet arrived throws.</li>
- *   <li>A commit sends the keys that differ from the live state now, all taken or none; once taken the history is
- *       cleared, the form now matching the server.</li>
- *   <li>The live state keeps changing under a draft; a draft does not follow it.</li>
+ *   <li>A commit sends only the keys edited since the draft was made, or since its last commit, all taken or none;
+ *       once taken the history is cleared.</li>
+ *   <li>The live state keeps changing under a draft; a draft does not follow it, and leaves alone what others changed
+ *       there. A key both changed takes the draft's value.</li>
  * </ul>
  */
 public final class Draft<T> {
 
     private final Replica<T> replica;
     private final CgObjectCodec<T> codec;
-    private final T live;
     private final T draft;
+    /** Each key's value as the draft started, or as last committed: what an edit is measured against. */
+    private final Map<String, Object> base = new HashMap<>();
     private final UndoStack history = new UndoStack();
     private final List<Property<?>> properties = new ArrayList<>();
 
     Draft(Replica<T> replica, CgObjectCodec<T> codec, T live) {
         this.replica = replica;
         this.codec = codec;
-        this.live = live;
         this.draft = copy(codec, live);
+        for (CgObjectCodec.Key<T, ?> k : codec.describe()) base.put(k.key(), encode(k, draft));
         history.onChanged.connect(() -> {
             for (Property<?> p : properties) p.refresh();
         });
@@ -92,14 +97,18 @@ public final class Draft<T> {
         while (history.canUndo()) history.undo();
     }
 
-    /** Sends what differs from the live state now, as one edit; answered on the application's thread. */
+    /** Sends what the form changed, as one edit; answered on the application's thread. */
     public CgReply<Boolean> commit() {
-        List<String> keys = new ArrayList<>();
+        Map<String, Object> changed = new LinkedHashMap<>();
         for (CgObjectCodec.Key<T, ?> k : codec.describe()) {
-            if (!Objects.deepEquals(encode(k, draft), encode(k, live))) keys.add(k.key());
+            Object now = encode(k, draft);
+            if (!Objects.deepEquals(now, base.get(k.key()))) changed.put(k.key(), now);
         }
-        if (keys.isEmpty()) return CgReply.of(true);
-        return replica.commit(copy(codec, draft), keys).then(ok -> history.clear());
+        if (changed.isEmpty()) return CgReply.of(true);
+        return replica.commit(copy(codec, draft), new ArrayList<>(changed.keySet())).then(ok -> {
+            base.putAll(changed);
+            history.clear();
+        });
     }
 
     @SuppressWarnings("unchecked")

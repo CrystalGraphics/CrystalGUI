@@ -218,6 +218,35 @@ public class ReplicaTest {
     }
 
     @Test
+    public void aDraftCommitsOnlyWhatItChanged() {
+        Pet pet = new Pet();
+        Replica<Pet> replica = replicaOf(pet, StateKey.of(PET));
+        Draft<Pet> draft = replica.draft();
+        Property<String> name = draft.value(p -> p.name, (p, v) -> p.name = v);
+        Property<Integer> health = draft.value(p -> p.health, (p, v) -> p.health = v);
+
+        pet.health = 77;                                      // somebody else's change, after the draft was taken
+        rig.tick(3);
+        drain();
+        name.set("Oolong");
+        draft.commit();
+        rig.tick(4);
+        drain();
+        assertEquals("Oolong", pet.name);
+        assertEquals(77, pet.health);
+
+        pet.name = "Pilaf";                                   // and over what this draft already sent
+        rig.tick(3);
+        drain();
+        health.set(60);
+        draft.commit();
+        rig.tick(4);
+        drain();
+        assertEquals("Pilaf", pet.name);
+        assertEquals(60, pet.health);
+    }
+
+    @Test
     public void anEditTheServerRefusesIsRejectedWithItsReason() {
         Pet pet = new Pet();
         Replica<Pet> replica = replicaOf(pet, StateKey.of(PET));
